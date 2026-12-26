@@ -5,11 +5,11 @@ public enum InstallConfError: Error, Equatable, Sendable {
   case invalidDocument
 }
 
-/// First-boot handover written to `omarchy/install.conf` on the target ESP
+/// First-boot handover written to `collie/install.conf` on the target ESP
 /// after the engine finishes. The signed payload zip is never modified.
 public struct InstallConf: Equatable, Sendable {
-  public static let relativePath = "omarchy/install.conf"
-  public static let directoryName = "omarchy"
+  public static let relativePath = "collie/install.conf"
+  public static let directoryName = "collie"
   public static let fileName = "install.conf"
   public static let allowedLanes: Set<String> = ["stable", "rc", "edge"]
 

@@ -260,7 +260,7 @@
 
       // 1. Reject extra top-level keys (must be exact `{"os_list"}`).
       let extraKeyJSON = """
-        {"os_list":[{"omarchy_target":"apple-silicon-full-os","default_os_name":"Omarchy","partitions":[{"name":"Root","type":"Linux","size":"32GiB","expand":true}]}],"extra":1}
+        {"os_list":[{"omarchy_target":"apple-silicon-full-os","default_os_name":"Collie","partitions":[{"name":"Root","type":"Linux","size":"32GiB","expand":true}]}],"extra":1}
         """
       XCTAssertThrowsError(try InstallerPayloadMetadata.parse(Data(extraKeyJSON.utf8))) {
         guard case NativePlanningError.invalidMetadata = $0 else {
@@ -296,7 +296,7 @@
         {
           "os_list": [{
             "omarchy_target": "apple-silicon-full-os",
-            "default_os_name": "Omarchy",
+            "default_os_name": "Collie",
             "supported_fw": ["13.5", "26.6.2"],
             "allowed_device_classes": ["j314sap", "j616sap"],
             "excluded_device_classes": ["j616sap"],
@@ -319,7 +319,7 @@
       // Exact case-sensitive membership: uppercase `"J314SAP"` in metadata does NOT match
       // lowercase host device class `"j314sap"` (matching Python `board not in allowed`).
       let upperCaseAllowed = InstallerPayloadMetadata(
-        defaultOSName: "Omarchy",
+        defaultOSName: "Collie",
         supportedFirmware: ["13.5"],
         partitions: InstallerPayloadMetadata.bundledDefault.partitions,
         allowedDeviceClasses: ["J314SAP"]
@@ -595,12 +595,12 @@
       }
 
       let edgeMeta = InstallerPayloadMetadata(
-        defaultOSName: "Omarchy",
+        defaultOSName: "Collie",
         supportedFirmware: ["13.5", "14.8.3", "26.6.2"],
         partitions: InstallerPayloadMetadata.bundledDefault.partitions
       )
       let macOS26OnlyMeta = InstallerPayloadMetadata(
-        defaultOSName: "Omarchy",
+        defaultOSName: "Collie",
         supportedFirmware: ["26.6.2"],
         partitions: InstallerPayloadMetadata.bundledDefault.partitions
       )
@@ -755,7 +755,7 @@
     {
       let firmware = Self.firmware(deviceClass: "j616sap", chipID: 0x6040)
       let metadata = InstallerPayloadMetadata(
-        defaultOSName: "Omarchy",
+        defaultOSName: "Collie",
         supportedFirmware: ["26.6.2"],
         partitions: InstallerPayloadMetadata.bundledDefault.partitions
       )
@@ -843,7 +843,7 @@
       let metadata = InstallerPayloadMetadata.bundledDefault
       let planner = NativeInstallPlanner()
 
-      // 1. Existing 4-partition Omarchy install with absorbed leading + trailing free space
+      // 1. Existing 4-partition Collie install with absorbed leading + trailing free space
       let existingBundle = try RawDiskutilBundle.existingInstallWithAbsorbedFreeSpace(
         macOSVersion: firmware.macOSVersion
       )
@@ -884,7 +884,7 @@
         replaceCandidate.identityDigest
       )
 
-      // 2. Bare stub (no VG, single unnamed-role volume "Omarchy")
+      // 2. Bare stub (no VG, single unnamed-role volume "Collie")
       let bareBundle = try RawDiskutilBundle.bareStubDisk(macOSVersion: firmware.macOSVersion)
       let bareTopology = try bareBundle.probeTopology(macOSVersion: firmware.macOSVersion)
       let bareInspected = try planner.inspect(
@@ -894,7 +894,7 @@
         return XCTFail("Expected .bareStub recognition")
       }
       XCTAssertEqual(stubPart.identifier, "disk0s3")
-      XCTAssertEqual(volName, "Omarchy")
+      XCTAssertEqual(volName, "Collie")
       let bareInventory = try XCTUnwrap(bareInspected.validated.inventory)
       XCTAssertFalse(bareInventory.candidates.contains { $0.kind == "replace" })
       let bareRec = try InstallerAllocationRecommendation(inventory: bareInventory)
@@ -922,7 +922,7 @@
       XCTAssertEqual(barePy.status, "admitted", barePy.detail)
       XCTAssertEqual(barePy.pythonLayoutDigest, bareInventory.layoutDigest)
 
-      // 3. Partial install (mounted stub + EFI - OMARC + boot, missing root)
+      // 3. Partial install (mounted stub + EFI - COLLI + boot, missing root)
       let partialBundle = try RawDiskutilBundle.partialInstallDisk(
         macOSVersion: firmware.macOSVersion
       )
@@ -967,7 +967,7 @@
       let planner = NativeInstallPlanner()
       let firmware = Self.firmware(deviceClass: "j314sap", chipID: 0x6000)
       let edgeMeta = InstallerPayloadMetadata(
-        defaultOSName: "Omarchy",
+        defaultOSName: "Collie",
         supportedFirmware: ["13.5", "14.8.3", "26.6.2"],
         partitions: InstallerPayloadMetadata.bundledDefault.partitions
       )
@@ -1135,7 +1135,7 @@
 
       // 5. Image device-class disqualification (`excluded_device_classes`) -> refused by BOTH!
       let disqualifiedMeta = InstallerPayloadMetadata(
-        defaultOSName: "Omarchy",
+        defaultOSName: "Collie",
         supportedFirmware: ["13.5", "14.8.3", "26.6.2"],
         partitions: InstallerPayloadMetadata.bundledDefault.partitions,
         allowedDeviceClasses: nil,
@@ -1945,7 +1945,7 @@
       )
       let j613Topology = try j613Bundle.probeTopology(macOSVersion: j613Host.macOSVersion)
       let dualFirmwareMeta = InstallerPayloadMetadata(
-        defaultOSName: "Omarchy",
+        defaultOSName: "Collie",
         supportedFirmware: ["14.8.3", "26.6.2"],
         partitions: InstallerPayloadMetadata.bundledDefault.partitions
       )
@@ -1971,7 +1971,7 @@
       // When `supported_fw` restricts to `["26.6.2"]`, BOTH compiled and signed
       // select `6 GB` and native planning succeeds cleanly.
       let matching26Meta = InstallerPayloadMetadata(
-        defaultOSName: "Omarchy",
+        defaultOSName: "Collie",
         supportedFirmware: ["26.6.2"],
         partitions: InstallerPayloadMetadata.bundledDefault.partitions
       )
@@ -2032,7 +2032,7 @@
         allowsCustomBootArguments: true
       )
       let j700DualMeta = InstallerPayloadMetadata(
-        defaultOSName: "Omarchy",
+        defaultOSName: "Collie",
         supportedFirmware: ["26.6", "26.6.2"],
         partitions: InstallerPayloadMetadata.bundledDefault.partitions
       )
@@ -2286,7 +2286,7 @@
       var sysVol: [String: Any] = [
         "DeviceIdentifier": "disk4s1",
         "APFSVolumeUUID": "44444444-4444-4444-4444-444444444441",
-        "Name": "Omarchy",
+        "Name": "Collie",
         "Roles": ["System"],
         "CapacityInUse": 400_000_000,
       ]
@@ -2307,7 +2307,7 @@
           [
             "DeviceIdentifier": "disk4s2",
             "APFSVolumeUUID": "44444444-4444-4444-4444-444444444442",
-            "Name": "Omarchy - Data",
+            "Name": "Collie - Data",
             "Roles": ["Data"],
           ],
           [
@@ -2413,7 +2413,7 @@
           "DiskUUID": "44444444-4444-4444-4444-444444444444",
           "PartitionMapPartitionOffset": espOffset,
           "Size": espSize,
-          "VolumeName": "EFI - OMARC",
+          "VolumeName": "EFI - COLLI",
         ],
         [
           "DeviceIdentifier": "disk0s5",
@@ -2447,14 +2447,14 @@
           [
             "DeviceIdentifier": "disk4s2",
             "APFSVolumeUUID": "63B71518-D744-444E-AA61-BE6DE935E201",
-            "Name": "Omarchy",
+            "Name": "Collie",
             "Roles": ["System"],
             "MountPoint": stubMount,
           ],
           [
             "DeviceIdentifier": "disk4s1",
             "APFSVolumeUUID": "63B71518-D744-444E-AA61-BE6DE935E202",
-            "Name": "Omarchy - Data",
+            "Name": "Collie - Data",
             "Roles": ["Data"],
           ],
           [
@@ -2545,7 +2545,7 @@
           [
             "DeviceIdentifier": "disk4s1",
             "APFSVolumeUUID": "55555555-5555-5555-5555-555555555555",
-            "Name": "Omarchy",
+            "Name": "Collie",
             "Roles": [],
           ]
         ],
@@ -2609,7 +2609,7 @@
           "DiskUUID": "44444444-4444-4444-4444-444444444444",
           "PartitionMapPartitionOffset": espOffset,
           "Size": espSize,
-          "VolumeName": "EFI - OMARC",
+          "VolumeName": "EFI - COLLI",
         ],
         [
           "DeviceIdentifier": "disk0s5",
@@ -2634,14 +2634,14 @@
           [
             "DeviceIdentifier": "disk4s1",
             "APFSVolumeUUID": "77777777-7777-7777-7777-777777777771",
-            "Name": "Omarchy",
+            "Name": "Collie",
             "Roles": ["System"],
             "MountPoint": stubMount,
           ],
           [
             "DeviceIdentifier": "disk4s2",
             "APFSVolumeUUID": "77777777-7777-7777-7777-777777777772",
-            "Name": "Omarchy - Data",
+            "Name": "Collie - Data",
             "Roles": ["Data"],
           ],
           [

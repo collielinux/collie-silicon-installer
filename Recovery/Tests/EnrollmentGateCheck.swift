@@ -51,29 +51,29 @@ import Foundation
     precondition(
       EnrollmentGateIssue.wrongPair.repairButtonTitle == "Set Startup Disk and Shut Down")
     let verifiedOptionsMessage = EnrollmentGateIssue.optionsRecoveryRequired.message(
-      volumePath: "/Volumes/Omarchy",
-      volumeName: "Omarchy",
+      volumePath: "/Volumes/Collie",
+      volumeName: "Collie",
       systemUUID: "11111111-1111-4111-8111-111111111111",
       hasSetupLauncher: true)
-    precondition(verifiedOptionsMessage.contains("Choose Options (not Omarchy)"))
-    let cmdIdx = verifiedOptionsMessage.range(of: "/Volumes/Omarchy/setup")!.lowerBound
-    let mountIdx = verifiedOptionsMessage.range(of: "diskutil mount Omarchy")!.lowerBound
+    precondition(verifiedOptionsMessage.contains("Choose Options (not Collie)"))
+    let cmdIdx = verifiedOptionsMessage.range(of: "/Volumes/Collie/setup")!.lowerBound
+    let mountIdx = verifiedOptionsMessage.range(of: "diskutil mount Collie")!.lowerBound
     precondition(cmdIdx < mountIdx)
     precondition(!verifiedOptionsMessage.contains("11111111-1111-4111-8111-111111111111"))
     precondition(
       verifiedOptionsMessage.contains(
-        "If another drive or volume is also named Omarchy, disconnect it first or open Utilities → Show Details for this volume’s UUID mount commands."
+        "If another drive or volume is also named Collie, disconnect it first or open Utilities → Show Details for this volume’s UUID mount commands."
       ))
 
     // Without a systemUUID, duplicate-volume guidance does not promise UUID commands in Show Details.
     let noUUIDSimpleMessage = EnrollmentGateIssue.optionsRecoveryRequired.message(
-      volumePath: "/Volumes/Omarchy",
-      volumeName: "Omarchy",
+      volumePath: "/Volumes/Collie",
+      volumeName: "Collie",
       systemUUID: "",
       hasSetupLauncher: true)
     precondition(
       noUUIDSimpleMessage.contains(
-        "If another drive or volume is also named Omarchy, disconnect it first."))
+        "If another drive or volume is also named Collie, disconnect it first."))
     precondition(!noUUIDSimpleMessage.contains("Show Details"))
 
     // Diagnostic log always retains systemUUID, actual volume path, and UUID mount fallback.
@@ -81,11 +81,11 @@ import Foundation
       policy: "OS Type: ordinary recoveryOS\nOS Pairing Status: Not Paired",
       targetIsDefault: true,
       issue: .optionsRecoveryRequired,
-      volumePath: "/Volumes/Omarchy",
-      volumeName: "Omarchy",
+      volumePath: "/Volumes/Collie",
+      volumeName: "Collie",
       systemUUID: "11111111-1111-4111-8111-111111111111",
       hasSetupLauncher: true)
-    precondition(logLine.contains("volume=/Volumes/Omarchy"))
+    precondition(logLine.contains("volume=/Volumes/Collie"))
     precondition(logLine.contains("systemUUID=11111111-1111-4111-8111-111111111111"))
     precondition(
       logLine.contains(
@@ -126,17 +126,17 @@ import Foundation
 
     // Suffixed/colliding mount points or ambiguous diskutil operands fall back to UUID verification.
     let collidingOptionsMessage = EnrollmentGateIssue.optionsRecoveryRequired.message(
-      volumePath: "/Volumes/Omarchy 1",
-      volumeName: "Omarchy",
+      volumePath: "/Volumes/Collie 1",
+      volumeName: "Collie",
       systemUUID: "11111111-1111-4111-8111-111111111111",
       hasSetupLauncher: true)
     let uuidMountIdx = collidingOptionsMessage.range(
       of: "diskutil mount 11111111-1111-4111-8111-111111111111")!.lowerBound
     let uuidInfoIdx = collidingOptionsMessage.range(
       of: "diskutil info 11111111-1111-4111-8111-111111111111 | grep \"Mount Point\"")!.lowerBound
-    let uuidCmdIdx = collidingOptionsMessage.range(of: "'/Volumes/Omarchy 1/setup'")!.lowerBound
+    let uuidCmdIdx = collidingOptionsMessage.range(of: "'/Volumes/Collie 1/setup'")!.lowerBound
     precondition(uuidMountIdx < uuidInfoIdx && uuidInfoIdx < uuidCmdIdx)
-    precondition(collidingOptionsMessage.contains("If Mount Point is /Volumes/Omarchy 1"))
+    precondition(collidingOptionsMessage.contains("If Mount Point is /Volumes/Collie 1"))
     precondition(
       collidingOptionsMessage.contains(
         "If Mount Point is different, cd into that Mount Point and run:\n./setup"))
@@ -166,30 +166,30 @@ import Foundation
     // When the launcher fails verification, the message must NEVER direct the
     // user to run `setup` (neither primary nor remount fallback).
     let unverifiedSimpleMessage = EnrollmentGateIssue.optionsRecoveryRequired.message(
-      volumePath: "/Volumes/Omarchy",
-      volumeName: "Omarchy",
+      volumePath: "/Volumes/Collie",
+      volumeName: "Collie",
       systemUUID: "11111111-1111-4111-8111-111111111111",
       hasSetupLauncher: false)
     precondition(!unverifiedSimpleMessage.contains("/setup"))
     precondition(!unverifiedSimpleMessage.contains("./setup"))
     precondition(
       unverifiedSimpleMessage.contains(
-        "'/Volumes/Omarchy/Omarchy Installer.app/Contents/MacOS/OmarchyRecovery'"))
-    precondition(unverifiedSimpleMessage.contains("diskutil mount Omarchy"))
+        "'/Volumes/Collie/Collie Installer.app/Contents/MacOS/OmarchyRecovery'"))
+    precondition(unverifiedSimpleMessage.contains("diskutil mount Collie"))
 
     let unverifiedCollidingMessage = EnrollmentGateIssue.optionsRecoveryRequired.message(
-      volumePath: "/Volumes/Omarchy 1",
-      volumeName: "Omarchy",
+      volumePath: "/Volumes/Collie 1",
+      volumeName: "Collie",
       systemUUID: "11111111-1111-4111-8111-111111111111",
       hasSetupLauncher: false)
     precondition(!unverifiedCollidingMessage.contains("/setup"))
     precondition(!unverifiedCollidingMessage.contains("./setup"))
     precondition(
       unverifiedCollidingMessage.contains(
-        "'/Volumes/Omarchy 1/Omarchy Installer.app/Contents/MacOS/OmarchyRecovery'"))
+        "'/Volumes/Collie 1/Collie Installer.app/Contents/MacOS/OmarchyRecovery'"))
     precondition(
       unverifiedCollidingMessage.contains(
-        "If Mount Point is different, cd into that Mount Point and run:\n'./Omarchy Installer.app/Contents/MacOS/OmarchyRecovery'"
+        "If Mount Point is different, cd into that Mount Point and run:\n'./Collie Installer.app/Contents/MacOS/OmarchyRecovery'"
       ))
     // Default `.message` fails closed to the bundle executable too.
     precondition(!EnrollmentGateIssue.optionsRecoveryRequired.message.contains("/setup"))
@@ -198,17 +198,17 @@ import Foundation
         policy: "OS Type : ordinary recoveryOS\nOS Pairing Status : Not Paired\nECID: 0x1234")
         == "OS Type=ordinary recoveryOS, OS Pairing Status=Not Paired")
     precondition(
-      EnrollmentGate.manualSetupCommand(volumePath: "/Volumes/Omarchy", hasSetupLauncher: true)
-        == "/Volumes/Omarchy/setup")
+      EnrollmentGate.manualSetupCommand(volumePath: "/Volumes/Collie", hasSetupLauncher: true)
+        == "/Volumes/Collie/setup")
     precondition(
-      EnrollmentGate.manualSetupCommand(volumePath: "/Volumes/Omarchy", hasSetupLauncher: false)
-        == "'/Volumes/Omarchy/Omarchy Installer.app/Contents/MacOS/OmarchyRecovery'")
+      EnrollmentGate.manualSetupCommand(volumePath: "/Volumes/Collie", hasSetupLauncher: false)
+        == "'/Volumes/Collie/Collie Installer.app/Contents/MacOS/OmarchyRecovery'")
     precondition(
-      EnrollmentGate.manualSetupCommand(volumePath: "/Volumes/Omarchy 2", hasSetupLauncher: true)
-        == "'/Volumes/Omarchy 2/setup'")
+      EnrollmentGate.manualSetupCommand(volumePath: "/Volumes/Collie 2", hasSetupLauncher: true)
+        == "'/Volumes/Collie 2/setup'")
     precondition(
-      EnrollmentGate.manualSetupCommand(volumePath: "/Volumes/Omarchy 2", hasSetupLauncher: false)
-        == "'/Volumes/Omarchy 2/Omarchy Installer.app/Contents/MacOS/OmarchyRecovery'")
+      EnrollmentGate.manualSetupCommand(volumePath: "/Volumes/Collie 2", hasSetupLauncher: false)
+        == "'/Volumes/Collie 2/Collie Installer.app/Contents/MacOS/OmarchyRecovery'")
     precondition(
       EnrollmentGate.manualSetupCommand(volumePath: "/Volumes/A'B", hasSetupLauncher: true)
         == "'/Volumes/A'\\''B/setup'")
@@ -219,7 +219,7 @@ import Foundation
       #!/bin/sh
       set -eu
       root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-      exec "$root/Omarchy Installer.app/Contents/MacOS/OmarchyRecovery" "$@"
+      exec "$root/Collie Installer.app/Contents/MacOS/OmarchyRecovery" "$@"
       """ + "\n"
     let fm = FileManager.default
     let temp = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)

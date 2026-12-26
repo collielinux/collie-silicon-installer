@@ -257,7 +257,7 @@
         InstallerProductIdentity.clientRequirementEnvironmentVariable: client
       ])
       XCTAssertTrue(
-        requirement?.contains("identifier \"org.aurorasilicon.omarchy.recovery.recovery\"") == true)
+        requirement?.contains("identifier \"org.collie.recovery.recovery\"") == true)
       XCTAssertTrue(requirement?.contains("ABCDE12345") == true)
     }
   }

@@ -1316,7 +1316,7 @@
           "installer": {
             "minimumVersion": "3.0.0",
             "latestVersion": "3.0.0",
-            "downloadURL": "https://omarchy.org/download/Omarchy.dmg"
+            "downloadURL": "https://omarchy.org/download/Collie.dmg"
           },
           "futureOnlyField": true
         }
@@ -1359,7 +1359,7 @@
           "installer": {
             "minimumVersion": "2.9.0",
             "latestVersion": "2.9.0",
-            "downloadURL": "https://omarchy.org/download/Omarchy.dmg"
+            "downloadURL": "https://omarchy.org/download/Collie.dmg"
           },
           "models": "breaking-future-shape"
         }
@@ -1594,7 +1594,7 @@
         repair
         ? ""
         : """
-        "installer":{"minimumVersion":"\(topLevelMinVersion)","latestVersion":"\(latestVersion)","downloadURL":"https://downloads.example.com/Omarchy-Installer.zip"},
+        "installer":{"minimumVersion":"\(topLevelMinVersion)","latestVersion":"\(latestVersion)","downloadURL":"https://downloads.example.com/Collie-Installer.zip"},
         """
       let perBoardField = perBoardMinVersion.map { #","minimumInstallerVersion":"\#($0)""# } ?? ""
       let operationField = repair ? #","operation":"repair-installed-system""# : ""

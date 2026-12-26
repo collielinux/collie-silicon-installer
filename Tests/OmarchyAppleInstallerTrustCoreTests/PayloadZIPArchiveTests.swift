@@ -405,10 +405,10 @@
           "os_list": [
             {
               "omarchy_target": "apple-silicon-full-os",
-              "default_os_name": "Omarchy",
+              "default_os_name": "Collie",
               "boot_object": "m1n1.bin",
               "next_object": "m1n1/boot.bin",
-              "icon": "omarchy-volume.icns",
+              "icon": "collie-volume.icns",
               "package": "omarchy-edge.zip",
               "supported_fw": ["13.5", "26.4"],
               "recovery_gui": "omarchy-native-v1",
@@ -443,7 +443,7 @@
         """
       let parsed = try NativeFullOSPackageMetadata.parse(from: Data(json.utf8))
       XCTAssertEqual(parsed.packageName, "omarchy-edge.zip")
-      XCTAssertEqual(parsed.defaultOSName, "Omarchy")
+      XCTAssertEqual(parsed.defaultOSName, "Collie")
       XCTAssertTrue(parsed.usesNativeRecoveryPayload)
       XCTAssertEqual(parsed.requiredNeoPeripherals, [.radio])
       XCTAssertNil(
@@ -1201,8 +1201,8 @@
 
     func testNewfsMSDOSFAT32LabelNormalizesToEFIOMARCAndMatchesInstallConfESPLocator() throws {
       let cleaned = try TargetPartitionCommandBuilder.cleanedFAT32VolumeLabel(
-        partitionName: "EFI", osName: "Omarchy")
-      XCTAssertEqual(cleaned, "EFI - Omarc")
+        partitionName: "EFI", osName: "Collie")
+      XCTAssertEqual(cleaned, "EFI - Colli")
 
       let tempDir = FileManager.default.temporaryDirectory
         .appendingPathComponent("omarchy-fat32-\(UUID().uuidString)", isDirectory: true)
@@ -1214,7 +1214,7 @@
       try fh.close()
 
       // Attach the raw image as a virtual block device so `/sbin/newfs_msdos`
-      // runs with the exact production flags (`-F 32 -v "EFI - Omarc"`) across
+      // runs with the exact production flags (`-F 32 -v "EFI - Colli"`) across
       // both macOS 26 (where regular files reject DKIOCGETBASE) and macOS 27+.
       // Follow `docs/validation.md`: retry normal detach a bounded number of
       // times, never force unmount, and remove tempDir only after detach succeeds.
@@ -1309,7 +1309,7 @@
       let bpbLabel = String(decoding: bootSector[71..<82], as: UTF8.self)
         .trimmingCharacters(in: .whitespaces)
       XCTAssertEqual(bpbLabel, InstallConfESPLocator.volumeName)
-      XCTAssertEqual(bpbLabel, "EFI - OMARC")
+      XCTAssertEqual(bpbLabel, "EFI - COLLI")
 
       // Verify InstallConfESPLocator identifies an ESP with the observed post-format label.
       let identified = try InstallConfESPLocator.identify(

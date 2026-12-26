@@ -1352,7 +1352,7 @@
     /// Matches `Engine/installer_data.json` bundled in the locked validation
     /// engine (used for Welcome inspection before any catalog is downloaded).
     public static let bundledDefault = InstallerPayloadMetadata(
-      defaultOSName: "Omarchy",
+      defaultOSName: "Collie",
       supportedFirmware: ["13.5", "14.8.3"],
       partitions: [
         PartitionSpec(name: "EFI", type: "EFI", sizeBytes: 524_288_000, expand: false),
@@ -1425,7 +1425,7 @@
       }
       guard templates.count == 1 else {
         throw NativePlanningError.invalidMetadata(
-          "metadata must contain exactly one Omarchy Apple full-OS target"
+          "metadata must contain exactly one Collie Apple full-OS target"
         )
       }
       let template = templates[0]
@@ -2132,7 +2132,7 @@
         }
       }
 
-      // 3. Existing complete 4-partition Omarchy installs (`omarchy_planner.py:186-262`).
+      // 3. Existing complete 4-partition Collie installs (`omarchy_planner.py:186-262`).
       for existing in topology.completeExistingInstalls(osLabel: osLabel) {
         let span = existing.absorbedEndOffsetBytes - existing.absorbedStartOffsetBytes
         let length = alignDown(span, alignment: partAlignmentBytes)

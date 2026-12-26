@@ -803,7 +803,7 @@ class BuildDirectoryTest(unittest.TestCase):
         (payload / "esp/EFI/BOOT/BOOTAA64.EFI").write_bytes(fixtures.payload_pe(b"GRUB 2.12\n"))
         (self.out / NAME).unlink()
         subprocess.run(["bsdtar", "--format", "zip", "-cf", str(self.out / NAME), "esp", "boot.img", "root.img",
-                        "omarchy-volume.icns"], cwd=payload, check=True)
+                        "collie-volume.icns"], cwd=payload, check=True)
         with self.assertRaisesRegex(check.CheckError, "not Limine"):
             check.check_payload("edge", self.out / NAME, self.out / "installer_data.json")
 

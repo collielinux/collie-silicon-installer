@@ -161,7 +161,7 @@
         PlainLanguage.diskActivitySummary(throughputBytesPerSecond: 250_000),
         "Disk activity: quiet (0.25 MB/s)"
       )
-      XCTAssertTrue(PlainLanguage.resizeExtendedWaitGuidance.contains("Remove Omarchy"))
+      XCTAssertTrue(PlainLanguage.resizeExtendedWaitGuidance.contains("Remove Collie"))
       XCTAssertFalse(PlainLanguage.resizeExtendedWaitGuidance.contains("one more restart"))
       XCTAssertFalse(PlainLanguage.resizeExtendedWaitGuidance.contains("Your macOS data is intact"))
     }
@@ -315,12 +315,12 @@
         model.consume(line)
       }
       XCTAssertFalse(model.degraded)
-      XCTAssertEqual(model.phaseTitle, "Removing the previous Omarchy installation…")
+      XCTAssertEqual(model.phaseTitle, "Removing the previous Collie installation…")
 
       model.consume(replaceLines[4])
       XCTAssertFalse(model.degraded)
       XCTAssertEqual(model.currentPhase, "existing_removal")
-      XCTAssertEqual(model.phaseTitle, "Removing the previous Omarchy installation…")
+      XCTAssertEqual(model.phaseTitle, "Removing the previous Collie installation…")
 
       model.consume(replaceLines[5])
       XCTAssertEqual(model.phaseTitle, "Preparing disk space…")

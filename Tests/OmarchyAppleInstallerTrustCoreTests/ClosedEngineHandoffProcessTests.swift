@@ -169,7 +169,7 @@
         attributes: [.posixPermissions: 0o700])
       let info: [String: Any] = [
         "CFBundleExecutable": "OmarchyRecovery",
-        "CFBundleIdentifier": "org.aurorasilicon.omarchy.recovery.recovery",
+        "CFBundleIdentifier": "org.collie.recovery.recovery",
         "CFBundlePackageType": "APPL",
         "CFBundleDisplayName": InstallerProductIdentity.appName,
         "OmarchyRecoveryBuildMode": "recovery",

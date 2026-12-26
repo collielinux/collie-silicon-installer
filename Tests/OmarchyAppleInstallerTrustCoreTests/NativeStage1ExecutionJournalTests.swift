@@ -139,7 +139,7 @@
           ),
         ],
         startupVolumeIcon: StartupVolumeIconEvidence(
-          member: "omarchy-volume.icns",
+          member: "collie-volume.icns",
           installedBytes: 2_048,
           contentSHA256: String(repeating: "9", count: 64)
         ),
@@ -577,7 +577,7 @@
             },
           ],
           "startup_volume_icon": {
-            "member": "omarchy-volume.icns",
+            "member": "collie-volume.icns",
             "installed_bytes": 2048,
             "content_sha256": "9" * 64,
             "verification": "stub-file-sha256",
@@ -885,7 +885,7 @@
         offsetBytes: 200_001_048_576,
         lengthBytes: 60_000_000_000,
         stubSizeBytes: 4_000_000_000,
-        osName: "Omarchy",
+        osName: "Collie",
         osPartitions: [
           OSPartitionSpec(
             role: .efi, name: "EFI", partitionType: "EFI", expectedContentTypes: ["EFI"],

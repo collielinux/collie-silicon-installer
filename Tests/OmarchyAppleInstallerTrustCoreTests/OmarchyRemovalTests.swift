@@ -11,7 +11,7 @@
     func testConvergedLayoutFromM2ReturnsAllFourPartitionsToMacOS() throws {
       let plan = try OmarchyRemovalPlan(disks: FakeRemovalDisk())
       XCTAssertEqual(plan.kind, .installation)
-      XCTAssertEqual(plan.installation?.name, "Omarchy")
+      XCTAssertEqual(plan.installation?.name, "Collie")
       XCTAssertEqual(
         plan.members.map(\.uuid),
         [F.convergedInstall.stub, F.convergedInstall.esp] + F.convergedInstall.linux)
@@ -158,7 +158,7 @@
         "The Asahi Alarm Minimal installation was found. Removing it deletes it permanently and reallocates the space back to macOS."
       )
       let ticket = plan.ticket(id: UUID())
-      XCTAssertEqual(ticket.confirmation, "delete omarchy installation and data")
+      XCTAssertEqual(ticket.confirmation, "delete collie installation and data")
       XCTAssertEqual(
         ticket.deletions,
         [
@@ -211,7 +211,7 @@
         """.utf8)
 
       func installConfig(
-        volumeName: String = "Omarchy",
+        volumeName: String = "Collie",
         systemUUID: String,
         groupUUID: String,
         espUUID: String
@@ -240,26 +240,26 @@
         groupUUID: F.convergedInstall.group,
         espUUID: F.convergedInstall.esp)
 
-      // 1. A generic Asahi install whose APFS volume is named "Omarchy" has no
-      //    Omarchy ESP config or Recovery app, so verifiedOmarchy stays nil.
+      // 1. A generic Asahi install whose APFS volume is named "Collie" has no
+      //    Collie ESP config or Recovery app, so verifiedOmarchy stays nil.
       let genericNamedOmarchy = FakeRemovalDisk()
       XCTAssertNil(
         try OmarchyRemovalPlan(disks: genericNamedOmarchy).ticket(id: UUID()).verifiedOmarchy)
 
-      // 2. Garbage / unparseable omarchy/install.conf must not qualify.
+      // 2. Garbage / unparseable collie/install.conf must not qualify.
       let garbageESPConfig = FakeRemovalDisk()
       garbageESPConfig.files?.espOmarchyInstallConf = Data(
         "step2.sh=/Volumes/EFI/omarchy/step2.sh\n".utf8)
       XCTAssertNil(
         try OmarchyRemovalPlan(disks: garbageESPConfig).ticket(id: UUID()).verifiedOmarchy)
 
-      // 3. Valid InstallConf on the bound ESP proves Omarchy provenance.
+      // 3. Valid InstallConf on the bound ESP proves Collie provenance.
       let withESPConfig = FakeRemovalDisk()
       withESPConfig.files?.espOmarchyInstallConf = validConf
       XCTAssertEqual(
         try OmarchyRemovalPlan(disks: withESPConfig).ticket(id: UUID()).verifiedOmarchy, true)
 
-      // 4. Target-bound install-config.json + Omarchy Recovery Info.plist proves provenance.
+      // 4. Target-bound install-config.json + Collie Recovery Info.plist proves provenance.
       let withRecoveryApp = FakeRemovalDisk()
       withRecoveryApp.files?.stubInstallConfig = validStubConfig
       withRecoveryApp.files?.stubRecoveryAppInfoPlist = validRecoveryPlist
@@ -300,7 +300,7 @@
         """
         {
           "schema": 2.5,
-          "volumeName": "Omarchy",
+          "volumeName": "Collie",
           "systemUUID": "\(convergedSystemUUID)",
           "groupUUID": "\(F.convergedInstall.group)",
           "prebootUUID": "\(F.id(714))",
@@ -314,7 +314,7 @@
         """
         {
           "schema": 2,
-          "volumeName": "Omarchy",
+          "volumeName": "Collie",
           "systemUUID": "\(convergedSystemUUID)",
           "groupUUID": "\(F.convergedInstall.group)",
           "espUUID": "\(F.convergedInstall.esp)"
@@ -324,7 +324,7 @@
         """
         {
           "schema": 2,
-          "volumeName": "Omarchy",
+          "volumeName": "Collie",
           "systemUUID": "\(convergedSystemUUID)",
           "groupUUID": "\(F.convergedInstall.group)",
           "prebootUUID": "\(F.id(714))",
@@ -341,7 +341,7 @@
         XCTAssertNil(try OmarchyRemovalPlan(disks: disk).ticket(id: UUID()).verifiedOmarchy)
       }
 
-      // 8. A non-Omarchy volume name still leaves verifiedOmarchy nil even with valid ESP config.
+      // 8. A non-Collie volume name still leaves verifiedOmarchy nil even with valid ESP config.
       let alarmWithMarker = FakeRemovalDisk(F.alarm(), install: F.alarmInstall)
       alarmWithMarker.files?.espOmarchyInstallConf = validConf
       XCTAssertNil(
@@ -391,11 +391,11 @@
     func testSmallOrNoGapIsReportedAsNothingToDo() {
       assertRefusal(
         FakeRemovalDisk(F.snapshot(macOSSize: 400_000_000_000, [.free(500_000_000)]), install: nil),
-        "No Omarchy installation, or other installation made with the Asahi installer, was found. 500.0 MB directly after macOS is unallocated; that’s too little to return, so it was left as it is. Nothing was changed."
+        "No Collie installation, or other installation made with the Asahi installer, was found. 500.0 MB directly after macOS is unallocated; that’s too little to return, so it was left as it is. Nothing was changed."
       )
       assertRefusal(
         FakeRemovalDisk(F.snapshot(macOSSize: 400_000_000_000, []), install: nil),
-        "No Omarchy installation, or other installation made with the Asahi installer, was found, and there’s no unallocated space after macOS. Nothing was changed."
+        "No Collie installation, or other installation made with the Asahi installer, was found, and there’s no unallocated space after macOS. Nothing was changed."
       )
     }
 
@@ -762,7 +762,7 @@
       // Verbatim (cut after `info={`) from the M2 ESP's asahi/installer.log.
       let log = Data(
         """
-        09-27 12:59 root         INFO     New partition: Partition(name='disk0s3', offset=675187716096, size=2499805184, free=False, type='Apple_APFS', uuid='A0913035-21F1-4CC5-B940-A26FD42BFA5C', desc=None, label='Omarchy', info={'AESHardware': True, 'APFSContainerReference': 'disk2', 'Bootable': True, 'BusProtocol': 'Apple Fabric', 'C
+        09-27 12:59 root         INFO     New partition: Partition(name='disk0s3', offset=675187716096, size=2499805184, free=False, type='Apple_APFS', uuid='A0913035-21F1-4CC5-B940-A26FD42BFA5C', desc=None, label='Collie', info={'AESHardware': True, 'APFSContainerReference': 'disk2', 'Bootable': True, 'BusProtocol': 'Apple Fabric', 'C
         09-27 12:59 root         INFO     New partition: Partition(name='disk0s4', offset=677687521280, size=524288000, free=False, type='EFI', uuid='BB18E021-9D1B-499C-8F25-849B7F5FCDCC', desc=None, label=None, info={'AESHardware': True, 'Bootable': False, 'BusProtocol': 'Apple Fabric', 'CanBeMadeBootable': False, 'CanBeMadeBootableReq
         09-27 12:59 root         INFO     New partition: Partition(name='disk0s5', offset=678211809280, size=2147483648, free=False, type='Linux Filesystem', uuid='E94DF227-99CE-438F-BE4B-9B7687487BDC', desc=None, label=None, info={'AESHardware': True, 'Bootable': False, 'BusProtocol': 'Apple Fabric', 'CanBeMadeBootable': False, 'CanBeM
         09-27 13:00 root         INFO     New partition: Partition(name='disk0s6', offset=680359292928, size=314827603968, free=False, type='Linux Filesystem', uuid='2CE86A5F-AF65-404E-A04C-B51092F45D8F', desc=None, label=None, info={'AESHardware': True, 'Bootable': False, 'BusProtocol': 'Apple Fabric', 'CanBeMadeBootable': False, 'CanB
@@ -1166,7 +1166,7 @@
       XCTAssertEqual(ticket.kind, .installation)
       XCTAssertEqual(ticket.deletions.count, 4)
       for phrase in [
-        "", "delete omarchy", "Delete omarchy installation and data",
+        "", "delete collie", "Delete collie installation and data",
         OmarchyRemovalTicket.confirmation + " ", OmarchyRemovalTicket.freeSpaceConfirmation,
       ] {
         do {
@@ -1185,7 +1185,7 @@
       XCTAssertTrue(result.completed, result.message)
       XCTAssertEqual(
         result.message,
-        "“Omarchy” and its data have been removed. The freed space is now part of macOS.")
+        "“Collie” and its data have been removed. The freed space is now part of macOS.")
       do {
         _ = try await server.removal(
           ticketID: fresh.id, confirmation: OmarchyRemovalTicket.confirmation,
@@ -1211,7 +1211,7 @@
       XCTAssertTrue(result.completed, result.message)
       XCTAssertEqual(
         result.message,
-        "“Omarchy” and its data have been removed. The freed space is now part of macOS.")
+        "“Collie” and its data have been removed. The freed space is now part of macOS.")
       XCTAssertFalse(FileManager.default.fileExists(atPath: journals.path))
       let kept = root.appendingPathComponent(
         "retired-execution-journals/\(ticket.id.uuidString)/abc.jsonl")
@@ -1633,7 +1633,7 @@
       XCTAssertFalse(result.completed)
       XCTAssertTrue(result.requiresReview)
       XCTAssertTrue(result.message.hasPrefix("macOS couldn’t confirm it took the free space."))
-      XCTAssertFalse(result.message.contains("Omarchy"))
+      XCTAssertFalse(result.message.contains("Collie"))
     }
 
     func testServerRefusalCarriesTheExactFinding() async throws {
@@ -1673,13 +1673,13 @@
       let root = try temporaryDirectory()
       defer { try? FileManager.default.removeItem(at: root) }
       let disk = FakeRemovalDisk()
-      disk.startupState = .other("Omarchy")
+      disk.startupState = .other("Collie")
       disk.startupAfterSet = [.success(.macOS)]
       let service = server(root: root, disk: disk)
       let inspection = try await service.removal(
         ticketID: nil, confirmation: "", authorization: nil)
       let ticket = try XCTUnwrap(inspection.ticket)
-      XCTAssertEqual(ticket.startupDisk?.detail, "Your Mac starts up from “Omarchy” now")
+      XCTAssertEqual(ticket.startupDisk?.detail, "Your Mac starts up from “Collie” now")
       let result = try await service.removal(
         ticketID: ticket.id, confirmation: ticket.confirmation, authorization: authorization())
       XCTAssertTrue(result.completed, result.message)
@@ -1691,7 +1691,7 @@
       let root = try temporaryDirectory()
       defer { try? FileManager.default.removeItem(at: root) }
       let disk = FakeRemovalDisk()
-      disk.startupState = .other("Omarchy")
+      disk.startupState = .other("Collie")
       disk.startupAfterSet = [
         .failure(RemovalStartupRefusal(reason: "Failed to authenticate owner"))
       ]
@@ -1735,7 +1735,7 @@
       let root = try temporaryDirectory()
       defer { try? FileManager.default.removeItem(at: root) }
       let disk = FakeRemovalDisk(failAt: 1)
-      disk.startupState = .other("Omarchy")
+      disk.startupState = .other("Collie")
       disk.startupAfterSet = [.success(.macOS)]
       let service = server(root: root, disk: disk)
       let inspection = try await service.removal(
@@ -1780,7 +1780,7 @@
         ticketID: XCTUnwrap(inspection.ticket).id, confirmation: OmarchyRemovalTicket.confirmation,
         authorization: authorization())
       XCTAssertFalse(result.completed)
-      XCTAssertTrue(result.message.contains("some data in “Omarchy” may already be deleted"))
+      XCTAssertTrue(result.message.contains("some data in “Collie” may already be deleted"))
       let restarted = server(root: root, disk: disk)
       do {
         _ = try await restarted.removal(ticketID: nil, confirmation: "", authorization: nil)
@@ -1816,7 +1816,7 @@
         ticketID: XCTUnwrap(inspection.ticket).id, confirmation: OmarchyRemovalTicket.confirmation,
         authorization: authorization())
       XCTAssertFalse(result.completed)
-      XCTAssertTrue(result.message.contains("“Omarchy” was removed"))
+      XCTAssertTrue(result.message.contains("“Collie” was removed"))
       XCTAssertFalse(result.message.contains("No disk changes"))
       let files = try FileManager.default.contentsOfDirectory(
         at: root, includingPropertiesForKeys: nil)
@@ -2147,7 +2147,7 @@
 
       // 1d. Execution (allowRecordingObservation: false) NEVER writes an
       //     observation on refusal and directs the owner to reopen Remove
-      //     Omarchy rather than claiming the layout was recorded.
+      //     Collie rather than claiming the layout was recorded.
       let execNoWriteProbe = SystemRemovalHostSafetyProbe(
         workingDirectory: root,
         activeResizeDetector: ActiveAPFSResizeDetector(runPS: { idlePS }),
@@ -2682,7 +2682,7 @@
 
       // Counterexample A: a refused review writes trapped-space-observation.json
       // (no resize executed). If a later manual repair leaves a 100 MiB gap ending
-      // at original P, Remove Omarchy MUST reject it and clear the stale observation.
+      // at original P, Remove Collie MUST reject it and clear the stale observation.
       do {
         let rootA = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: rootA) }
@@ -3715,7 +3715,7 @@
         let root = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
         let disk = FakeRemovalDisk(F.converged(), install: F.convergedInstall)
-        disk.startupState = .other("Omarchy")
+        disk.startupState = .other("Collie")
         disk.startupAfterSet = [.success(.macOS)]
         let service = server(root: root, disk: disk)
         let review = try await service.removal(ticketID: nil, confirmation: "", authorization: nil)
@@ -3743,7 +3743,7 @@
         let root = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
         let disk = FakeRemovalDisk(F.converged(), install: F.convergedInstall)
-        disk.startupState = .other("Omarchy")
+        disk.startupState = .other("Collie")
         disk.startupAfterSet = [.success(.nextStartupOverride), .success(.macOS)]
         disk.flipActiveResizeAfterFirstStartupWrite = true
         let service = server(root: root, disk: disk)
@@ -3770,7 +3770,7 @@
         let root = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
         let disk = FakeRemovalDisk(F.converged(), install: F.convergedInstall)
-        disk.startupState = .other("Omarchy")
+        disk.startupState = .other("Collie")
         disk.startupAfterSet = [.success(.nextStartupOverride), .success(.macOS)]
         disk.flipActiveResizeAfterSecondStartupWrite = true
         let service = server(root: root, disk: disk)

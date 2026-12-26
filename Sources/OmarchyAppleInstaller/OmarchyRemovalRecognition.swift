@@ -11,7 +11,7 @@
     case installation(
       RemovalInstallation, macOS: RemovalPartition, target: UInt64,
       trappedCeiling: UInt64? = nil)
-    /// A single bare APFS stub container (`Omarchy`, one un-roled volume) left
+    /// A single bare APFS stub container (`Collie`, one un-roled volume) left
     /// behind when `prepare_target` created the stub and stopped before creating
     /// the ESP or Linux partitions. Must be corroborated by a root-owned install
     /// journal and an empty-volume check before removal.
@@ -241,7 +241,7 @@
             volumes.count == 1,
             volumes[0].roles.isEmpty,
             volumes[0].group == nil,
-            volumes[0].name == "Omarchy"
+            volumes[0].name == "Collie"
           else { return .foreign }
           return .bareStub
         }
@@ -307,13 +307,13 @@
     /// The helper's own records of installations that stopped while installing
     /// the startup container and ESP, before asahi/ on the ESP was written.
     var interruptedInstalls: [RemovalInterruptedInstall] = []
-    /// Positive Omarchy provenance markers (absent on generic Asahi / Fedora installs).
+    /// Positive Collie provenance markers (absent on generic Asahi / Fedora installs).
     var espOmarchyInstallConf: Data? = nil
     var stubInstallConfig: Data? = nil
     var stubRecoveryAppInfoPlist: Data? = nil
   }
 
-  /// Target-bound Omarchy Recovery metadata extracted from the stub volume's
+  /// Target-bound Collie Recovery metadata extracted from the stub volume's
   /// `install-config.json` and the Recovery app bundle's `Contents/Info.plist`.
   struct RemovalOmarchyBinding: Codable, Equatable, Sendable {
     let volumeName: String
@@ -322,7 +322,7 @@
     let espUUID: String
 
     func matches(_ installation: RemovalInstallation) -> Bool {
-      guard volumeName == "Omarchy", installation.name == "Omarchy",
+      guard volumeName == "Collie", installation.name == "Collie",
         let configSystem = UUID(uuidString: systemUUID)?.uuidString,
         let installSystem = UUID(uuidString: installation.system.uuid)?.uuidString,
         let configGroup = UUID(uuidString: groupUUID)?.uuidString,
@@ -487,7 +487,7 @@
   /// One root-owned install journal that entered `apfs_preparation_started`
   /// (with or without `apfs-target-prepared` checkpoint) and stopped before
   /// installing the ESP or Linux partitions, corroborating an empty bare
-  /// `Omarchy` stub container on disk.
+  /// `Collie` stub container on disk.
   struct RemovalInterruptedStub: Codable, Equatable, Hashable, Sendable {
     let journal: SHA256Digest
     let planDigest: String
@@ -664,7 +664,7 @@
     }
   }
 
-  /// Live verification evidence for a single bare `Omarchy` APFS stub container
+  /// Live verification evidence for a single bare `Collie` APFS stub container
   /// left behind by an interrupted `prepare_target` run.
   struct RemovalBareStubEvidence: Codable, Equatable, Sendable {
     let unexpectedEntries: [String]
@@ -704,7 +704,7 @@
       guard unexpectedEntries.isEmpty else {
         let sample = unexpectedEntries.prefix(3).map { "“\($0)”" }.joined(separator: ", ")
         return
-          "its volume isn’t empty (contains \(sample)), so it can’t be confirmed as an unfinished Omarchy startup partition"
+          "its volume isn’t empty (contains \(sample)), so it can’t be confirmed as an unfinished Collie startup partition"
       }
       guard !hasConflictingJournal else {
         return
@@ -734,7 +734,7 @@
       }
       guard !matches.isEmpty else {
         return
-          "no installer record confirms this partition came from an unfinished Omarchy installation"
+          "no installer record confirms this partition came from an unfinished Collie installation"
       }
       return nil
     }
@@ -754,10 +754,10 @@
     let stubEFIPartitions: [String]?
     /// Optional so removal records saved before it existed still decode.
     let interruptedInstalls: [RemovalInterruptedInstall]?
-    /// Digest of a parsed `omarchy/install.conf` on the bound ESP; optional so
+    /// Digest of a parsed `collie/install.conf` on the bound ESP; optional so
     /// removal records saved before it existed still decode.
     let espInstallConfDigest: SHA256Digest?
-    /// Target-bound Omarchy Recovery metadata on the stub volume; optional so
+    /// Target-bound Collie Recovery metadata on the stub volume; optional so
     /// removal records saved before it existed still decode.
     let recoveryConfigBinding: RemovalOmarchyBinding?
 
@@ -793,10 +793,10 @@
       }
     }
 
-    /// True only when validated, target-bound Omarchy provenance was found on
-    /// this installation rather than just a volume named "Omarchy".
+    /// True only when validated, target-bound Collie provenance was found on
+    /// this installation rather than just a volume named "Collie".
     func provesOmarchy(for installation: RemovalInstallation) -> Bool {
-      guard installation.name == "Omarchy", problem(for: installation) == nil else {
+      guard installation.name == "Collie", problem(for: installation) == nil else {
         return false
       }
       if !provenByStoppedInstall(installation), espInstallConfDigest != nil {
@@ -829,7 +829,7 @@
         let exactSchema = Int64(exactly: schema.doubleValue),
         exactSchema == 2,
         schema.int64Value == 2,
-        let volumeName = object["volumeName"] as? String, volumeName == "Omarchy",
+        let volumeName = object["volumeName"] as? String, volumeName == "Collie",
         let systemUUID = canonicalUUID(object["systemUUID"]),
         let groupUUID = canonicalUUID(object["groupUUID"]),
         canonicalUUID(object["prebootUUID"]) != nil,
@@ -1018,7 +1018,7 @@
       return created
     }
 
-    /// Whether a startup container's boot object is one an Omarchy install
+    /// Whether a startup container's boot object is one a Collie install
     /// enrolls: m1n1 (its "##m1n1_ver##" marker, every Mac up to M3 and a Neo
     /// installed raw), or, on an execute-window Mac (M4, A18 Pro and later),
     /// aura's Mach-O fileset boot object (aura build/aura-boot.macho, filled by
@@ -1157,10 +1157,10 @@
     static func nothingFound(gap: UInt64) -> String {
       if gap == 0 {
         return
-          "No Omarchy installation, or other installation made with the Asahi installer, was found, and there’s no unallocated space after macOS. Nothing was changed."
+          "No Collie installation, or other installation made with the Asahi installer, was found, and there’s no unallocated space after macOS. Nothing was changed."
       }
       return
-        "No Omarchy installation, or other installation made with the Asahi installer, was found. \(size(gap)) directly after macOS is unallocated; that’s too little to return, so it was left as it is. Nothing was changed."
+        "No Collie installation, or other installation made with the Asahi installer, was found. \(size(gap)) directly after macOS is unallocated; that’s too little to return, so it was left as it is. Nothing was changed."
     }
 
     static func otherSystem(_ parts: [RemovalPartition], _ snapshot: RemovalSnapshot) -> String {
@@ -1216,16 +1216,16 @@
     }
 
     static let activeResizeRunning =
-      "A macOS APFS disk resize is still running in the background, or its status couldn’t be verified. Wait for any disk resize to finish (or check Activity Monitor / contact support if it appears stuck) before opening Remove Omarchy. Nothing was changed."
+      "A macOS APFS disk resize is still running in the background, or its status couldn’t be verified. Wait for any disk resize to finish (or check Activity Monitor / contact support if it appears stuck) before opening Remove Collie. Nothing was changed."
 
     static let activeResizeRunningStopped =
       "Another macOS APFS disk resize started or couldn’t be verified before this step could run."
 
     static let restartRequiredBeforeTrappedSpaceRecovery =
-      "Restart your Mac before reclaiming trapped space so macOS’s storage service starts cleanly. This layout has been recorded; reopen Remove Omarchy after restarting. Nothing was changed."
+      "Restart your Mac before reclaiming trapped space so macOS’s storage service starts cleanly. This layout has been recorded; reopen Remove Collie after restarting. Nothing was changed."
 
     static let restartObservationExpiredReopenReview =
-      "Your earlier trapped-space review expired or changed before recovery started. Close this window and reopen Remove Omarchy to record the layout before restarting macOS."
+      "Your earlier trapped-space review expired or changed before recovery started. Close this window and reopen Remove Collie to record the layout before restarting macOS."
 
     static let rebootStateUnverifiable =
       "The installer couldn’t verify whether this Mac was restarted since the last installation attempt. Restart your Mac and try again. Nothing was changed."
@@ -1245,10 +1245,10 @@
         )
       {
         return
-          "No Omarchy installation was found. Your macOS APFS container (\(size(ceiling))) has \(size(trapped)) of trapped space inside its \(size(partition)) partition, but only \(size(containerFree)) is currently free inside macOS — too low for macOS to start automatic two-step recovery. Free at least 200 MB in macOS and reopen Remove Omarchy, or run `diskutil apfs resizeContainer \(storeIdentifier) limits` and share the output with support. Nothing was changed."
+          "No Collie installation was found. Your macOS APFS container (\(size(ceiling))) has \(size(trapped)) of trapped space inside its \(size(partition)) partition, but only \(size(containerFree)) is currently free inside macOS — too low for macOS to start automatic two-step recovery. Free at least 200 MB in macOS and reopen Remove Collie, or run `diskutil apfs resizeContainer \(storeIdentifier) limits` and share the output with support. Nothing was changed."
       }
       return
-        "No Omarchy installation was found. Your macOS APFS container (\(size(ceiling))) is \(size(trapped)) smaller than its partition (\(size(partition))), which is too small for automatic notch recovery. Run `diskutil apfs resizeContainer \(storeIdentifier) limits` and share the output with support. Nothing was changed."
+        "No Collie installation was found. Your macOS APFS container (\(size(ceiling))) is \(size(trapped)) smaller than its partition (\(size(partition))), which is too small for automatic notch recovery. Run `diskutil apfs resizeContainer \(storeIdentifier) limits` and share the output with support. Nothing was changed."
     }
 
     /// The plan line's detail: what the Mac starts up from before removal.

@@ -485,7 +485,7 @@ class SchemaFiveCatalogValidationTests(unittest.TestCase):
         self,
         minimum: str = "2.5.0",
         latest: str = "2.6.0",
-        download_url: str = "https://downloads.example.invalid/v1/installer/Omarchy-2.6.0.dmg",
+        download_url: str = "https://downloads.example.invalid/v1/installer/Collie-2.6.0.dmg",
     ) -> dict:
         return {"minimumVersion": minimum, "latestVersion": latest, "downloadURL": download_url}
 

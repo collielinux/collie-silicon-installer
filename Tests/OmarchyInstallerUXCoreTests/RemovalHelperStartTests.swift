@@ -72,7 +72,7 @@
         "a helper that should retire but is still there proves nothing")
       for answer in [RemovalFinalization.unfinished, .installRecordUncleared, nil] {
         let text = PlainLanguage.removalSpaceBackUnconfirmed(freeSpace: false, finalization: answer)
-        XCTAssertTrue(text.hasPrefix("Omarchy’s space is back in macOS, but"), text)
+        XCTAssertTrue(text.hasPrefix("Collie’s space is back in macOS, but"), text)
         XCTAssertFalse(text.contains("have been removed"), text)
         XCTAssertTrue(text.contains("install"), text)
       }
@@ -93,7 +93,7 @@
           reclaimBytes: 0), .unknown)
       XCTAssertTrue(
         PlainLanguage.removalCompletedWithoutReply(freeSpace: false).hasPrefix(
-          "Omarchy and its data have been removed."))
+          "Collie and its data have been removed."))
       XCTAssertTrue(PlainLanguage.removalNotStarted.contains("No disk changes were made."))
     }
 
@@ -159,7 +159,7 @@
     func testOneStepPolicyAllowsOnlyStandardOmarchyInstallationWithoutNotes() throws {
       func makeTicket(
         kind: OmarchyRemovalKind = .installation,
-        containerTitle: String? = "Startup container “Omarchy”",
+        containerTitle: String? = "Startup container “Collie”",
         notes: [String] = [],
         startupDisk: OmarchyRemovalItem? = nil,
         verifiedOmarchy: Bool? = true
@@ -180,8 +180,8 @@
           ticket: makeTicket(
             startupDisk: OmarchyRemovalItem(
               title: "Set macOS “Macintosh HD” as the startup disk",
-              detail: "Your Mac starts up from “Omarchy” now", bytes: 0))))
-      // A non-Omarchy install whose APFS volume happens to be named "Omarchy"
+              detail: "Your Mac starts up from “Collie” now", bytes: 0))))
+      // A non-Collie install whose APFS volume happens to be named "Collie"
       // lacks positive provenance and must pause for explicit review.
       XCTAssertFalse(
         RemovalOneStepPolicy.canExecuteDirectly(ticket: makeTicket(verifiedOmarchy: nil)))
@@ -190,7 +190,7 @@
       // Older helper wire format (no verifiedOmarchy field) fails closed to review.
       let legacyJSON = Data(
         """
-        {"id":"11111111-1111-4111-8111-111111111111","kind":"installation","reclaimBytes":100,"macOSBytesAfter":200,"deletions":[{"title":"Startup container “Omarchy”","detail":"disk0s3 · APFS","bytes":100}],"kept":[],"notes":[]}
+        {"id":"11111111-1111-4111-8111-111111111111","kind":"installation","reclaimBytes":100,"macOSBytesAfter":200,"deletions":[{"title":"Startup container “Collie”","detail":"disk0s3 · APFS","bytes":100}],"kept":[],"notes":[]}
         """.utf8)
       let legacyTicket = try JSONDecoder().decode(OmarchyRemovalTicket.self, from: legacyJSON)
       XCTAssertNil(legacyTicket.verifiedOmarchy)

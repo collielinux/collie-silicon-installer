@@ -1553,7 +1553,7 @@
   }
 
   /// Coordinates all 4 Stage 1 boot-object paths, per-board ESP layout,
-  /// target-bound in-session `omarchy/install.conf` staging, and single-pass
+  /// target-bound in-session `collie/install.conf` staging, and single-pass
   /// fresh Recovery staging (exact `omarchy_recovery.py` crash-resumable
   /// publication journal, non-destructive resume, helper-enforced signing
   /// identity, live host/target verification, and compiled capability ceilings).
@@ -1582,7 +1582,7 @@
       self.targetVerifier = targetVerifier
     }
 
-    /// Writes `omarchy/install.conf` directly into the currently mounted ESP
+    /// Writes `collie/install.conf` directly into the currently mounted ESP
     /// bound to the approved completed installation extent.
     public func stageInstallConf(
       _ conf: InstallConf,

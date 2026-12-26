@@ -20,7 +20,7 @@ import subprocess
 import tempfile
 import uuid
 
-APP_NAME = "Omarchy Installer.app"
+APP_NAME = "Collie Installer.app"
 INSTALL_DATA_DIRECTORY = "Aurora/Recovery/InstallData"
 PAYLOAD_DIRECTORY = "aurora/recovery"
 MANIFEST_NAME = "omarchy-recovery-app.json"
@@ -155,12 +155,12 @@ def validate_source(app_source, manifest_path, run=subprocess.run, requirement=N
         info = plistlib.loads((app_source / "Contents/Info.plist").read_bytes())
         if (info.get("OmarchyRecoveryBuildMode") != "recovery"
                 or info.get("CFBundleExecutable") != "OmarchyRecovery"
-                or info.get("CFBundleDisplayName") != "Omarchy Installer"):
+                or info.get("CFBundleDisplayName") != "Collie Installer"):
             raise RecoveryError("native Recovery input is not a real enrollment build")
         if info.get("OmarchyRecoveryDataLayout") != "external-install-data-v1":
             raise RecoveryError("native Recovery input uses an unsupported installation data layout")
         strings = (app_source / "Contents/Resources/en.lproj/InfoPlist.strings").read_text()
-        if '"CFBundleDisplayName" = "Omarchy Installer";' not in strings:
+        if '"CFBundleDisplayName" = "Collie Installer";' not in strings:
             raise RecoveryError("native Recovery app lacks its localized launch name")
         executable = app_source / "Contents/MacOS/OmarchyRecovery"
         if not executable.is_file():
@@ -415,7 +415,7 @@ def stage(installer, esp_uuid, esp_root, app_source=None,
     launcher = (
         '#!/bin/sh\nset -eu\n'
         'resources=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\n'
-        'exec "$resources/../../../Omarchy Installer.app/Contents/MacOS/OmarchyRecovery" "$@"\n'
+        'exec "$resources/../../../Collie Installer.app/Contents/MacOS/OmarchyRecovery" "$@"\n'
     )
     # Recovery keeps the Stage 2 under one name in both modes; espPath says
     # where it goes.

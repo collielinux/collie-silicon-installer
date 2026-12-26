@@ -313,7 +313,7 @@
     case resizeProbeFailed
   }
 
-  /// Outcome of gating `Remove Omarchy` before probing XPC or calling
+  /// Outcome of gating `Remove Collie` before probing XPC or calling
   /// `InstallerHelperProvisioner.ensureCurrent`.
   public enum RemovalSheetPrecheckOutcome: Equatable, Sendable {
     /// Helper is verifiably idle and safe to probe via XPC (or install if missing/disabled).

@@ -1,48 +1,35 @@
 import SwiftUI
 
-/// The omarchy.org pixel wordmark, drawn from its cell grid so it stays crisp
-/// at any size, coloured with the cyan-to-purple gradient of the site's hero
-/// art. No image file is involved.
+/// Collie's pixel wordmark, drawn from its cell grid so it stays crisp at any
+/// size, shaded from cream through Collie's orange. No image file is involved.
 struct OmarchyWordmark: View {
   @Environment(\.colorScheme) private var colorScheme
 
-  /// 81 × 19 cells, sampled from the site's OpenGraph image.
+  /// 31 × 10 cells, the grid of Collie's logo.svg.
   static let grid: [String] = [
-    ".................###.............................................................",
-    "..#####......###########......#######....#######....#######....#...#......#...#..",
-    ".#######....#############....########...########...########...##...##....##...##.",
-    "###...###..###...###...###..###...###..###...###..###...###..###...###..###...###",
-    "###...###..###...###...###..###...###..###...###..###...###..###...###..###...###",
-    "###...###..###...###...###..###...###..###...###..###...##...###...###..###...###",
-    "###...###..###...###...###..###...###..###...###..###...#....###...###..###...###",
-    "###...###..###...###...###..###...###..###...###..###........###...###..###...###",
-    "###...###..###...###...###.##########.#########...###.......###########.#########",
-    "###...###..###...###...###.##########.########....###......###########..#########",
-    "###...###..###...###...###..###...###..###........###........###...###........###",
-    "###...###..###...###...###..###...###.##########..###...#....###...###...##...###",
-    "###...###..###...###...###..###...###.##########..###...##...###...###..###...###",
-    "###...###..###...###...###..###...###..###...###..###...###..###...###..###...###",
-    "###...###..###...###...###..###...###..###...###..###...###..###...###..###...###",
-    ".#######....##...###...##...###...##...###...###..########...###...##....#######.",
-    "..#####......#...###...#....###...#....###...###..#######....###...#......#####..",
-    ".......................................###...##..................................",
-    ".......................................###...#...................................",
+    "..............##..##..##.......",
+    "..............##..##..##.......",
+    "..............##..##...........",
+    ".####...####..##..##..##..####.",
+    "######.######.##..##..##.######",
+    "##.....##..##.##..##..##.##..##",
+    "##.....##..##.##..##..##.######",
+    "##.....##..##.##..##..##.##....",
+    "######.######.###.###.##.######",
+    ".####...####...##..##.##..####.",
   ]
 
-  /// One colour per cell row, top to bottom: white, turquoise, cyan, blue,
-  /// purple, magenta.
+  /// One colour per cell row, top to bottom.
   static let rowColors: [Color] = [
-    0xFF_FFFF, 0xEA_FDFF, 0xC8_FAFB, 0xB4_F9F8, 0x9D_EFF9, 0x86_DFFA, 0x7D_CFFF,
-    0x67_C4F9, 0x55_B5F2, 0x47_A4EA, 0x3F_93E3, 0x4A_80D8, 0x56_70CB, 0x64_62BE,
-    0x71_56B3, 0x7C_4CAB, 0x8A_45A8, 0x9C_3EA6, 0xA8_3AA3,
+    0xFF_F1E8, 0xFC_DBCD, 0xFA_C5B3, 0xF7_AE98, 0xF4_987D, 0xEE_876F, 0xE3_7B6E,
+    0xD8_6E6D, 0xCD_626C, 0xC2_566B,
   ].map(rgb)
 
-  /// The same ramp for light mode without its white and pale cyan top, which
-  /// vanish on the light window: light blue down to the same purple.
+  /// The ramp for light mode, without the cream top, which vanishes on the
+  /// light window.
   static let lightRowColors: [Color] = [
-    0x55_B5F2, 0x4D_ACEE, 0x46_A2E9, 0x42_99E5, 0x41_8FE1, 0x48_84DA, 0x4E_7BD4,
-    0x55_72CC, 0x5C_6AC5, 0x64_62BE, 0x6B_5BB8, 0x72_55B2, 0x78_4FAE, 0x7F_4AAA,
-    0x87_47A9, 0x90_43A7, 0x9A_3FA6, 0xA1_3CA5, 0xA8_3AA3,
+    0xF3_8D70, 0xEA_846D, 0xE0_7B6A, 0xD7_7168, 0xCD_6865, 0xC4_5F62, 0xBA_565F,
+    0xB1_4C5D, 0xA7_435A, 0x9E_3A57,
   ].map(rgb)
 
   static let columns = grid[0].count
@@ -70,7 +57,7 @@ struct OmarchyWordmark: View {
       }
     }
     .aspectRatio(CGFloat(Self.columns) / CGFloat(Self.rows), contentMode: .fit)
-    .accessibilityLabel("Omarchy")
+    .accessibilityLabel("Collie")
   }
 
   nonisolated private static func rgb(_ hex: Int) -> Color {

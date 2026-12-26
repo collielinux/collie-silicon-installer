@@ -1196,7 +1196,7 @@
     ) -> Data {
       var lines = [String]()
       lines.reserveCapacity(partitions.count + notes.count + 1)
-      lines.append("Omarchy native Swift Stage 1 installation log")
+      lines.append("Collie native Swift Stage 1 installation log")
       for entry in partitions {
         lines.append(
           "New partition: Partition(name='\(entry.name)', offset=\(entry.offsetBytes), size=\(entry.sizeBytes), free=False, type='\(entry.contentType)', uuid='\(entry.uuid)')"

@@ -506,7 +506,7 @@
             identifier: "disk0s5",
             storeIdentifier: "disk0",
             type: "EFI",
-            name: "EFI - OMARC",
+            name: "EFI - COLLI",
             offsetBytes: 102_500_000_000,
             lengthBytes: 524_288_000
           )
@@ -573,7 +573,7 @@
       )
       XCTAssertEqual(outcome, .recorded)
       XCTAssertEqual(
-        try Data(contentsOf: espRoot.appendingPathComponent("omarchy/install.conf")),
+        try Data(contentsOf: espRoot.appendingPathComponent("collie/install.conf")),
         conf.serializedData
       )
       XCTAssertGreaterThanOrEqual(syncCounter.count, 2)
@@ -736,7 +736,7 @@
         identifier: "\(uniqueStoreID)s5",
         storeIdentifier: uniqueStoreID,
         type: "EFI",
-        name: "EFI - OMARC",
+        name: "EFI - COLLI",
         offsetBytes: 102_500_000_000,
         lengthBytes: 524_288_000
       )
@@ -778,7 +778,7 @@
       ) {
         XCTAssertEqual($0 as? InSessionInstallConfError, .replayRejected)
       }
-      let onDisk = try Data(contentsOf: espDir.appendingPathComponent("omarchy/install.conf"))
+      let onDisk = try Data(contentsOf: espDir.appendingPathComponent("collie/install.conf"))
       XCTAssertEqual(onDisk, conf.serializedData)
     }
 
@@ -821,7 +821,7 @@
       // Fresh Recovery staging accepts the quarantined source template and produces
       // a clean staged copy passing strict default WalkOptions (no quarantine xattr).
       let target = RecoveryAccountTarget(
-        volumeName: "Omarchy",
+        volumeName: "Collie",
         systemUUID: "11111111-1111-4111-8111-111111111111",
         dataUUID: "22222222-2222-4222-8222-222222222222",
         groupUUID: "33333333-3333-4333-8333-333333333333",
@@ -877,7 +877,7 @@
       try createStubAndESPFixtures(system: system, esp: esp)
 
       let target = RecoveryAccountTarget(
-        volumeName: "Omarchy",
+        volumeName: "Collie",
         systemUUID: "11111111-1111-4111-8111-111111111111",
         dataUUID: "22222222-2222-4222-8222-222222222222",
         groupUUID: "33333333-3333-4333-8333-333333333333",
@@ -925,7 +925,7 @@
       throws
     {
       let target = RecoveryAccountTarget(
-        volumeName: "Omarchy",
+        volumeName: "Collie",
         systemUUID: "11111111-1111-4111-8111-111111111111",
         dataUUID: "22222222-2222-4222-8222-222222222222",
         groupUUID: "33333333-3333-4333-8333-333333333333",
@@ -1313,7 +1313,7 @@
       try createStubAndESPFixtures(system: system, esp: esp)
 
       let target = RecoveryAccountTarget(
-        volumeName: "Omarchy",
+        volumeName: "Collie",
         systemUUID: "11111111-1111-4111-8111-111111111111",
         dataUUID: "22222222-2222-4222-8222-222222222222",
         groupUUID: "33333333-3333-4333-8333-333333333333",
@@ -1343,7 +1343,7 @@
 
         config = {
             "schema": 2,
-            "volumeName": "Omarchy",
+            "volumeName": "Collie",
             "systemUUID": "11111111-1111-4111-8111-111111111111",
             "groupUUID": "33333333-3333-4333-8333-333333333333",
             "prebootUUID": "44444444-4444-4444-8444-444444444444",
@@ -1467,7 +1467,7 @@
       let fm = FileManager.default
       let espUUIDUpper = "180190F8-1111-4222-8333-444444444444"
       let target = RecoveryAccountTarget(
-        volumeName: "Omarchy",
+        volumeName: "Collie",
         systemUUID: "11111111-1111-4111-8111-111111111111",
         dataUUID: "22222222-2222-4222-8222-222222222222",
         groupUUID: "33333333-3333-4333-8333-333333333333",

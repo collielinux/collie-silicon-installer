@@ -41,7 +41,7 @@ supported_fw_for_lane() {
   local _lane=${1:-}
   printf '%s\n' "${SUPPORTED_FW[@]}"
 }
-ICON_SHA256=cf26ed5d2831db99c00d62ca046040e01a18e08e63363d629340d04ac6ec8c23
+ICON_SHA256=6fbdbc5b7baecbcf0492d734a32edfcc3fef156fe7e097fc3df1bd52b63e2b6f
 KERNEL=linux-aurora
 # The hardware this image is for. It is written to the image-target manifest
 # and is the only machine identity the build chroot sees. Upstream's name is now
@@ -1836,8 +1836,8 @@ write_installer_data() {
     --arg volume_id "$ESP_VOLUME_ID" \
     --arg recovery_app_manifest "$(field recovery_app_manifest_sha256)" \
     --args '{os_list: [{
-      name: "Omarchy", default_os_name: "Omarchy", omarchy_target: "apple-silicon-full-os",
-      boot_object: "m1n1.bin", next_object: "m1n1/boot.bin", package: $package, icon: "omarchy-volume.icns",
+      name: "Collie", default_os_name: "Collie", omarchy_target: "apple-silicon-full-os",
+      boot_object: "m1n1.bin", next_object: "m1n1/boot.bin", package: $package, icon: "collie-volume.icns",
       supported_fw: $ARGS.positional,
       partitions: [
         {name: "EFI", type: "EFI", size: "\($esp)B", format: "fat", volume_id: $volume_id,
@@ -1889,7 +1889,7 @@ write_provenance() {
     (cd "$work/final" && find esp -type f | LC_ALL=C sort) | while read -r path; do
       printf 'member=%s|%s|%s\n' "$path" "$(stat -c %s "$work/final/$path")" "$(sha256_of "$work/final/$path")"
     done
-    printf 'member=omarchy-volume.icns|%s|%s\n' "$(stat -c %s "$ROOT/builder/omarchy-volume.icns")" "$ICON_SHA256"
+    printf 'member=collie-volume.icns|%s|%s\n' "$(stat -c %s "$ROOT/builder/collie-volume.icns")" "$ICON_SHA256"
     printf 'installer_data_sha256=%s\n' "$(sha256_of /out/installer_data.json)"
     printf 'inspection_sha256=%s\n' "$(sha256_of /out/INSPECTION)"
     printf 'payload=%s|%s|%s\n' "${zip##*/}" "$(stat -c %s "$zip")" "$(sha256_of "$zip")"
@@ -1971,7 +1971,7 @@ container_main() {
     profile=lab
   fi
   [[ -d /out && -z $(ls -A /out) ]] || fail "/out is not an empty directory"
-  [[ $(sha256_of "$ROOT/builder/omarchy-volume.icns") == "$ICON_SHA256" ]] || fail "the volume icon changed"
+  [[ $(sha256_of "$ROOT/builder/collie-volume.icns") == "$ICON_SHA256" ]] || fail "the volume icon changed"
   [[ -f "$candidates/import.json" ]] || fail "the candidate set was not imported"
   mkdir -p "$logs"
   trap 'cleanup; cp -r "$logs" /out/' EXIT
@@ -2017,10 +2017,10 @@ build_payload() {
     fail "the images do not pass inspection (INSPECTION)"
   step "packaging"
   zip=/out/$(payload_name)
-  install -m 0444 "$ROOT/builder/omarchy-volume.icns" "$work/final/omarchy-volume.icns"
+  install -m 0444 "$ROOT/builder/collie-volume.icns" "$work/final/collie-volume.icns"
   mkdir -p "$work/final/esp/collie"
   find "$work/final" -exec touch -h -d "$(field resolved_at)" {} +
-  (cd "$work/final" && bsdtar --format zip -cf "$zip" esp boot.img root.img omarchy-volume.icns)
+  (cd "$work/final" && bsdtar --format zip -cf "$zip" esp boot.img root.img collie-volume.icns)
   write_installer_data "${zip##*/}" /out/installer_data.json
   python3 "$ROOT/bin/mac-image-check" payload "$lane" "$zip" /out/installer_data.json --profile "$profile" ||
     fail "the payload does not pass the layout check"

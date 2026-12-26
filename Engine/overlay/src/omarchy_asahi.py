@@ -351,7 +351,7 @@ def verify_default_boot(dutil, group_uuid):
             raise ValueError("another startup volume is selected")
     except (OSError, ValueError, TypeError, AttributeError, subprocess.CalledProcessError) as error:
         raise AsahiAdapterError(
-            "Omarchy was not confirmed as the startup disk. Retry Recovery authorization."
+            "Collie was not confirmed as the startup disk. Retry Recovery authorization."
         ) from error
 
 
@@ -485,7 +485,7 @@ if [ -z "$OWNER" ]; then
     read -r OWNER
 fi
 
-# Whether the startup disk is this Omarchy: bless names a volume of its group.
+# Whether the startup disk is this Collie: bless names a volume of its group.
 omarchy_is_startup() {
     boot="$(bless --getBoot 2>/dev/null)" || return 1
     [ -n "$boot" ] || return 1
@@ -593,7 +593,7 @@ if [ -e "/System/Volumes/iSCPreboot/$VGID/boot" ]; then
     cp -R "$preboot/$VGID/var" "/System/Volumes/iSCPreboot/$VGID/"
 fi
 
-printf "Installing Omarchy's boot loader..."
+printf "Installing Collie's boot loader..."
 # kmutil asks "are you sure" on stdin, then reads a user name and password
 # from its terminal, discarding anything typed ahead. So run it on a hidden
 # terminal (script) and type each answer once its prompt appears. The
@@ -675,7 +675,7 @@ def _write_step2(installer):
         raise AsahiAdapterError("machine owner name is invalid for the Recovery setup")
     # The app passes its configured name (Packaging/identity.conf).
     title = os.environ.get("OMARCHY_INSTALLER_NAME") or (
-        os.environ.get("DISTRO", "Omarchy") + " installer"
+        os.environ.get("DISTRO", "Collie") + " installer"
     )
     if INSTALLER_TITLE_PATTERN.fullmatch(title) is None:
         raise AsahiAdapterError("installer name is invalid for the Recovery setup")
@@ -1145,7 +1145,7 @@ def _installed_macos_wifi(installer):
 
 def stub_installer(sysinfo, dutil, osinfo):
     """A StubInstaller that reads macOS 26 firmware's bootcaches.plist and
-    writes Omarchy's own step2.sh as its Recovery setup."""
+    writes Collie's own step2.sh as its Recovery setup."""
     installer = stub.StubInstaller(sysinfo, dutil, osinfo)
     load_identity = installer.load_identity
 
@@ -1764,7 +1764,7 @@ class AsahiStage1Adapter:
         ]
         if len(templates) != 1:
             raise AsahiAdapterError(
-                "metadata must contain exactly one Omarchy full-OS target"
+                "metadata must contain exactly one Collie full-OS target"
             )
         template = templates[0]
         use_helper_recovery = (template.get("recovery_gui") is None
@@ -1821,7 +1821,7 @@ class AsahiStage1Adapter:
             # Authenticated package admission precedes this adapter. CRC is
             # checked during extraction; avoid a separate full expansion.
         except (OSError, zipfile.BadZipFile) as error:
-            raise AsahiAdapterError("invalid Omarchy payload") from error
+            raise AsahiAdapterError("invalid Collie payload") from error
         self._validate_full_os_package()
         ipsw = self.installer.choose_ipsw(
             self.template.get("supported_fw"),
@@ -2896,10 +2896,10 @@ class AsahiStage1Adapter:
             self.template.get("boot_object") != "m1n1.bin"
             or self.template.get("next_object") != "m1n1/boot.bin"
         ):
-            raise AsahiAdapterError("invalid Omarchy boot chain metadata")
-        if self.template.get("icon") != "omarchy-volume.icns":
+            raise AsahiAdapterError("invalid Collie boot chain metadata")
+        if self.template.get("icon") != "collie-volume.icns":
             raise AsahiAdapterError(
-                "invalid Omarchy Startup Options icon metadata"
+                "invalid Collie Startup Options icon metadata"
             )
 
         partitions = self.template.get("partitions")
@@ -2909,7 +2909,7 @@ class AsahiStage1Adapter:
             ("Root", "Linux", None, "root.img", True),
         )
         if not isinstance(partitions, list) or len(partitions) != len(expected):
-            raise AsahiAdapterError("invalid Omarchy full-OS partitions")
+            raise AsahiAdapterError("invalid Collie full-OS partitions")
         for partition, contract in zip(partitions, expected):
             name, part_type, source, image, expand = contract
             if (
@@ -2919,21 +2919,21 @@ class AsahiStage1Adapter:
                 or partition.get("image") != image
                 or bool(partition.get("expand", False)) is not expand
             ):
-                raise AsahiAdapterError("invalid Omarchy full-OS partitions")
+                raise AsahiAdapterError("invalid Collie full-OS partitions")
         efi = partitions[0]
         if (
             efi.get("format") != "fat"
             or efi.get("copy_firmware") is not True
             or efi.get("copy_installer_data") is not True
         ):
-            raise AsahiAdapterError("invalid Omarchy ESP metadata")
+            raise AsahiAdapterError("invalid Collie ESP metadata")
 
         required = {
             "boot.img",
             "root.img",
             "esp/m1n1/boot.bin",
             "esp/EFI/BOOT/BOOTAA64.EFI",
-            "omarchy-volume.icns",
+            "collie-volume.icns",
         }
         members = {}
         for member in self.osins.pkg.infolist():
@@ -2947,10 +2947,10 @@ class AsahiStage1Adapter:
                 or file_type == 0o120000
                 or member.filename in members
             ):
-                raise AsahiAdapterError("unsafe Omarchy payload member")
+                raise AsahiAdapterError("unsafe Collie payload member")
             members[member.filename] = member
         if not required.issubset(members):
-            raise AsahiAdapterError("incomplete Omarchy full-OS payload")
+            raise AsahiAdapterError("incomplete Collie full-OS payload")
         recovery_manifest = (
             "esp/" + omarchy_recovery.PAYLOAD_DIRECTORY + "/" + omarchy_recovery.MANIFEST_NAME
         )
@@ -2965,17 +2965,17 @@ class AsahiStage1Adapter:
                 raise AsahiAdapterError(str(error)) from error
         for name in required:
             if members[name].file_size <= 0:
-                raise AsahiAdapterError("empty Omarchy full-OS payload member")
+                raise AsahiAdapterError("empty Collie full-OS payload member")
         for partition in partitions[1:]:
             try:
                 capacity = osinstall.psize(partition["size"])
             except (KeyError, TypeError, ValueError) as error:
-                raise AsahiAdapterError("invalid Omarchy partition capacity") from error
+                raise AsahiAdapterError("invalid Collie partition capacity") from error
             if capacity <= 0 or members[partition["image"]].file_size > capacity:
-                raise AsahiAdapterError("Omarchy image exceeds partition capacity")
+                raise AsahiAdapterError("Collie image exceeds partition capacity")
         for name in ("boot.img", "root.img"):
             if members[name].file_size % 4096 != 0:
-                raise AsahiAdapterError("Omarchy image size is not 4KiB aligned")
+                raise AsahiAdapterError("Collie image size is not 4KiB aligned")
 
     def _esp_members(self):
         prefix = ESP_SOURCE + "/"

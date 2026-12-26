@@ -46,6 +46,6 @@
   "installer": {
     "minimum_version": "2.3.17",
     "latest_version": "2.3.17",
-    "download_url": "https://downloads.aicodelabs.com.au/omarchy-mac/installer/2.3.17/Omarchy-Mac-Installer-2.3.17.zip"
+    "download_url": "https://mac.embie.tech/collie-mac/installer/2.3.17/Collie-Mac-Installer-2.3.17.zip"
   }
 }

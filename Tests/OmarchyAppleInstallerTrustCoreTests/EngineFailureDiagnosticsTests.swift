@@ -182,7 +182,7 @@
 
             These users are machine admins: alice
 
-            You have to be a machine admin to install Omarchy.
+            You have to be a machine admin to install Collie.
             """),
         "Login user is not a machine admin."
       )
@@ -350,10 +350,10 @@
       let report = EngineFailureReport(
         notice: EngineFailureNotice(
           reason: .unclassified, exitStatus: 1, diskUnchanged: false,
-          summary: "You have to be a machine admin to install Omarchy."),
+          summary: "You have to be a machine admin to install Collie."),
         redactedStandardErrorTail: "",
         redactedStandardOutputTail:
-          "Your login user bob is not a machine admin.\nYou have to be a machine admin to install Omarchy.\n"
+          "Your login user bob is not a machine admin.\nYou have to be a machine admin to install Collie.\n"
       )
       let url = try XCTUnwrap(
         EngineFailureDiagnosticsStore.write(report, operation: "install", in: root))

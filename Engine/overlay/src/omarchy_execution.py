@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Fail-closed admission for a candidate-bound Omarchy install.
+"""Fail-closed admission for a candidate-bound Collie install.
 
 The upstream Asahi adapter calls only admit_execution. Schema validation,
 artifact binding, live-layout recomputation, plan-digest recomputation, model

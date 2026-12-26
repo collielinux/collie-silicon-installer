@@ -260,7 +260,7 @@
           type: "Apple_APFS",
           offset: Self.macOSOffset + shrunkSize,
           size: 2_500_000_000,
-          name: "Omarchy"
+          name: "Collie"
         ),
         at: 2
       )
@@ -879,11 +879,11 @@
     func testLeavesJournalInPlaceWhenAddPartitionOrUpdatePrebootIsActive() throws {
       let activeAddPartitionPS = """
           1 Mon Dec 14 10:00:00 2026 /sbin/launchd
-        420 Mon Dec 14 10:05:00 2026 /usr/sbin/diskutil addPartition disk0s2 apfs Omarchy 2500000000
+        420 Mon Dec 14 10:05:00 2026 /usr/sbin/diskutil addPartition disk0s2 apfs Collie 2500000000
         """
       let activeQuietAddPartitionPS = """
           1 Mon Dec 14 10:00:00 2026 /sbin/launchd
-        421 Mon Dec 14 10:05:00 2026 diskutil quiet addPartition disk0s2 apfs Omarchy 2500000000
+        421 Mon Dec 14 10:05:00 2026 diskutil quiet addPartition disk0s2 apfs Collie 2500000000
         """
       let activeUpdatePrebootPS = """
           1 Mon Dec 14 10:00:00 2026 /sbin/launchd

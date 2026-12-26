@@ -348,7 +348,7 @@
 
       // Alignment boundary: MiB-aligned partition with 32.5 MiB trapped and
       // 40 MiB free fits a 32 MiB notch geometrically once free space rises ->
-      // startup and Remove Omarchy MUST both report low free space (not small gap).
+      // startup and Remove Collie MUST both report low free space (not small gap).
       let alignedP: UInt64 = 500 * (1 << 30)
       let boundaryC: UInt64 = alignedP - (32 << 20) - (512 << 10)
       XCTAssertTrue(

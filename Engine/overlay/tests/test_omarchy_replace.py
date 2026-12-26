@@ -12,7 +12,7 @@ import unittest
 class FakeOSInstaller:
     def __init__(self, dutil, data, template):
         self.min_recommended_size = template["minimum_size"]
-        self.name = template.get("default_os_name", "Omarchy")
+        self.name = template.get("default_os_name", "Collie")
 
 
 sys.modules.setdefault(
@@ -68,7 +68,7 @@ def part(name, offset, size, *, type=None, label=None, uuid=None, free=False,
     )
 
 
-def stub_os(label="Omarchy", vgid="VGID-1"):
+def stub_os(label="Collie", vgid="VGID-1"):
     return SimpleNamespace(stub=True, label=label, vgid=vgid)
 
 
@@ -83,7 +83,7 @@ def existing_install_parts(start=500 * GIB):
     # name only in the raw record (the label field is filled for APFS only).
     esp = part(
         "disk0s4", stub_part.offset + stub_part.size, 500 * MIB,
-        type="EFI", uuid="UUID-ESP", info={"VolumeName": "EFI - OMARC"},
+        type="EFI", uuid="UUID-ESP", info={"VolumeName": "EFI - COLLI"},
     )
     boot = part(
         "disk0s5", esp.offset + esp.size, 2 * GIB,
@@ -103,7 +103,7 @@ class FakeInstaller:
                 {
                     "omarchy_target": "apple-silicon-full-os",
                     "minimum_size": 64 * GIB,
-                    "default_os_name": "Omarchy",
+                    "default_os_name": "Collie",
                 }
             ]
         }
@@ -140,7 +140,7 @@ class DetectionTests(unittest.TestCase):
         )
         self.assertEqual(
             candidate["identity_digest"],
-            replace_identity_digest(members, "Omarchy", "VGID-1"),
+            replace_identity_digest(members, "Collie", "VGID-1"),
         )
 
     def test_adjacent_free_rows_are_absorbed_into_the_extent(self):
@@ -156,7 +156,7 @@ class DetectionTests(unittest.TestCase):
         )
         installer = FakeInstaller([leading, *members, trailing])
         candidates = collect_existing_installs(
-            installer, "Omarchy", STUB_SIZE, ALIGN
+            installer, "Collie", STUB_SIZE, ALIGN
         )
         self.assertEqual(len(candidates), 1)
         self.assertEqual(candidates[0]["offset_bytes"], leading.offset)
@@ -172,7 +172,7 @@ class DetectionTests(unittest.TestCase):
         wrong_esp[1].label = "EFI"
         self.assertEqual(
             collect_existing_installs(
-                FakeInstaller(wrong_esp), "Omarchy", STUB_SIZE, ALIGN
+                FakeInstaller(wrong_esp), "Collie", STUB_SIZE, ALIGN
             ),
             [],
         )
@@ -180,7 +180,7 @@ class DetectionTests(unittest.TestCase):
         truncated = members[:3]
         self.assertEqual(
             collect_existing_installs(
-                FakeInstaller(truncated), "Omarchy", STUB_SIZE, ALIGN
+                FakeInstaller(truncated), "Collie", STUB_SIZE, ALIGN
             ),
             [],
         )
@@ -189,7 +189,7 @@ class DetectionTests(unittest.TestCase):
         missing_uuid[2].uuid = None
         self.assertEqual(
             collect_existing_installs(
-                FakeInstaller(missing_uuid), "Omarchy", STUB_SIZE, ALIGN
+                FakeInstaller(missing_uuid), "Collie", STUB_SIZE, ALIGN
             ),
             [],
         )
@@ -198,7 +198,7 @@ class DetectionTests(unittest.TestCase):
         wrong_label[0].os = [stub_os(label="Asahi Linux")]
         self.assertEqual(
             collect_existing_installs(
-                FakeInstaller(wrong_label), "Omarchy", STUB_SIZE, ALIGN
+                FakeInstaller(wrong_label), "Collie", STUB_SIZE, ALIGN
             ),
             [],
         )
@@ -216,7 +216,7 @@ class DetectionTests(unittest.TestCase):
             item.uuid += "-B"
         installer = FakeInstaller(first + second)
         candidates = collect_existing_installs(
-            installer, "Omarchy", STUB_SIZE, ALIGN
+            installer, "Collie", STUB_SIZE, ALIGN
         )
         self.assertEqual(
             [candidate["source_identifier"] for candidate in candidates],
@@ -558,7 +558,7 @@ class RemoveExistingInstallTests(unittest.TestCase):
             length_bytes=span // ALIGN * ALIGN,
             minimum_install_bytes=STUB_SIZE + 64 * GIB,
             candidate_identity_digest=replace_identity_digest(
-                members, "Omarchy", "VGID-1"
+                members, "Collie", "VGID-1"
             ),
             plan_digest="d" * 64,
         )

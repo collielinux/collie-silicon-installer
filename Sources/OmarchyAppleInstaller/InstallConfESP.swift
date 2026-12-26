@@ -115,14 +115,14 @@
     }
   }
 
-  /// Picks the new Omarchy ESP from the engine plan's store and extent.
+  /// Picks the new Collie ESP from the engine plan's store and extent.
   ///
   /// The engine allocates `[offset, offset+length)` on `storeIdentifier` and
-  /// creates the stub APFS, then `EFI - OMARC`, then the Linux boot and root
-  /// partitions. Exactly one EFI volume named `EFI - OMARC` inside that extent
+  /// creates the stub APFS, then `EFI - COLLI`, then the Linux boot and root
+  /// partitions. Exactly one EFI volume named `EFI - COLLI` inside that extent
   /// is the handover target.
   public enum InstallConfESPLocator {
-    public static let volumeName = "EFI - OMARC"
+    public static let volumeName = "EFI - COLLI"
     private static let efiTypes: Set<String> = ["EFI", "EFI System Partition"]
     private static let storePattern = #"\Adisk[0-9]+\z"#
     private static let partitionPattern = #"\Adisk[0-9]+s[0-9]+\z"#
@@ -454,7 +454,7 @@
     /// returns `false` if another attempt already claimed `key`.
     func tryReserve(key: String) throws -> Bool
     /// Releases a previously reserved `key` ONLY after a confirmed pre-rename
-    /// failure where `omarchy/install.conf` was not modified on disk.
+    /// failure where `collie/install.conf` was not modified on disk.
     func releaseReservation(key: String) throws
   }
 
@@ -624,10 +624,10 @@
     }
   }
 
-  /// Writes `omarchy/install.conf` (27-31 bytes) directly into an already-mounted
+  /// Writes `collie/install.conf` (27-31 bytes) directly into an already-mounted
   /// ESP bound to an approved completed installation extent
   /// `(storeIdentifier, offsetBytes, lengthBytes)`, resolving the unique
-  /// `EFI - OMARC` partition via `InstallConfESPLocator`, reusing
+  /// `EFI - COLLI` partition via `InstallConfESPLocator`, reusing
   /// `InstallConfESPMountWriter`'s descriptor-relative write + `st_dev` check +
   /// atomic rename + fsync + readback, enforcing shared/durable replay
   /// prevention, and keeping `.retryRecoveryAuthorization` as an explicit
@@ -699,7 +699,7 @@
       }
 
       return try lock.withLock {
-        // Resolve the authoritative EFI - OMARC partition inside the approved extent.
+        // Resolve the authoritative EFI - COLLI partition inside the approved extent.
         let identity: InstallConfESPIdentity
         do {
           let partitions = try partitionsProvider(approvedTarget.storeIdentifier)

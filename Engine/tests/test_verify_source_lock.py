@@ -89,17 +89,17 @@ class M1N1BrandingOverlayLockTests(unittest.TestCase):
                 {
                     "path": "overlay/m1n1/data/bootlogo_48.bin",
                     "destination": "m1n1/data/bootlogo_48.bin",
-                    "sha256": "6668050653645711ad7523fe2abeb4cbe85a92c875f3eec754b6db23cea2191c",
+                    "sha256": "075b551552e8253689e10833ae92993db8d9dba0095d59947593e024d1203d58",
                 },
                 {
                     "path": "overlay/m1n1/data/bootlogo_128.bin",
                     "destination": "m1n1/data/bootlogo_128.bin",
-                    "sha256": "b19cb017645c7a9068ea0be9b6bb394131d7ca11b28093cf6caa1ffca74b0a4e",
+                    "sha256": "c58d8dda2706bcc144e17b0165a6dbe33445a39238424bb3ae5f587055a2497d",
                 },
                 {
                     "path": "overlay/m1n1/data/bootlogo_256.bin",
                     "destination": "m1n1/data/bootlogo_256.bin",
-                    "sha256": "9c659b392aacfa31c62c638003d2257abfdbe17919b5c90cde4c4e62f87addab",
+                    "sha256": "a6a6a38b79fdb5176912d285c63dfd585023d93895ba6ceeadc6bcae1441b32f",
                 },
             ]
         )

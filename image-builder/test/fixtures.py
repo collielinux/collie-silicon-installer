@@ -398,7 +398,7 @@ def make_recovery_app(directory: Path, **info_changes) -> str:
 
 
 # ── payload ───────────────────────────────────────────────────────────────
-PAYLOAD_MEMBERS = ("esp", "boot.img", "root.img", "omarchy-volume.icns")
+PAYLOAD_MEMBERS = ("esp", "boot.img", "root.img", "collie-volume.icns")
 
 
 def payload_pe(extra: bytes) -> bytes:
@@ -435,7 +435,7 @@ def write_payload(zip_path: Path, boot_uuid: str, root_uuid: str, omit: tuple[st
         (payload / "esp/limine.conf").write_text("interface_branding: Collie Bootloader\n//linux-aurora\n"
                                                  "  protocol: efi\n  path: boot():/EFI/Linux/collie_linux-aurora.efi\n")
         (payload / "esp/m1n1/boot.bin").write_bytes(b"m1n1" * 64)
-        shutil.copy(ROOT / "builder/omarchy-volume.icns", payload / "omarchy-volume.icns")
+        shutil.copy(ROOT / "builder/collie-volume.icns", payload / "collie-volume.icns")
         (payload / "esp/aurora").mkdir()
         (payload / "esp/aurora/stage1-j700.bin").write_bytes(raw_stage1())
         shutil.copy(payload / "esp/m1n1/boot.bin", payload / "esp/m1n1/boot-j700.bin")

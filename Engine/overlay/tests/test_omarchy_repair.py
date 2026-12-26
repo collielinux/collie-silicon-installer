@@ -190,7 +190,7 @@ class InPlaceRepairContractTests(unittest.TestCase):
         efi = bytearray(4096)
         efi[510:512] = b"\x55\xaa"
         efi[67:71] = (0x4F4D5801).to_bytes(4, "little")
-        efi[71:82] = b"EFI - OMARC"
+        efi[71:82] = b"EFI - COLLI"
         self.assertEqual(
             inspect_filesystem_identity(
                 SimpleNamespace(
@@ -201,7 +201,7 @@ class InPlaceRepairContractTests(unittest.TestCase):
                 ),
                 raw_partition_opener=lambda _: AlignedRawStream(efi),
             ),
-            {"type": "fat32", "uuid": "4f4d-5801", "label": "EFI - OMARC"},
+            {"type": "fat32", "uuid": "4f4d-5801", "label": "EFI - COLLI"},
         )
 
         ext4 = bytearray(4096)
@@ -287,12 +287,12 @@ class InPlaceRepairContractTests(unittest.TestCase):
             "disk0s3": {
                 "type": "apfs",
                 "uuid": "0fb80edb-92e4-4c26-8b34-227ff4503576",
-                "label": "Omarchy",
+                "label": "Collie",
             },
             "disk0s4": {
                 "type": "fat32",
                 "uuid": "4f4d-5801",
-                "label": "EFI - OMARC",
+                "label": "EFI - COLLI",
             },
             "disk0s5": {
                 "type": "ext4",

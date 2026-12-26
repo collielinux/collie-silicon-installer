@@ -443,7 +443,7 @@ final class AppleInstallerTrustCoreTests: XCTestCase {
       expectedFingerprint: "sha256:"
         + SHA256.hash(data: publicKey).map { String(format: "%02x", $0) }.joined()
     )
-    let downloadURL = "https://downloads.example.invalid/v1/installer/Omarchy-3.0.0.dmg"
+    let downloadURL = "https://downloads.example.invalid/v1/installer/Collie-3.0.0.dmg"
     // Deliberately omits `models`, `sequence`, and `issuedAt` to simulate a
     // breaking future schema 6 where full Manifest decoding cannot succeed.
     let payload = Data(
@@ -548,7 +548,7 @@ final class AppleInstallerTrustCoreTests: XCTestCase {
       expectedFingerprint: "sha256:"
         + SHA256.hash(data: publicKey).map { String(format: "%02x", $0) }.joined()
     )
-    let downloadURL = "https://downloads.example.invalid/v1/installer/Omarchy-2.9.0.dmg"
+    let downloadURL = "https://downloads.example.invalid/v1/installer/Collie-2.9.0.dmg"
     // `models` has a breaking shape so full Manifest decode fails.
     let payload = Data(
       """
@@ -1638,7 +1638,7 @@ final class AppleInstallerTrustCoreTests: XCTestCase {
       installerMinimum.map { minimum in
         let latest = installerLatest ?? minimum
         return
-          ",\"installer\":{\"minimumVersion\":\"\(minimum)\",\"latestVersion\":\"\(latest)\",\"downloadURL\":\"https://downloads.example.invalid/v1/installer/Omarchy-\(latest).dmg\"}"
+          ",\"installer\":{\"minimumVersion\":\"\(minimum)\",\"latestVersion\":\"\(latest)\",\"downloadURL\":\"https://downloads.example.invalid/v1/installer/Collie-\(latest).dmg\"}"
       } ?? ""
     let profilesField = hardwareProfilesJSON.map { ",\"hardwareProfiles\":\($0)" } ?? ""
     let encodedModels = models.map { entry -> String in

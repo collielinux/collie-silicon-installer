@@ -120,7 +120,7 @@ class ReleaseGuardTest(unittest.TestCase):
         (app / "Contents/MacOS").mkdir(parents=True)
         (app / "Contents/Resources").mkdir()
         self.write_plist(app / "Contents/Info.plist", {
-            "CFBundleIdentifier": "org.aurorasilicon.omarchy.recovery.recovery",
+            "CFBundleIdentifier": "org.collie.recovery.recovery",
             "CFBundleExecutable": "OmarchyRecovery",
             "CFBundleDisplayName": VALUES["INSTALLER_RECOVERY_APP_NAME"],
             "OmarchyRecoveryBuildMode": "recovery",

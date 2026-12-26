@@ -48,7 +48,7 @@
   /// client pinned to a Developer ID team holds the template to that team.
   enum RecoveryTemplateIdentity {
     static let requirementEnvironmentVariable = "OMARCHY_RECOVERY_TEMPLATE_REQUIREMENT"
-    static let identifier = "org.aurorasilicon.omarchy.recovery.recovery"
+    static let identifier = "org.collie.recovery.recovery"
 
     static func developerIDRequirement(team: String) -> String {
       HelperCodeSigningIdentity.developerIDRequirement(identifier: identifier, team: team)
@@ -84,7 +84,7 @@
     {
       guard (info["APFSVolumeGroupID"] as? String)?.uppercased() == target.groupUUID else {
         throw AccountSetupFailure(
-          "Omarchy is not the selected startup disk. Select Omarchy in Startup Disk, then try Shut Down again."
+          "Collie is not the selected startup disk. Select Collie in Startup Disk, then try Shut Down again."
         )
       }
     }
@@ -216,7 +216,7 @@
 
     /// Stages a short executable `/Volumes/<stub>/setup` launcher so users who
     /// enter paired 1TR via Startup Options → Options → Utilities → Terminal
-    /// only have to run `/Volumes/Omarchy/setup`.
+    /// only have to run `/Volumes/Collie/setup`.
     private static func stripQuarantineXattr(recursivelyAt root: URL) {
       let attr = "com.apple.quarantine"
       _ = removexattr(root.path, attr, XATTR_NOFOLLOW)

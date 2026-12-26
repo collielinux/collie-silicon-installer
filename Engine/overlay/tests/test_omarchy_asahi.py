@@ -23,7 +23,7 @@ class FakeOSInstaller:
     def __init__(self, dutil, data, template):
         self.min_recommended_size = template.get("minimum_size", 64 * GIB)
         self.min_size = template.get("floor_size", self.min_recommended_size)
-        self.name = template.get("default_os_name", "Omarchy")
+        self.name = template.get("default_os_name", "Collie")
         self.needs_firmware = False
         self.idata_targets = []
         self.efi_part = SimpleNamespace(uuid="ABCDEF")
@@ -59,7 +59,7 @@ class FakeStubInstaller:
             recovery=self.recovery.name,
             preboot_vgid="66666666-7777-8888-9999-AAAAAAAAAAAA",
         )
-        # Where the real stub writes the Recovery setup that Omarchy replaces.
+        # Where the real stub writes the Recovery setup that Collie replaces.
         self.step2_sh = os.path.join(self.recovery.name, "step2.sh")
         self.icon_path = dutil.stub_icon_path
         self.boot_obj_path = os.path.join(self.recovery.name, "boot.bin")
@@ -173,7 +173,7 @@ class ESPTreeExtractionTests(unittest.TestCase):
                     payload = root / "payload.zip"
                     files = {
                         "esp/EFI/BOOT/BOOTAA64.EFI": b"limine",
-                        "esp/aurora/recovery/Omarchy Installer.app/Contents/MacOS/OmarchyRecovery": b"app",
+                        "esp/aurora/recovery/Collie Installer.app/Contents/MacOS/OmarchyRecovery": b"app",
                         "esp/m1n1/boot.bin": b"stage2",
                     }
                     with zipfile.ZipFile(payload, "w") as archive:
@@ -209,7 +209,7 @@ class AsahiStage1AdapterTests(unittest.TestCase):
         self.payload = self.root / "payload.zip"
         self._write_metadata()
         with zipfile.ZipFile(self.payload, "w") as archive:
-            archive.writestr("omarchy-volume.icns", b"omarchy-icon")
+            archive.writestr("collie-volume.icns", b"omarchy-icon")
             archive.writestr("esp/m1n1/boot.bin", "m1n1")
             archive.writestr("esp/EFI/BOOT/BOOTAA64.EFI", "grub")
             archive.writestr("boot.img", b"b" * 4096)
@@ -468,7 +468,7 @@ class AsahiStage1AdapterTests(unittest.TestCase):
         }}
         with zipfile.ZipFile(self.payload, "a") as archive:
             for name, data in files.items():
-                archive.writestr(prefix + "Omarchy Installer.app/" + name, data)
+                archive.writestr(prefix + "Collie Installer.app/" + name, data)
             archive.writestr(prefix + "omarchy-recovery-app.json", json.dumps(manifest))
         metadata = self._target_metadata()
         metadata["recovery_gui"] = "omarchy-native-v1"
@@ -729,7 +729,7 @@ class AsahiStage1AdapterTests(unittest.TestCase):
         )
         self.assertEqual(
             dutil.add_calls,
-            [("disk0s3", "apfs", "Omarchy", 2 * GIB)],
+            [("disk0s3", "apfs", "Collie", 2 * GIB)],
         )
         self.assertEqual(
             target_evidence["partition_identifier"],
@@ -742,7 +742,7 @@ class AsahiStage1AdapterTests(unittest.TestCase):
             {
                 "content_sha256": hashlib.sha256(b"omarchy-icon").hexdigest(),
                 "installed_bytes": 12,
-                "member": "omarchy-volume.icns",
+                "member": "collie-volume.icns",
                 "verification": "stub-file-sha256",
             },
         )
@@ -1674,7 +1674,7 @@ class AsahiStage1AdapterTests(unittest.TestCase):
 
         with self.assertRaisesRegex(
             AsahiAdapterError,
-            "exactly one Omarchy full-OS target",
+            "exactly one Collie full-OS target",
         ):
             adapter.preflight(self.plan)
 
@@ -1686,7 +1686,7 @@ class AsahiStage1AdapterTests(unittest.TestCase):
 
         with self.assertRaisesRegex(
             AsahiAdapterError,
-            "exactly one Omarchy full-OS target",
+            "exactly one Collie full-OS target",
         ):
             adapter.preflight(self.plan)
 
@@ -1698,7 +1698,7 @@ class AsahiStage1AdapterTests(unittest.TestCase):
 
         with self.assertRaisesRegex(
             AsahiAdapterError,
-            "invalid Omarchy Startup Options icon metadata",
+            "invalid Collie Startup Options icon metadata",
         ):
             adapter.preflight(self.plan)
 
@@ -1786,12 +1786,12 @@ class AsahiStage1AdapterTests(unittest.TestCase):
         return {
             "omarchy_target": "apple-silicon-full-os",
             "minimum_size": 64 * GIB,
-            "name": "Omarchy MX Mac",
-            "default_os_name": "Omarchy",
+            "name": "Collie MX Mac",
+            "default_os_name": "Collie",
             "boot_object": "m1n1.bin",
             "next_object": "m1n1/boot.bin",
             "package": self.payload.name,
-            "icon": "omarchy-volume.icns",
+            "icon": "collie-volume.icns",
             "supported_fw": None,
             "partitions": [
                 {
@@ -2371,7 +2371,7 @@ class Step2ScriptTests(unittest.TestCase):
         """step2.sh in place, with fake recoveryOS tools first on PATH."""
         step2 = self.make("scott")
         root = Path(step2).parent
-        resources = root / "Omarchy" / "Finish Installation.app" / "Contents" / "Resources"
+        resources = root / "Collie" / "Finish Installation.app" / "Contents" / "Resources"
         resources.mkdir(parents=True)
         script = resources / "step2.sh"
         script.write_text(step2.read_text())
@@ -2430,7 +2430,7 @@ class Step2ScriptTests(unittest.TestCase):
             "diskutil": "\n".join((
                 '[ "$1" = info ] || exit 0',
                 'case "$2" in',
-                "/dev/omarchy|*/Omarchy) printf '   Device Node:  /dev/omarchy\\n   APFS Volume Group:  0B1C2D3E-4F50-6172-8394-A5B6C7D8E9F0\\n' ;;",
+                "/dev/omarchy|*/Collie) printf '   Device Node:  /dev/omarchy\\n   APFS Volume Group:  0B1C2D3E-4F50-6172-8394-A5B6C7D8E9F0\\n' ;;",
                 "*) printf '   Device Node:  /dev/disk0s2\\n   APFS Volume Group:  MACOS-VG\\n' ;;",
                 'esac',
             )),
@@ -2499,7 +2499,7 @@ class Step2ScriptTests(unittest.TestCase):
         self.assertNotIn("Use at your own risk", out)
         # Each attempt says what it is doing while bputil works, and a
         # rejected one replaces that line with the reason.
-        self.assertEqual(out.count("Updating Omarchy's security settings..."), 2)
+        self.assertEqual(out.count("Updating Collie's security settings..."), 2)
         # (Text-mode capture turns the carriage return into a newline.)
         self.assertIn("\x1b[KThat password didn't work for scott.", out)
         self.assertEqual(kmutil_calls, 1)
@@ -2640,10 +2640,10 @@ class Step2ScriptTests(unittest.TestCase):
         root = calls.parent
         self.assertEqual(
             Path(f"{calls}.bless").read_text().splitlines(),
-            [f"--setBoot --mount {root / 'Omarchy'} --user scott --stdinpass", "secret"],
+            [f"--setBoot --mount {root / 'Collie'} --user scott --stdinpass", "secret"],
         )
         self.assertEqual(Path(f"{calls}.boot").read_text(), "/dev/omarchy\n")
-        self.assertIn("choose Omarchy, and log in.", result.stdout)
+        self.assertIn("choose Collie, and log in.", result.stdout)
         self.assertEqual(kmutil_calls, 0)
 
     def test_an_unpaired_recovery_checks_the_startup_disk_not_bless(self):
@@ -2658,7 +2658,7 @@ class Step2ScriptTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("macOS asks itself now", result.stdout)
         self.assertEqual(Path(f"{calls}.bless").read_text().splitlines()[-1],
-                         f"--setBoot --mount {calls.parent / 'Omarchy'}")
+                         f"--setBoot --mount {calls.parent / 'Collie'}")
         self.assertEqual(Path(f"{calls}.boot").read_text(), "/dev/omarchy\n")
 
     def test_an_unpaired_recovery_already_starting_omarchy_asks_nothing(self):
@@ -2675,7 +2675,7 @@ class Step2ScriptTests(unittest.TestCase):
             if not match:
                 continue
             shown = re.sub(r"\$\{(BOLD|RST)\}", "", match.group(1))
-            shown = shown.replace("$os_name", "Omarchy").replace("\\n", "")
+            shown = shown.replace("$os_name", "Collie").replace("\\n", "")
             self.assertLessEqual(len(shown), 76, shown)
 
     def test_an_unknown_owner_is_asked_for(self):
@@ -2947,7 +2947,7 @@ class DecryptedMacos26ImagesTests(unittest.TestCase):
         self.assertEqual(self.decrypt.calls, ["arm64eBaseSystem.dmg", "094-96734-093.dmg.aea"])
         # No decrypted copy is left behind in the working directory.
         self.assertEqual(list(self.work.iterdir()), [])
-        # The same install also writes Omarchy's Recovery setup.
+        # The same install also writes Collie's Recovery setup.
         self.assertIn(f'VGID="{STUB_VG}"', self.step2.read_text())
 
     def test_older_firmware_is_left_alone(self):
@@ -3744,7 +3744,7 @@ class DiskUtilPartitionLookupHardeningTests(unittest.TestCase):
             sleep=sleeps.append,
         )
 
-        new_part = dutil.addPartition("disk0s2", "apfs", "Omarchy", 2_500_000_000)
+        new_part = dutil.addPartition("disk0s2", "apfs", "Collie", 2_500_000_000)
         self.assertEqual(new_part.name, "disk0s4")
         self.assertEqual(dutil.action_calls, 1)
         self.assertEqual(dutil.list_calls, 3)
@@ -3925,7 +3925,7 @@ class DiskUtilPartitionLookupHardeningTests(unittest.TestCase):
         omarchy_asahi.harden_diskutil_partition_lookup(
             dutil, max_attempts=4, retry_delay=0.1, sleep=sleeps.append
         )
-        part = dutil.addPartition("disk0s2", "apfs", "Omarchy", 2_499_805_184)
+        part = dutil.addPartition("disk0s2", "apfs", "Collie", 2_499_805_184)
         self.assertEqual(part.name, "disk0s4")
         self.assertEqual(dutil.action_calls, 1)
         self.assertEqual(dutil.list_calls, 3)
@@ -3938,7 +3938,7 @@ class DiskUtilPartitionLookupHardeningTests(unittest.TestCase):
             stuck, max_attempts=3, retry_delay=0.1, sleep=sleeps.append
         )
         with self.assertRaisesRegex(AsahiAdapterError, "Could not find new partition"):
-            stuck.addPartition("disk0s2", "apfs", "Omarchy", 2_499_805_184)
+            stuck.addPartition("disk0s2", "apfs", "Collie", 2_499_805_184)
         self.assertEqual(stuck.action_calls, 1)
         self.assertEqual(stuck.list_calls, 4)
         self.assertEqual(sleeps, [0.1, 0.1, 0.1])
@@ -4000,14 +4000,14 @@ class DiskUtilPartitionLookupHardeningTests(unittest.TestCase):
         missing_key = MalformedDiskUtil({})
         omarchy_asahi.harden_diskutil_partition_lookup(missing_key)
         with self.assertRaises(KeyError):
-            missing_key.addPartition("disk0", "apfs", "Omarchy", 2_499_805_184)
+            missing_key.addPartition("disk0", "apfs", "Collie", 2_499_805_184)
         self.assertEqual(missing_key.partition_disk_calls, 0)
         self.assertEqual(missing_key.action_calls, 0)
 
         none_value = MalformedDiskUtil({"Partitions": None})
         omarchy_asahi.harden_diskutil_partition_lookup(none_value)
         with self.assertRaisesRegex(AsahiAdapterError, "invalid Partitions entry"):
-            none_value.addPartition("disk0", "apfs", "Omarchy", 2_499_805_184)
+            none_value.addPartition("disk0", "apfs", "Collie", 2_499_805_184)
         self.assertEqual(none_value.partition_disk_calls, 0)
         self.assertEqual(none_value.action_calls, 0)
 
@@ -4138,8 +4138,8 @@ class FastUserSwitchingAndSystemExitTests(unittest.TestCase):
                             "package": payload.name,
                             "boot_object": "m1n1.bin",
                             "next_object": "m1n1/boot.bin",
-                            "icon": "omarchy-volume.icns",
-                            "default_os_name": "Omarchy",
+                            "icon": "collie-volume.icns",
+                            "default_os_name": "Collie",
                             "partitions": [
                                 {
                                     "name": "EFI",
@@ -4170,7 +4170,7 @@ class FastUserSwitchingAndSystemExitTests(unittest.TestCase):
             )
         )
         with zipfile.ZipFile(payload, "w") as archive:
-            archive.writestr("omarchy-volume.icns", b"omarchy-icon")
+            archive.writestr("collie-volume.icns", b"omarchy-icon")
             archive.writestr("esp/m1n1/boot.bin", "m1n1")
             archive.writestr("esp/EFI/BOOT/BOOTAA64.EFI", "grub")
             archive.writestr("boot.img", b"b" * 4096)

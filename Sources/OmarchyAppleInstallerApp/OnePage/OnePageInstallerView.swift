@@ -14,8 +14,8 @@ struct OnePageInstallerView: View {
   /// The last host seen, so the header stays on the page through the phases
   /// that no longer carry it.
   @State private var host: HostDisplay?
-  /// The size the owner chose for Omarchy, kept through installation so the
-  /// header names it instead of the most Omarchy could take.
+  /// The size the owner chose for Collie, kept through installation so the
+  /// header names it instead of the most Collie could take.
   @State private var chosenOmarchyBytes: UInt64?
   @State private var relaunchResizeState: ResizeActivityMonitor.WatchedResizeState?
   /// Set while the native Recovery handoff is prepared before shutdown, and
@@ -548,7 +548,7 @@ struct OnePageInstallerView: View {
           .padding(.top, Space.xs)
           if session.canOpenRemoval && !session.canRetryRecoveryAuthorization {
             Text(
-              "To start over, choose Installation → Remove Omarchy… to remove what this installation left on the disk, then install again. Retrying without removing it won’t work."
+              "To start over, choose Installation → Remove Collie… to remove what this installation left on the disk, then install again. Retrying without removing it won’t work."
             )
             .font(OmarchyTheme.body)
             .foregroundStyle(OmarchyTheme.secondaryText)
@@ -589,7 +589,7 @@ struct OnePageInstallerView: View {
         .font(OmarchyTheme.heading)
         .fixedSize(horizontal: false, vertical: true)
       Text(
-        "If you’d like to remove Omarchy and return its space to macOS, select Installation → Remove Omarchy from the menu bar."
+        "If you’d like to remove Collie and return its space to macOS, select Installation → Remove Collie from the menu bar."
       )
       .font(OmarchyTheme.body)
       .foregroundStyle(OmarchyTheme.secondaryText)
@@ -625,7 +625,7 @@ struct OnePageInstallerView: View {
     .padding(.horizontal, Space.xs)
   }
 
-  /// Every build but the private plain-install test encrypts the Omarchy
+  /// Every build but the private plain-install test encrypts the Collie
   /// disk. There is nothing to choose, only the password to keep safe.
   private var encryptionNote: some View {
     Text(PlainLanguage.encryptionNote)
@@ -977,7 +977,7 @@ private struct DiskSplitPanel: View {
               highlighted: false
             )
             Spacer(minLength: Space.s)
-            capacity("Omarchy", bytes: displayedOmarchyBytes, highlighted: true)
+            capacity("Collie", bytes: displayedOmarchyBytes, highlighted: true)
           }
           .overlay(alignment: .center) {
             HStack(spacing: Space.xs) {
@@ -1046,8 +1046,8 @@ private struct DiskSplitPanel: View {
           }
           .omarchySecondaryButton(size: .small)
           .disabled(isBusy)
-          .accessibilityLabel("Change Omarchy size")
-          .help("Change Omarchy size")
+          .accessibilityLabel("Change Collie size")
+          .help("Change Collie size")
         }
         Text(PlainLanguage.bytes(bytes))
           .font(OmarchyTheme.display)
@@ -1115,7 +1115,7 @@ struct DiskSizePrompt: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: Space.m) {
-      Text("Space for Omarchy")
+      Text("Space for Collie")
         .font(OmarchyTheme.sheetTitle)
       HStack(spacing: Space.s) {
         TextField("Size", text: $input.text)
@@ -1125,7 +1125,7 @@ struct DiskSizePrompt: View {
           .frame(width: 110)
           .focused($focused)
           .autocorrectionDisabled()
-          .accessibilityLabel("Omarchy size in gigabytes")
+          .accessibilityLabel("Collie size in gigabytes")
           .onSubmit { if input.requestedBytes != nil { onApply() } }
         Text("GB")
           .font(OmarchyTheme.detail)

@@ -109,9 +109,9 @@ struct DiskBar: View {
   var unallocatedBytes: UInt64 = 0
   var macOSSpaceCaution: String?
   /// When set, the divider between the segments is draggable and reports the
-  /// Omarchy share of the disk (0...1) as it moves.
+  /// Collie share of the disk (0...1) as it moves.
   var onAdjustOmarchyFraction: ((Double) -> Void)?
-  /// Called once when the drag ends, with the final Omarchy share.
+  /// Called once when the drag ends, with the final Collie share.
   var onCommitOmarchyFraction: ((Double) -> Void)?
   /// While set, the divider is drawn but drags are ignored (a re-plan is in
   /// flight). Keeping the handle on screen avoids it flashing off and on.
@@ -138,7 +138,7 @@ struct DiskBar: View {
     .accessibilityElement(children: .combine)
     .accessibilityLabel("Disk space")
     .accessibilityValue(
-      "macOS \(PlainLanguage.bytes(macOSBytes)), Omarchy \(PlainLanguage.bytes(omarchyBytes)), free \(PlainLanguage.bytes(unallocatedBytes))"
+      "macOS \(PlainLanguage.bytes(macOSBytes)), Collie \(PlainLanguage.bytes(omarchyBytes)), free \(PlainLanguage.bytes(unallocatedBytes))"
         + (macOSSpaceCaution.map { ". " + $0 } ?? "")
     )
     .accessibilityAdjustableAction { direction in
@@ -175,7 +175,7 @@ struct DiskBar: View {
         )
       }
       segment(
-        name: "Omarchy",
+        name: "Collie",
         width: omarchyWidth,
         background: OmarchyTheme.accent,
         foreground: OmarchyTheme.accentText

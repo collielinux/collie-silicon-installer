@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Design tokens for the installer: Tokyo Night light/dark brand palette with
 /// native macOS proportional SF Pro typography, keeping SF Mono for the
-/// Omarchy wordmark, eyebrow metadata, and technical blocks.
+/// Collie wordmark, eyebrow metadata, and technical blocks.
 enum OmarchyTheme {
   // MARK: Palette
 

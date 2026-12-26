@@ -1,7 +1,7 @@
 # Installer release inputs
 
 Production packaging reads this directory and copies its contents into
-`Omarchy Installer.app/Contents/Resources/Release/`:
+`Collie Installer.app/Contents/Resources/Release/`:
 
 - `release.json` — schema version 3 descriptor naming the stable, rc and edge
   channel catalog URLs, the default channel, the expected Ed25519 trust-root
@@ -22,6 +22,8 @@ the pinned fingerprint; `test/all` fails until the two agree. A build can also
 take both files from another release directory, `build-app.sh
 RELEASE_DIRECTORY OUTPUT_DIRECTORY`, which checks that they match.
 
+**This key is still the upstream installer's.** Collie does not hold its private half, so it cannot sign a catalog this app accepts. Before any Collie release, replace `trust-root.ed25519.pub` with Collie's own public key and regenerate `release.json`. The rest of this section describes upstream's setup.
+
 Outside this repository, two bots that verify `catalog-stable` keep a copy of
 the key (base64): `scripts/lib/mac-stable.mjs` in omacom/omarchy-site and
 `TRUST_ROOT` in omacom/homebrew-mac's `.github/workflows/bump.yml`. A key swap
@@ -29,9 +31,9 @@ updates both, or the omarchy.org download and the Homebrew cask stop moving.
 
 The trust root is the Omacom catalog key (`sha256:bb914ffba2a74d05fd8d57013999376654ff9d7489929c76996a7f7716f27ea3`). Its private key is the `CATALOG_SIGNING_KEY` secret of the `catalog-release` environment, used only by `.github/workflows/mac-catalog-sign.yml` (which `mac-catalog.yml` and the parked `mac-promote.yml` call), with the owner's backup in the Keychain item `omacom-catalog-signing-key` and 1Password. It must never appear here or anywhere else on disk; see [`docs/catalog-release.md`](../docs/catalog-release.md).
 
-The default channel is `stable`. The channels match Omarchy's (stable, rc, edge; dev is a developer choice made after installation). A channel with no published catalog reads as "Couldn't load" in the Release channel menu; a signed empty catalog (`scripts/publish-channels empty-catalog`) reads as "No Mac release yet".
+The default channel is `stable`. The channels match Collie's (stable, rc, edge; dev is a developer choice made after installation). A channel with no published catalog reads as "Couldn't load" in the Release channel menu; a signed empty catalog (`scripts/publish-channels empty-catalog`) reads as "No Mac release yet".
 
-The catalog URLs are `INSTALLER_CATALOG_BASE/catalog-<channel>.signed.json` (`Packaging/identity.conf`): `https://mac.omarchy.org/v1/catalog-stable.signed.json`, `catalog-rc.signed.json` and `catalog-edge.signed.json`. Every signed app keeps reading these addresses, so they never change for a released app. The existing publishing tools (`scripts/publish-channels`) still write their older stream layout to the previous host until publishing moves to `mac.omarchy.org`. The app keeps its accepted catalog sequences in stream-named state files so the MX Mac installer's rollback floors and this one's never meet.
+The catalog URLs are `INSTALLER_CATALOG_BASE/catalog-<channel>.signed.json` (`Packaging/identity.conf`): `https://mac.embie.tech/v1/catalog-stable.signed.json`, `catalog-rc.signed.json` and `catalog-edge.signed.json`. Every signed app keeps reading these addresses, so they never change for a released app. The existing publishing tools (`scripts/publish-channels`) still write their older stream layout to the previous host until publishing moves to `mac.omarchy.org`. The app keeps its accepted catalog sequences in stream-named state files so the MX Mac installer's rollback floors and this one's never meet.
 
 The descriptor names every channel because the app is signed once: a channel absent from the descriptor
 cannot be opened later without shipping another signed app.

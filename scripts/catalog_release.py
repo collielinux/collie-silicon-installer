@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build, gate, sign and publish an Omarchy Mac channel catalog.
+"""Build, gate, sign and publish a Collie Mac channel catalog.
 
 The Mac catalog workflow (.github/workflows/mac-catalog.yml) runs each stage
 as its own job, so the job that holds the catalog key does nothing but sign:
@@ -1700,7 +1700,7 @@ class GitHubReleaseHost:
         if release is None:
             target = os.environ.get("GITHUB_SHA", "main")
             self.gh("release", "create", tag, "--repo", self.repo, "--prerelease", "--latest=false",
-                    "--target", target, "--title", f"Omarchy Mac {channel} catalog",
+                    "--target", target, "--title", f"Collie Mac {channel} catalog",
                     "--notes", f"The signed {channel} channel catalog, replaced in place by the Mac catalog "
                     "workflow. Not a release: images and engines live in their own immutable releases.")
         elif release.get("draft") or not release.get("prerelease"):

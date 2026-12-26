@@ -164,7 +164,7 @@
       let issued = ISO8601DateFormatter().string(from: now.addingTimeInterval(-3_600))
       let dummyDigest = "sha256:" + String(repeating: "a", count: 64)
       let catalogJSON = """
-        {"schemaVersion":5,"channel":"stable","sequence":1,"issuedAt":"\(issued)","installer":{"minimumVersion":"2.5.0","latestVersion":"2.6.0","downloadURL":"https://downloads.example.com/Omarchy.zip"},"models":[{"deviceIdentifier":"apple,j414s","status":"enabled","asahiInstallerTag":"v0.9.0","asahiInstallerRevision":"\(String(repeating: "a", count: 40))","asahiInstallerDataRevision":"\(String(repeating: "b", count: 40))","downstreamRevision":"\(String(repeating: "c", count: 40))","engineVersion":"v0.9.0-omarchy.2","engineDigest":"\(dummyDigest)","metadataDigest":"\(dummyDigest)","payloadDigest":"\(dummyDigest)","evidenceRevision":"ev-1","engineArtifact":{"sourceURL":"https://downloads.example.com/e.tar.gz","fileName":"engine.tar.gz","sizeBytes":8},"metadataArtifact":{"sourceURL":"https://downloads.example.com/m.json","fileName":"installer-data.json","sizeBytes":8},"payloadArtifact":{"sourceURL":"https://downloads.example.com/p.img","fileName":"omarchy.img.zst","sizeBytes":9}}]}
+        {"schemaVersion":5,"channel":"stable","sequence":1,"issuedAt":"\(issued)","installer":{"minimumVersion":"2.5.0","latestVersion":"2.6.0","downloadURL":"https://downloads.example.com/Collie.zip"},"models":[{"deviceIdentifier":"apple,j414s","status":"enabled","asahiInstallerTag":"v0.9.0","asahiInstallerRevision":"\(String(repeating: "a", count: 40))","asahiInstallerDataRevision":"\(String(repeating: "b", count: 40))","downstreamRevision":"\(String(repeating: "c", count: 40))","engineVersion":"v0.9.0-omarchy.2","engineDigest":"\(dummyDigest)","metadataDigest":"\(dummyDigest)","payloadDigest":"\(dummyDigest)","evidenceRevision":"ev-1","engineArtifact":{"sourceURL":"https://downloads.example.com/e.tar.gz","fileName":"engine.tar.gz","sizeBytes":8},"metadataArtifact":{"sourceURL":"https://downloads.example.com/m.json","fileName":"installer-data.json","sizeBytes":8},"payloadArtifact":{"sourceURL":"https://downloads.example.com/p.img","fileName":"omarchy.img.zst","sizeBytes":9}}]}
         """
       let catalogPayload = Data(catalogJSON.utf8)
       let catalogSignature = try privateKey.signature(for: catalogPayload)
@@ -1302,7 +1302,7 @@
       let disks = RecordingESPDisks(partitions: [
         .init(
           identifier: "disk0s5", storeIdentifier: "disk0", type: "EFI",
-          name: "EFI - OMARC", offsetBytes: 447_750_000_000, lengthBytes: 500_000_000)
+          name: "EFI - COLLI", offsetBytes: 447_750_000_000, lengthBytes: 500_000_000)
       ])
       let server = ClosedEngineHelperServer(
         workingDirectory: fixture.destination,
@@ -1359,7 +1359,7 @@
         partitions: [
           .init(
             identifier: "disk0s5", storeIdentifier: "disk0", type: "EFI",
-            name: "EFI - OMARC", offsetBytes: 447_750_000_000, lengthBytes: 500_000_000)
+            name: "EFI - COLLI", offsetBytes: 447_750_000_000, lengthBytes: 500_000_000)
         ],
         unmountFailuresRemaining: 1
       )

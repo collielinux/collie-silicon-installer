@@ -985,7 +985,7 @@ class StubWorkerExecutionTests(unittest.TestCase):
         load_call = [c for c in calls if c[0] == "stub.load_ipsw"][0]
         self.assertIsNone(load_call[3])
 
-        # W6: Omarchy step2.sh written with -nc (non-Neo) and mode 0755
+        # W6: Collie step2.sh written with -nc (non-Neo) and mode 0755
         step2 = Path(result["stub"]["step2_sh_path"])
         step2_text = step2.read_text(encoding="utf-8")
         self.assertIn(f'VGID="{STUB_VGID}"', step2_text)

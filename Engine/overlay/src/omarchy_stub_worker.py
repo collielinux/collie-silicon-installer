@@ -305,7 +305,7 @@ if [ -z "$OWNER" ]; then
     read -r OWNER
 fi
 
-# Whether the startup disk is this Omarchy: bless names a volume of its group.
+# Whether the startup disk is this Collie: bless names a volume of its group.
 omarchy_is_startup() {
     boot="$(bless --getBoot 2>/dev/null)" || return 1
     [ -n "$boot" ] || return 1
@@ -413,7 +413,7 @@ if [ -e "/System/Volumes/iSCPreboot/$VGID/boot" ]; then
     cp -R "$preboot/$VGID/var" "/System/Volumes/iSCPreboot/$VGID/"
 fi
 
-printf "Installing Omarchy's boot loader..."
+printf "Installing Collie's boot loader..."
 # kmutil asks "are you sure" on stdin, then reads a user name and password
 # from its terminal, discarding anything typed ahead. So run it on a hidden
 # terminal (script) and type each answer once its prompt appears. The
@@ -2343,14 +2343,14 @@ def _validate_step2_environment(environment=None) -> tuple[str, str]:
     owner = env.get("OMARCHY_MACHINE_OWNER", "")
     if owner and MACHINE_OWNER_PATTERN.fullmatch(owner) is None:
         raise StubWorkerError("invalid_step2_config", "machine owner name is invalid for Recovery setup")
-    title = env.get("OMARCHY_INSTALLER_NAME") or (env.get("DISTRO", "Omarchy") + " installer")
+    title = env.get("OMARCHY_INSTALLER_NAME") or (env.get("DISTRO", "Collie") + " installer")
     if INSTALLER_TITLE_PATTERN.fullmatch(title) is None:
         raise StubWorkerError("invalid_step2_config", "installer name is invalid for Recovery setup")
     return owner, title
 
 
 def _write_step2(installer, *, environment=None) -> None:
-    """Write Omarchy's hardened Recovery step2.sh (parity with omarchy_asahi._write_step2)."""
+    """Write Collie's hardened Recovery step2.sh (parity with omarchy_asahi._write_step2)."""
     owner, title = _validate_step2_environment(environment)
     vgid = getattr(getattr(installer, "osi", None), "vgid", None)
     preboot_vgid = getattr(getattr(installer, "osi", None), "preboot_vgid", None)
@@ -2583,7 +2583,7 @@ def wrap_stub_installer(
     required_neo_peripherals: tuple[str, ...] = (),
     warnings: list[dict[str, str]] | None = None,
 ):
-    """Construct and wrap StubInstaller with Omarchy decryption, step2, and peripheral rules."""
+    """Construct and wrap StubInstaller with Collie decryption, step2, and peripheral rules."""
     stub_module = upstream.stub
     firmware_module = upstream.asahi_firmware
     installer = stub_module.StubInstaller(sysinfo, dutil, osinfo)

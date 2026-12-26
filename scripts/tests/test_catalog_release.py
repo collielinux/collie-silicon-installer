@@ -101,7 +101,7 @@ def engine_document() -> dict:
 def installer_document() -> dict:
     # At least 2.3.17: edge offers the M4 Macs, whose app_minimum is that.
     return {"minimumVersion": "2.3.17", "latestVersion": "2.3.17",
-            "downloadURL": f"{release_base('app-v2.3.17')}/Omarchy-Installer.dmg"}
+            "downloadURL": f"{release_base('app-v2.3.17')}/Collie-Installer.dmg"}
 
 
 def evidence_document(image_sha256: str = sha(PAYLOAD)) -> dict:
@@ -1786,7 +1786,7 @@ class SchemaFiveAndTombstoneTests(ReleaseTestCase):
         installer = {
             "minimumVersion": "2.5.0",
             "latestVersion": "2.6.0",
-            "downloadURL": f"{release_base('app-v2.6.0')}/Omarchy-Installer.dmg",
+            "downloadURL": f"{release_base('app-v2.6.0')}/Collie-Installer.dmg",
         }
         now = datetime.datetime(2026, 10, 14, tzinfo=datetime.timezone.utc)
         catalog = release.build_catalog(
@@ -1820,7 +1820,7 @@ class SchemaFiveAndTombstoneTests(ReleaseTestCase):
             {
                 "minimumVersion": "2.5.0",
                 "latestVersion": "2.5.0",
-                "downloadURL": f"{release_base('app-v2.5.0')}/Omarchy-Installer.dmg",
+                "downloadURL": f"{release_base('app-v2.5.0')}/Collie-Installer.dmg",
             },
         )
         later = "2026-10-15T00:00:00Z"
@@ -1901,7 +1901,7 @@ class SchemaFiveAndTombstoneTests(ReleaseTestCase):
             {
                 "minimumVersion": "2.5.0",
                 "latestVersion": "2.5.0",
-                "downloadURL": f"{release_base('app-v2.5.0')}/Omarchy-Installer.dmg",
+                "downloadURL": f"{release_base('app-v2.5.0')}/Collie-Installer.dmg",
             },
         )
         later = "2026-10-15T00:00:00Z"
@@ -1976,7 +1976,7 @@ class SchemaFiveAndTombstoneTests(ReleaseTestCase):
         tombstone_installer = {
             "minimumVersion": "2.5.0",
             "latestVersion": "2.5.0",
-            "downloadURL": f"{release_base('app-v2.5.0')}/Omarchy-Installer.dmg",
+            "downloadURL": f"{release_base('app-v2.5.0')}/Collie-Installer.dmg",
         }
 
         # Empty models[] source must be refused (never emit models: []).
@@ -1990,7 +1990,7 @@ class SchemaFiveAndTombstoneTests(ReleaseTestCase):
             non_upgrading = {
                 "minimumVersion": low_version,
                 "latestVersion": low_version,
-                "downloadURL": f"{release_base(f'app-v{low_version}')}/Omarchy-Installer.dmg",
+                "downloadURL": f"{release_base(f'app-v{low_version}')}/Collie-Installer.dmg",
             }
             with self.assertRaisesRegex(release.Refusal, "must require at least installer 2.5.0"):
                 release.build_tombstone_catalog(source, "edge", non_upgrading, now)
@@ -2009,7 +2009,7 @@ class SchemaFiveAndTombstoneTests(ReleaseTestCase):
             installer={
                 "minimumVersion": "2.5.0",
                 "latestVersion": "2.6.0",
-                "downloadURL": f"{release_base('app-v2.6.0')}/Omarchy-Installer.dmg",
+                "downloadURL": f"{release_base('app-v2.6.0')}/Collie-Installer.dmg",
             },
             models=s5_models,
         )
@@ -2022,7 +2022,7 @@ class SchemaFiveAndTombstoneTests(ReleaseTestCase):
             {
                 "minimumVersion": "2.6.0",
                 "latestVersion": "2.6.0",
-                "downloadURL": f"{release_base('app-v2.6.0')}/Omarchy-Installer.dmg",
+                "downloadURL": f"{release_base('app-v2.6.0')}/Collie-Installer.dmg",
             },
             now,
         )
@@ -2032,7 +2032,7 @@ class SchemaFiveAndTombstoneTests(ReleaseTestCase):
         mismatched_url = {
             "minimumVersion": "2.5.0",
             "latestVersion": "2.5.0",
-            "downloadURL": f"{release_base('app-v2.3.17')}/Omarchy-Installer.dmg",
+            "downloadURL": f"{release_base('app-v2.3.17')}/Collie-Installer.dmg",
         }
         with self.assertRaisesRegex(release.Refusal, "does not match installer.latestVersion"):
             release.build_tombstone_catalog(source, "edge", mismatched_url, now)
@@ -2051,7 +2051,7 @@ class SchemaFiveAndTombstoneTests(ReleaseTestCase):
                 {
                     "minimumVersion": "2.6.0",
                     "latestVersion": "2.6.0",
-                    "downloadURL": f"{release_base('app-v2.6.0')}/Omarchy-Installer.dmg",
+                    "downloadURL": f"{release_base('app-v2.6.0')}/Collie-Installer.dmg",
                 },
                 now,
             )
@@ -2065,7 +2065,7 @@ class SchemaFiveAndTombstoneTests(ReleaseTestCase):
         tombstone_installer = {
             "minimumVersion": "2.5.0",
             "latestVersion": "2.5.0",
-            "downloadURL": f"{release_base('app-v2.5.0')}/Omarchy-Installer.dmg",
+            "downloadURL": f"{release_base('app-v2.5.0')}/Collie-Installer.dmg",
         }
 
         # B2.2: Missing engineVersion (or invalid evidenceRevision / asahiInstallerTag / operation) is refused.
@@ -2136,7 +2136,7 @@ class SchemaFiveAndTombstoneTests(ReleaseTestCase):
         tombstone_installer = {
             "minimumVersion": "2.5.0",
             "latestVersion": "2.5.0",
-            "downloadURL": f"{release_base('app-v2.5.0')}/Omarchy-Installer.dmg",
+            "downloadURL": f"{release_base('app-v2.5.0')}/Collie-Installer.dmg",
         }
 
         # B2.2: Trailing newline in digests / versions / revisions / filenames is rejected (\Z + fullmatch).

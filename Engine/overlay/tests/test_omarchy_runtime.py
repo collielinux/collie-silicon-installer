@@ -562,7 +562,7 @@ class EngineRuntimeTests(unittest.TestCase):
             "OMARCHY_RECOVERY_APP": "/var/db/test/Recovery.app",
             "OMARCHY_RECOVERY_MANIFEST": "/var/db/test/recovery.json",
             "OMARCHY_RECOVERY_REQUIREMENT": 'cdhash H"' + 'a' * 40 + '"',
-            "DISTRO": "Omarchy",
+            "DISTRO": "Collie",
             "OMARCHY_INSTALLER_NAME": "Probe Installer",
             "DISTRO_DOCS": "https://omarchy.org/manual/",
             "OMARCHY_RESTORE_IMAGE": "/var/db/test/omarchy-restore-image",

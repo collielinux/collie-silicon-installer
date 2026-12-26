@@ -15,7 +15,7 @@ import shutil
 import stat
 import sys
 
-APP = "Omarchy Installer.app"
+APP = "Collie Installer.app"
 MANIFEST = "omarchy-recovery-app.json"
 PREFIX = "esp/aurora/recovery/"
 MAX_MANIFEST = 1 << 20
@@ -66,12 +66,12 @@ def check_contents(files, read):
     info = plistlib.loads(read("Contents/Info.plist", files["Contents/Info.plist"]["bytes"]))
     require(info.get("OmarchyRecoveryBuildMode") == "recovery"
             and info.get("CFBundleExecutable") == "OmarchyRecovery"
-            and info.get("CFBundleDisplayName") == "Omarchy Installer",
+            and info.get("CFBundleDisplayName") == "Collie Installer",
             "Recovery app is not an enrollment build")
     require(info.get("OmarchyRecoveryDataLayout") == "external-install-data-v1",
             "Recovery app uses an unsupported installation data layout")
     strings = "Contents/Resources/en.lproj/InfoPlist.strings"
-    require(b'"CFBundleDisplayName" = "Omarchy Installer";' in read(strings, files[strings]["bytes"]),
+    require(b'"CFBundleDisplayName" = "Collie Installer";' in read(strings, files[strings]["bytes"]),
             "Recovery app lacks its localized launch name")
     require(files["Contents/MacOS/OmarchyRecovery"]["bytes"] > 0, "Recovery executable is empty")
 

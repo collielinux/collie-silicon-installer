@@ -115,7 +115,7 @@
     // MARK: Installations
 
     static let convergedInstall = Install(
-      name: "Omarchy", stub: "A0913035-21F1-4CC5-B940-A26FD42BFA5C",
+      name: "Collie", stub: "A0913035-21F1-4CC5-B940-A26FD42BFA5C",
       esp: "BB18E021-9D1B-499C-8F25-849B7F5FCDCC",
       linux: ["E94DF227-99CE-438F-BE4B-9B7687487BDC", "2CE86A5F-AF65-404E-A04C-B51092F45D8F"],
       group: "14CA2D4A-5B90-4225-B462-48C7733D787C")
@@ -126,7 +126,7 @@
         macOSSize: 674_663_403_520,
         [
           .part(convergedInstall.stub, "Apple_APFS", 2_499_805_184),
-          .part(convergedInstall.esp, "EFI", 524_288_000, name: "EFI - OMARC"),
+          .part(convergedInstall.esp, "EFI", 524_288_000, name: "EFI - COLLI"),
           .part(convergedInstall.linux[0], "Linux Filesystem", 2_147_483_648),
           .part(convergedInstall.linux[1], "Linux Filesystem", 314_827_603_968),
         ], installs: [convergedInstall])
@@ -138,7 +138,7 @@
         macOSSize: 194_332_676_096,
         [
           .part(convergedInstall.stub, "Apple_APFS", 5_999_951_872),
-          .part(convergedInstall.esp, "EFI", 524_288_000, name: "EFI - OMARC"),
+          .part(convergedInstall.esp, "EFI", 524_288_000, name: "EFI - COLLI"),
           .part(convergedInstall.linux[0], "Linux Filesystem", 2_147_483_648),
           .part(convergedInstall.linux[1], "Linux Filesystem", 256_798_965_760),
         ], installs: [convergedInstall])

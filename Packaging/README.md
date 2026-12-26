@@ -7,15 +7,15 @@ step.
 
 ## Identity and hosting
 
-`identity.conf` is the one place that sets the app name, bundle, helper and package identifiers, the Apple Developer team and its Developer ID identities, the Keychain service of the catalog signing key, the catalog base the app reads (`https://mac.omarchy.org/v1`), and the hosts the publishing tools write to. `build-app.sh` writes them into `Info.plist` and the helper's launch-daemon property list, the Swift build compiles them in through `OmarchyInstallerIdentityPlugin`, and the package, notarization and release scripts source the same file.
+`identity.conf` is the one place that sets the app name, bundle, helper and package identifiers, the Apple Developer team and its Developer ID identities, the Keychain service of the catalog signing key, the catalog base the app reads (`https://mac.embie.tech/v1`), and the hosts the publishing tools write to. `build-app.sh` writes them into `Info.plist` and the helper's launch-daemon property list, the Swift build compiles them in through `OmarchyInstallerIdentityPlugin`, and the package, notarization and release scripts source the same file.
 
 Moving to another identity or host is an edit to `identity.conf` followed by `scripts/make-release-descriptor` for a matching `Release/release.json`. The catalog trust root is the one value kept outside `identity.conf`: it is `Release/trust-root.ed25519.pub`, and swapping it is the same replace-then-regenerate step (see `Release/README.md`). `test/all` fails when the descriptor drifts from the configuration or when a configured value is repeated in code, scripts or tests.
 
 ## Bundle layout
 
-The helper saves the encryption checkbox and release lane in `omarchy/install.conf` on the new Omarchy EFI partition after the engine completes. It reuses an existing writable mount only after verifying its device and mount root, or creates a verified private mount when necessary. Writes and readback stay relative to pinned directory descriptors, then the helper attempts a normal unmount. A busy volume therefore cannot prevent the choice from being written merely because Spotlight is using it. An unmount failure after the write retains the existing saved-but-unconfirmed result. See [EFI encryption handoff](../docs/efi-encryption-handoff.md) for the failure diagnosis and validation boundary.
+The helper saves the encryption checkbox and release lane in `collie/install.conf` on the new Collie EFI partition after the engine completes. It reuses an existing writable mount only after verifying its device and mount root, or creates a verified private mount when necessary. Writes and readback stay relative to pinned directory descriptors, then the helper attempts a normal unmount. A busy volume therefore cannot prevent the choice from being written merely because Spotlight is using it. An unmount failure after the write retains the existing saved-but-unconfirmed result. See [EFI encryption handoff](../docs/efi-encryption-handoff.md) for the failure diagnosis and validation boundary.
 
-The generated `Omarchy Installer.app` contains:
+The generated `Collie Installer.app` contains:
 
 - the SwiftUI application in `Contents/MacOS`;
 - the root helper in `Contents/Library/LaunchServices`, named by its label, with its Info.plist (carrying the build number it reports) and, for builds with a real signing identity, its `SMJobBless` launchd job linked into `__TEXT` sections;
@@ -76,13 +76,13 @@ preconfigured keychain profile:
 
 ```sh
 OMARCHY_NOTARY_PROFILE="omarchy-notary" \
-Packaging/notarize-app.sh "/absolute/path/Omarchy Installer.app"
+Packaging/notarize-app.sh "/absolute/path/Collie Installer.app"
 ```
 
 The app installs its own helper with `SMJobBless` the first time the person authorizes an install, using the password they typed; ad hoc builds leave the declaration out and still need the installer package. After notarization, package the download:
 
 ```sh
-Packaging/make-download-zip.sh "/absolute/path/Omarchy Installer.app" /absolute/path/Omarchy-Installer.zip
+Packaging/make-download-zip.sh "/absolute/path/Collie Installer.app" /absolute/path/Collie-Installer.zip
 ```
 
 It refuses an app without a stapled ticket and checks that the zip holds only the app.
@@ -102,11 +102,11 @@ existing application bundle.
 
 For a local hardware test, first assemble an explicitly marked `OMARCHY_DEVELOPER_BUILD=1` app with its sealed developer catalog, then run `Packaging/build-developer-pkg.sh APP OUTPUT.pkg`. This verifies the app and embedded client requirement and creates an unsigned local package that installs the app and its helper through PackageKit. It requires the developer marker and does not use the production signing identities. This package is for local testing, not public distribution.
 
-A developer build's helper blocks any older build, including a release: `SMJobBless` won't replace a helper with a lower build, and the app reports the service couldn't be set up. To go back to an older release on that Mac, remove the helper first: `sudo launchctl bootout system/org.omarchy.installer.helper`, then delete `/Library/PrivilegedHelperTools/org.omarchy.installer.helper` and `/Library/LaunchDaemons/org.omarchy.installer.helper.plist`.
+A developer build's helper blocks any older build, including a release: `SMJobBless` won't replace a helper with a lower build, and the app reports the service couldn't be set up. To go back to an older release on that Mac, remove the helper first: `sudo launchctl bootout system/org.collie.installer.helper`, then delete `/Library/PrivilegedHelperTools/org.collie.installer.helper` and `/Library/LaunchDaemons/org.collie.installer.helper.plist`.
 
 ## Release workflow
 
-`.github/workflows/mac-app-release.yml` builds the public download. Pushing a `v<version>` tag builds the app for the Developer ID team in `identity.conf`, signs it in the `macos-release` environment, notarizes and staples it into `Omarchy-Mac-Installer-<version>.dmg` (the app beside an `/Applications` link) and leaves the `.dmg` and its `.sha256` on a draft prerelease `v<version>`, never marked latest; the owner publishes it. A manual dispatch defaults to an ad hoc dry run that needs no secrets and publishes nothing. `Packaging/release/plan` decides what a run may do and refuses the rest: only a `v*` tag publishes, only a `v*` tag or `main` may use the Developer ID (a signed dry run from `main` tests the secrets), and pull requests never trigger the workflow.
+`.github/workflows/mac-app-release.yml` builds the public download. Pushing a `v<version>` tag builds the app for the Developer ID team in `identity.conf`, signs it in the `macos-release` environment, notarizes and staples it into `Collie-Mac-Installer-<version>.dmg` (the app beside an `/Applications` link) and leaves the `.dmg` and its `.sha256` on a draft prerelease `v<version>`, never marked latest; the owner publishes it. A manual dispatch defaults to an ad hoc dry run that needs no secrets and publishes nothing. `Packaging/release/plan` decides what a run may do and refuses the rest: only a `v*` tag publishes, only a `v*` tag or `main` may use the Developer ID (a signed dry run from `main` tests the secrets), and pull requests never trigger the workflow.
 
 The jobs split the key from the build. `build` runs `build-app.sh` with `OMARCHY_APP_SIGNING_IDENTITY=none` (Developer ID requirements and `SMJobBless` declarations, no signature) and holds no secrets. `sign` alone reads the secrets, after a second maintainer approves; it installs nothing and runs only this commit's `Packaging/release` scripts and Apple's tools on the build job's app, checked by digest:
 

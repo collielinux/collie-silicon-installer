@@ -39,15 +39,15 @@
     }
   }
 
-  /// Whether a newly scanned removal ticket matches the standard Omarchy
+  /// Whether a newly scanned removal ticket matches the standard Collie
   /// installation the person already confirmed in the single-step removal
   /// sheet, so removal can run immediately without a second confirmation.
   ///
-  /// Non-standard outcomes (free or trapped space only, older non-Omarchy
+  /// Non-standard outcomes (free or trapped space only, older non-Collie
   /// installations such as Arch Linux ARM, or tickets carrying extra caution
   /// notes) pause so the person explicitly reviews the helper's summary first.
   public enum RemovalOneStepPolicy {
-    public static let standardStartupContainerTitle = "Startup container “Omarchy”"
+    public static let standardStartupContainerTitle = "Startup container “Collie”"
 
     public static func canExecuteDirectly(ticket: OmarchyRemovalTicket) -> Bool {
       ticket.kind == .installation
@@ -125,7 +125,7 @@
       let result =
         freeSpace
         ? "The free space is now part of macOS."
-        : "Omarchy and its data have been removed. The freed space is now part of macOS."
+        : "Collie and its data have been removed. The freed space is now part of macOS."
       return result
         + (serviceStays
           ? " The removal service finished before this window heard back, as can happen if the Mac sleeps."
@@ -138,7 +138,7 @@
       freeSpace: Bool, finalization: RemovalFinalization?
     ) -> String {
       let result =
-        (freeSpace ? "The free space is back in macOS" : "Omarchy’s space is back in macOS")
+        (freeSpace ? "The free space is back in macOS" : "Collie’s space is back in macOS")
         + ", but the removal service didn’t confirm that the removal finished before this window heard back, as can happen if the Mac sleeps."
       switch finalization {
       case .installRecordUncleared:
@@ -154,14 +154,14 @@
     }
 
     public static let removalCredentialsFirst =
-      "Removing Omarchy permanently deletes it, restores macOS as the startup disk if needed, and reallocates the space back to macOS. macOS will show a notice that \(windowTitle) added a background item."
+      "Removing Collie permanently deletes it, restores macOS as the startup disk if needed, and reallocates the space back to macOS. macOS will show a notice that \(windowTitle) added a background item."
     public static let removalContinue = "Continue"
     public static let removalNotStarted =
       "The removal service didn’t answer, so removal didn’t start. No disk changes were made. Close this window and try again."
     public static let removalServiceBusy =
       "The removal service is busy with another request. Close this window and try again when it finishes. If it stays busy, an installation or removal may still be running, perhaps in another user’s session: let it finish, and don’t restart or shut down this Mac while it runs. No disk changes were made."
     public static let removalSwitchedOff =
-      "The removal service is switched off in Login Items, and it’s needed to look for Omarchy. Enter your macOS administrator account and choose Turn On & Continue to switch it back on, or switch it on in Login Items yourself and reopen this window."
+      "The removal service is switched off in Login Items, and it’s needed to look for Collie. Enter your macOS administrator account and choose Turn On & Continue to switch it back on, or switch it on in Login Items yourself and reopen this window."
     public static let removalTurnOnAndContinue = "Turn On & Continue"
     /// Builds that cannot install the helper, when the package has not.
     public static let removalServiceMissing =

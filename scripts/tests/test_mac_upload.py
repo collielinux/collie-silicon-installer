@@ -393,7 +393,9 @@ class CatalogInputTests(unittest.TestCase):
     run_publish = UploadTests.run_publish
     assertRefused = UploadTests.assertRefused
 
-    BASE = "https://github.com/omacom/omarchy-mac-installer/releases/download/{}/"
+    # The catalog takes downloads only from the repository identity.conf names.
+    REPO = load("catalog_release", SCRIPTS / "catalog_release.py").stopgap_repo()
+    BASE = f"https://github.com/{REPO}/releases/download/{{}}/"
 
     def report(self, part_bytes=PART):
         destination = self.destination(part_bytes=part_bytes)

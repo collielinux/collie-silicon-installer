@@ -294,7 +294,7 @@ class Guard:
             self.find(label, "the Recovery template Info.plist is missing or unreadable")
             return
         expected = {
-            "CFBundleIdentifier": "org.aurorasilicon.omarchy.recovery.recovery",
+            "CFBundleIdentifier": "org.collie.recovery.recovery",
             "CFBundleExecutable": "OmarchyRecovery",
             "CFBundleDisplayName": self.values["INSTALLER_RECOVERY_APP_NAME"],
             "OmarchyRecoveryBuildMode": "recovery",

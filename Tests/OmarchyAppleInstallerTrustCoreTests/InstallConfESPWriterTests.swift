@@ -27,10 +27,10 @@
             name: "Macintosh HD", offsetBytes: 500_000_000, lengthBytes: 799_500_000_000),
           .init(
             identifier: "disk0s4", storeIdentifier: "disk0", type: "Apple_APFS",
-            name: "Omarchy", offsetBytes: 800_000_000_000, lengthBytes: 3_000_000_000),
+            name: "Collie", offsetBytes: 800_000_000_000, lengthBytes: 3_000_000_000),
           .init(
             identifier: "disk0s5", storeIdentifier: "disk0", type: "EFI",
-            name: "EFI - OMARC", offsetBytes: 803_000_000_000, lengthBytes: 500_000_000),
+            name: "EFI - COLLI", offsetBytes: 803_000_000_000, lengthBytes: 500_000_000),
           .init(
             identifier: "disk0s6", storeIdentifier: "disk0", type: "Linux Filesystem",
             name: "OMARCHY_BOOT", offsetBytes: 803_500_000_000, lengthBytes: 2_000_000_000),
@@ -49,7 +49,7 @@
           partitions: [
             .init(
               identifier: "disk0s1", storeIdentifier: "disk0", type: "EFI",
-              name: "EFI - OMARC", offsetBytes: 40_000, lengthBytes: 500_000_000)
+              name: "EFI - COLLI", offsetBytes: 40_000, lengthBytes: 500_000_000)
           ]
         )
       ) { XCTAssertEqual($0 as? InstallConfESPError, .notFound) }
@@ -64,7 +64,7 @@
           partitions: [
             .init(
               identifier: "disk0s5", storeIdentifier: "disk0", type: "EFI",
-              name: "EFI - OMARC", offsetBytes: 803_000_000_000,
+              name: "EFI - COLLI", offsetBytes: 803_000_000_000,
               lengthBytes: 200_000_000_000)
           ]
         )
@@ -80,7 +80,7 @@
           partitions: [
             .init(
               identifier: "disk0s5", storeIdentifier: "disk0", type: "EFI",
-              name: "EFI - OMARC", offsetBytes: 150,
+              name: "EFI - COLLI", offsetBytes: 150,
               lengthBytes: UInt64.max - 40)
           ]
         )
@@ -175,7 +175,7 @@
         partitions: [
           .init(
             identifier: "disk0s5", storeIdentifier: "disk0", type: "EFI",
-            name: "EFI - OMARC", offsetBytes: 100, lengthBytes: 50)
+            name: "EFI - COLLI", offsetBytes: 100, lengthBytes: 50)
         ]
       )
       let writer = InstallConfESPMountWriter(disks: disks, workingDirectory: root)
@@ -199,7 +199,7 @@
         partitions: [
           .init(
             identifier: "disk0s5", storeIdentifier: "disk0", type: "EFI",
-            name: "EFI - OMARC", offsetBytes: 100, lengthBytes: 50)
+            name: "EFI - COLLI", offsetBytes: 100, lengthBytes: 50)
         ],
         unmountFailuresRemaining: 2
       )
@@ -231,7 +231,7 @@
         partitions: [
           .init(
             identifier: "disk0s5", storeIdentifier: "disk0", type: "EFI",
-            name: "EFI - OMARC", offsetBytes: 100, lengthBytes: 50)
+            name: "EFI - COLLI", offsetBytes: 100, lengthBytes: 50)
         ],
         seedDocument: previous.serializedData
       )
@@ -250,7 +250,7 @@
         partitions: [
           .init(
             identifier: "disk0s5", storeIdentifier: "disk0", type: "EFI",
-            name: "EFI - OMARC", offsetBytes: 100, lengthBytes: 50)
+            name: "EFI - COLLI", offsetBytes: 100, lengthBytes: 50)
         ],
         mountError: InstallConfESPError.mountFailed
       )
@@ -273,7 +273,7 @@
           partitions: [
             .init(
               identifier: "disk0s5", storeIdentifier: "disk0", type: "EFI",
-              name: "EFI - OMARC", offsetBytes: 100, lengthBytes: 50)
+              name: "EFI - COLLI", offsetBytes: 100, lengthBytes: 50)
           ],
           seedDocument: seed)
         let sync = DirectorySyncRecorder()
@@ -295,7 +295,7 @@
         partitions: [
           .init(
             identifier: "disk0s5", storeIdentifier: "disk0", type: "EFI",
-            name: "EFI - OMARC", offsetBytes: 100, lengthBytes: 50)
+            name: "EFI - COLLI", offsetBytes: 100, lengthBytes: 50)
         ]
       )
       XCTAssertThrowsError(
@@ -319,7 +319,7 @@
         partitions: [
           .init(
             identifier: "disk0s5", storeIdentifier: "disk0", type: "EFI",
-            name: "EFI - OMARC", offsetBytes: 100, lengthBytes: 50)
+            name: "EFI - COLLI", offsetBytes: 100, lengthBytes: 50)
         ],
         unmountFailuresRemaining: Int.max,
         existingMountPoint: existing)
@@ -356,7 +356,7 @@
         partitions: [
           .init(
             identifier: "disk0s5", storeIdentifier: "disk0", type: "EFI",
-            name: "EFI - OMARC", offsetBytes: 100, lengthBytes: 50)
+            name: "EFI - COLLI", offsetBytes: 100, lengthBytes: 50)
         ],
         existingMountPoint: existing)
       XCTAssertThrowsError(
@@ -378,7 +378,7 @@
         partitions: [
           .init(
             identifier: "disk0s5", storeIdentifier: "disk0", type: "EFI",
-            name: "EFI - OMARC", offsetBytes: 100, lengthBytes: 50)
+            name: "EFI - COLLI", offsetBytes: 100, lengthBytes: 50)
         ],
         existingMountPoint: existing,
         replacePathAfterOpen: true)
@@ -386,7 +386,7 @@
       try InstallConfESPMountWriter(disks: disks, workingDirectory: root).write(
         conf, storeIdentifier: "disk0", offsetBytes: 50, lengthBytes: 200)
       XCTAssertEqual(
-        try Data(contentsOf: root.appendingPathComponent("pinned/omarchy/install.conf")),
+        try Data(contentsOf: root.appendingPathComponent("pinned/collie/install.conf")),
         conf.serializedData)
       XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: existing.path), [])
       XCTAssertTrue(disks.descriptorsWereClosedBeforeUnmount)

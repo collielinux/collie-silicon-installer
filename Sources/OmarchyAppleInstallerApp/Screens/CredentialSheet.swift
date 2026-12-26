@@ -48,7 +48,7 @@ struct CredentialSheet: View {
         }
 
         HStack {
-          Text(isRetry ? "Approved operation" : "Space for Omarchy")
+          Text(isRetry ? "Approved operation" : "Space for Collie")
             .foregroundStyle(OmarchyTheme.secondaryText)
           Spacer()
           Text(isRetry ? "Recovery authorization only" : approvedSize ?? "Reviewed size")

@@ -69,18 +69,18 @@
     /// Installing or updating the privileged helper (`SMJobBless` / ad-hoc).
     /// Requires OpenDirectory auth + local `admin` group membership.
     case helperInstallation
-    /// Removing Omarchy or reclaiming space.
+    /// Removing Collie or reclaiming space.
     /// Requires OpenDirectory auth + local `admin` group membership.
     case removal
-    /// Writing `omarchy/install.conf` to the ESP.
+    /// Writing `collie/install.conf` to the ESP.
     /// Requires OpenDirectory auth only.
     case installConfWrite
-    /// Executing an Omarchy installation bound to the source macOS volume.
+    /// Executing a Collie installation bound to the source macOS volume.
     /// Requires OpenDirectory auth + APFS `VolumeOwner` + Preboot admin
     /// metadata (distinct from local `admin` group membership), cross-checked
     /// against live `diskutil` source resolution.
     case installExecution(SourceOwnerBootstrapContext)
-    /// Executing an Omarchy installation resolving the live source macOS
+    /// Executing a Collie installation resolving the live source macOS
     /// System volume (behind any mounted boot snapshot), volume group, and
     /// Preboot volume directly from `diskutil` without trusting caller inputs.
     case liveInstallExecution(targetGroupUUID: String? = nil)

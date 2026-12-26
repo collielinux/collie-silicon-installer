@@ -65,7 +65,7 @@
         ReleaseChannelAvailability.installerOutdated(
           minimumVersion: InstallerVersion("2.6.0")!,
           downloadURL: URL(
-            string: "https://downloads.example.invalid/v1/installer/Omarchy-2.6.0.dmg")!
+            string: "https://downloads.example.invalid/v1/installer/Collie-2.6.0.dmg")!
         ).isSelectable
       )
       XCTAssertTrue(ReleaseChannelAvailability.checkFailed(.network).isSelectable)
@@ -136,9 +136,9 @@
     {
       let configuration = try configuration()
       let downloadURL = URL(
-        string: "https://downloads.example.invalid/v1/installer/Omarchy-2.6.0.dmg")!
+        string: "https://downloads.example.invalid/v1/installer/Collie-2.6.0.dmg")!
       let futureURL = URL(
-        string: "https://downloads.example.invalid/v1/installer/Omarchy-3.0.0.dmg")!
+        string: "https://downloads.example.invalid/v1/installer/Collie-3.0.0.dmg")!
 
       // Stable: Schema 5 with top-level 2.5.0 and per-board 2.6.0 on thisMac (apple,j314s).
       let perBoardPayload = schemaFiveCatalog(

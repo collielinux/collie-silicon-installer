@@ -446,7 +446,7 @@
           try tree.read(["asahi", "installer.log"], limit: 32 << 20),
           // Optional provenance marker: an unreadable, oversized, or wrong-type
           // file degrades one-step eligibility without blocking manual removal.
-          (try? tree.read(["omarchy", "install.conf"], limit: 64 << 10)) ?? nil
+          (try? tree.read(["collie", "install.conf"], limit: 64 << 10)) ?? nil
         )
       }
       let stub = try withVolume(installation.system.identifier, uuid: installation.system.uuid) {
@@ -1473,7 +1473,7 @@
       withRecordType: kODRecordTypeUsers, name: authorization.username, attributes: nil)
     let admin = try node.record(withRecordType: kODRecordTypeGroups, name: "admin", attributes: nil)
     do { try admin.isMemberRecord(user) } catch {
-      throw RemovalFailure(message: "Use a macOS administrator account to remove Omarchy.")
+      throw RemovalFailure(message: "Use a macOS administrator account to remove Collie.")
     }
   }
 #endif

@@ -69,10 +69,10 @@
         XCTAssertEqual(installs.count, 1, relative)
         XCTAssertEqual(installs[0].stubPartition.identifier, "disk0s3", relative)
         XCTAssertEqual(installs[0].espPartition.identifier, "disk0s4", relative)
-        XCTAssertEqual(installs[0].espPartition.volumeName, "EFI - OMARC", relative)
+        XCTAssertEqual(installs[0].espPartition.volumeName, "EFI - COLLI", relative)
         XCTAssertEqual(installs[0].bootPartition.identifier, "disk0s5", relative)
         XCTAssertEqual(installs[0].rootPartition.identifier, "disk0s6", relative)
-        XCTAssertEqual(installs[0].label, "Omarchy", relative)
+        XCTAssertEqual(installs[0].label, "Collie", relative)
 
         // Stub container is never probed with `resizeContainer limits`.
         let limitsCalls = runner.recordedCommands.filter {
@@ -87,7 +87,7 @@
         guard case .installation(let installation, _, _, _) = removalLayout else {
           return XCTFail("Expected removal .installation for \(relative), got \(removalLayout)")
         }
-        XCTAssertEqual(installation.name, "Omarchy", relative)
+        XCTAssertEqual(installation.name, "Collie", relative)
         XCTAssertEqual(installation.stub.identifier, "disk0s3", relative)
       }
     }
@@ -142,7 +142,7 @@
               StorageAPFSVolume(
                 identifier: "disk4s1",
                 uuid: "55555555-5555-5555-5555-555555555555",
-                name: "Omarchy",
+                name: "Collie",
                 roles: []
               )
             ]
@@ -154,12 +154,12 @@
         return XCTFail("Expected .bareStub")
       }
       XCTAssertEqual(stubPart.identifier, "disk0s3")
-      XCTAssertEqual(volumeName, "Omarchy")
+      XCTAssertEqual(volumeName, "Collie")
       let bareRemoval = try RemovalLayout.recognize(try XCTUnwrap(bareTopology.removalSnapshot()))
       guard case .bareStub(let removalBare, _, _, _) = bareRemoval else {
         return XCTFail("Expected removal .bareStub, got \(bareRemoval)")
       }
-      XCTAssertEqual(removalBare.name, "Omarchy")
+      XCTAssertEqual(removalBare.name, "Collie")
 
       // Partial install (stub + ESP + boot, missing root) is not a replace candidate
       // for install planning, while removal recognizes the 3-partition installation
@@ -179,7 +179,7 @@
             contentType: "EFI",
             offsetBytes: 700_000_000_000 + FirmwareCatalog.defaultStubSizeBytes,
             sizeBytes: 524_288_000,
-            volumeName: "EFI - OMARC"
+            volumeName: "EFI - COLLI"
           ),
           StoragePartition(
             identifier: "disk0s5",
@@ -201,14 +201,14 @@
               StorageAPFSVolume(
                 identifier: "disk4s1",
                 uuid: "77777777-7777-7777-7777-777777777777",
-                name: "Omarchy",
+                name: "Collie",
                 roles: ["System"],
                 volumeGroupUUID: "88888888-8888-8888-8888-888888888888"
               ),
               StorageAPFSVolume(
                 identifier: "disk4s2",
                 uuid: "88888888-8888-8888-8888-888888888888",
-                name: "Omarchy - Data",
+                name: "Collie - Data",
                 roles: ["Data"],
                 volumeGroupUUID: "88888888-8888-8888-8888-888888888888"
               ),
@@ -235,7 +235,7 @@
             osInstallations: [
               StorageAPFSOSInstallation(
                 volumeGroupUUID: "88888888-8888-8888-8888-888888888888",
-                label: "Omarchy",
+                label: "Collie",
                 isStub: true,
                 version: "13.5",
                 systemVolumeIdentifier: "disk4s1",
@@ -737,7 +737,7 @@
     {
       let fixture = try fixtureDirectory("m1-pro-2026-09-28/converged-before")
 
-      // 1. Default unmounted `disk2s2` ("Omarchy") in real converged fixture is marked
+      // 1. Default unmounted `disk2s2` ("Collie") in real converged fixture is marked
       //    `.unmountedUnverified` with `version == nil` (never fabricated `"stub"`).
       let unmountedTopology = try StorageTopologyProbe(
         commands: RecordingFixtureRunner(directory: fixture)
@@ -753,10 +753,10 @@
       XCTAssertNil(unmountedStubContainer.osInstallations[0].version)
       XCTAssertFalse(unmountedStubContainer.osInstallations[0].isVerifiedStub)
       // Strict completeExistingInstalls(includeUnmountedStubCandidates: false) requires verified stub,
-      // while recognizeForInstall() still catches the unmounted 4-partition Omarchy install!
+      // while recognizeForInstall() still catches the unmounted 4-partition Collie install!
       XCTAssertTrue(unmountedTopology.completeExistingInstalls().isEmpty)
       guard case .completeInstalls(let recognized) = unmountedTopology.recognizeForInstall() else {
-        return XCTFail("Expected .completeInstalls for unmounted Omarchy install")
+        return XCTFail("Expected .completeInstalls for unmounted Collie install")
       }
       XCTAssertEqual(recognized.count, 1)
 
@@ -854,14 +854,14 @@
 
     func testRecognizeForInstallScansOmarchyMarkersOutsideStandardPartitionOrder() {
       let base = Self.makeTopologyWithMiddlePartitions(middle: [], extraContainers: [])
-      // Place an `EFI - OMARC` partition AFTER Apple Recovery (so Recovery is NOT last!).
+      // Place an `EFI - COLLI` partition AFTER Apple Recovery (so Recovery is NOT last!).
       let trailingOmarchyESP = StoragePartition(
         identifier: "disk0s8",
         uuid: "88888888-8888-8888-8888-888888888888",
         contentType: "EFI",
         offsetBytes: base.partitions.last!.endBytes,
         sizeBytes: 524_288_000,
-        volumeName: "EFI - OMARC"
+        volumeName: "EFI - COLLI"
       )
       let nonStandardTopology = StorageTopology(
         diskIdentifier: base.diskIdentifier,
@@ -935,7 +935,7 @@
         middle: [fedoraStub, fedoraESP, fedoraRoot],
         extraContainers: [fedoraContainer]
       )
-      XCTAssertEqual(topology.recognizeForInstall(osLabel: "Omarchy"), .clean)
+      XCTAssertEqual(topology.recognizeForInstall(osLabel: "Collie"), .clean)
     }
 
     func testNativeHostInspectionGateFallsBackOnlyOnUnmountedNonBootedOSContainer() async throws {

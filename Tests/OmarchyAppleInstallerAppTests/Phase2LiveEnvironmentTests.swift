@@ -16,7 +16,7 @@
     {
       // Under macOS 26 (6 GB stub), the replacement floor is:
       //   5,999,951,872 + 524,288,000 + 2,147,483,648 + 34,359,738,368 = 43,031,461,888 bytes.
-      // A complete 4-partition Omarchy install from an earlier 2.5 GB stub release whose total
+      // A complete 4-partition Collie install from an earlier 2.5 GB stub release whose total
       // extent is 40 GB (< 43,031,461,888) is omitted from `replace` candidates, yet MUST still
       // be reported in `existingInstalls(in:recognition:)` so installation refuses cleanly!
       let stubStart: UInt64 = 400 * Self.gib
@@ -47,7 +47,7 @@
         contentType: "EFI",
         offsetBytes: stub.endBytes,
         sizeBytes: 524_288_000,
-        volumeName: "EFI - OMARC"
+        volumeName: "EFI - COLLI"
       )
       let boot = StoragePartition(
         identifier: "disk0s5",
@@ -103,7 +103,7 @@
         osInstallations: [
           StorageAPFSOSInstallation(
             volumeGroupUUID: "C1111111-1111-1111-1111-111111111111",
-            label: "Omarchy",
+            label: "Collie",
             isStub: true,
             version: "13.5",
             systemVolumeIdentifier: "disk4s1",
@@ -137,7 +137,7 @@
         sfrRestoreVersion: "25.7.83.0.0,0"
       )
       let macOS26Meta = InstallerPayloadMetadata(
-        defaultOSName: "Omarchy",
+        defaultOSName: "Collie",
         supportedFirmware: ["26.6.2"],
         partitions: InstallerPayloadMetadata.bundledDefault.partitions
       )
@@ -171,11 +171,11 @@
       )
       let bareRecognition = StorageInstallRecognition.bareStub(
         partition: stub,
-        volumeName: "Omarchy"
+        volumeName: "Collie"
       )
       // Welcome keeps complete-install refusal separate from bare stub's dedicated blocking card,
       // while `preparePlan` (`includeIncompleteRemnants: true`) routes straight to Screen A2
-      // (`existingInstallChoice`) with actionable Remove Omarchy guidance (never `.unclassified`).
+      // (`existingInstallChoice`) with actionable Remove Collie guidance (never `.unclassified`).
       XCTAssertTrue(
         LiveInstallerEnvironment.existingInstalls(in: nil, recognition: bareRecognition).isEmpty
       )
@@ -188,7 +188,7 @@
       XCTAssertEqual(barePrepareRefusal[0].sourceIdentifier, "disk0s3")
       let bareReason = LiveInstallerEnvironment.incompleteInstallBlockingReason(
         for: bareRecognition)
-      XCTAssertTrue(bareReason?.contains("Remove Omarchy") == true)
+      XCTAssertTrue(bareReason?.contains("Remove Collie") == true)
       XCTAssertTrue(bareReason?.contains("disk0s3") == true)
 
       let partialRecognition = StorageInstallRecognition.partialInstall(partitions: [stub])
@@ -205,7 +205,7 @@
       let partialReason = LiveInstallerEnvironment.incompleteInstallBlockingReason(
         for: partialRecognition
       )
-      XCTAssertTrue(partialReason?.contains("Remove Omarchy") == true)
+      XCTAssertTrue(partialReason?.contains("Remove Collie") == true)
     }
 
     func testPythonFallbackRefusesWhenAnyInventoryAffectingMetadataFieldDrifts() throws {
@@ -219,7 +219,7 @@
         sfrRestoreVersion: "25.7.83.0.0,0"
       )
       let macOS26OnlyMeta = InstallerPayloadMetadata(
-        defaultOSName: "Omarchy",
+        defaultOSName: "Collie",
         supportedFirmware: ["26.6.2"],
         partitions: InstallerPayloadMetadata.bundledDefault.partitions
       )
@@ -255,7 +255,7 @@
           : spec
       }
       let largerRootMeta = InstallerPayloadMetadata(
-        defaultOSName: "Omarchy",
+        defaultOSName: "Collie",
         supportedFirmware: ["13.5", "14.8.3", "26.6.2"],
         partitions: largerRootPartitions
       )
@@ -274,7 +274,7 @@
       // 3. Same stub and minimum size, but `isExpandable` flipped (changes recommendedOSBytes)
       //    or `defaultOSName` changed -> MUST refuse fallback!
       let nonExpandableMeta = InstallerPayloadMetadata(
-        defaultOSName: "Omarchy",
+        defaultOSName: "Collie",
         supportedFirmware: ["13.5", "14.8.3"],
         partitions: InstallerPayloadMetadata.bundledDefault.partitions.map {
           InstallerPayloadMetadata.PartitionSpec(
@@ -295,7 +295,7 @@
       }
 
       let renamedOSMeta = InstallerPayloadMetadata(
-        defaultOSName: "Omarchy Next",
+        defaultOSName: "Collie Next",
         supportedFirmware: ["13.5", "14.8.3"],
         partitions: InstallerPayloadMetadata.bundledDefault.partitions
       )
@@ -313,7 +313,7 @@
 
       // 4. M1 Pro (`j314sap`) with matching stub, partition sizes, expandability, and name -> allowed!
       let matchingEdgeMeta = InstallerPayloadMetadata(
-        defaultOSName: "Omarchy",
+        defaultOSName: "Collie",
         supportedFirmware: ["13.5", "14.8.3", "26.6.2"],
         partitions: InstallerPayloadMetadata.bundledDefault.partitions
       )
@@ -334,7 +334,7 @@
         sizeBytes: 524_288_000
       )
       // Container A (`disk0s2`): 400 GB, preferred min 200 GB, but NoGuard min 390 GB
-      // -> only 10 GB shrinkable (cannot fit 40 GB Omarchy!).
+      // -> only 10 GB shrinkable (cannot fit 40 GB Collie!).
       let storeA = StoragePartition(
         identifier: "disk0s2",
         uuid: "22222222-2222-2222-2222-222222222222",
@@ -648,7 +648,7 @@
       )
       XCTAssertEqual(fwNotice.reason, .macOSUpdateRequired)
       let fwDisplay = PlainLanguage.failure(for: EngineXPCSubmissionError.engineFailed(fwNotice))
-      XCTAssertEqual(fwDisplay.headline, "Update macOS to install Omarchy")
+      XCTAssertEqual(fwDisplay.headline, "Update macOS to install Collie")
       XCTAssertTrue(fwDisplay.plainDetail.contains("macOS 26.6.2"))
       XCTAssertTrue(fwDisplay.remedy?.contains("26.6.2") == true)
 
@@ -662,7 +662,7 @@
           for: EngineXPCSubmissionError.engineFailed(resizeNotice)
         )
         XCTAssertEqual(resizeDisplay.headline, "macOS storage resize metrics couldn’t be verified")
-        XCTAssertTrue(resizeDisplay.remedy?.contains("Remove Omarchy") == true)
+        XCTAssertTrue(resizeDisplay.remedy?.contains("Remove Collie") == true)
       }
 
       let driftNotice = try XCTUnwrap(
@@ -842,7 +842,7 @@
         allowsCustomBootArguments: false
       )
       let dualFirmwareMeta = InstallerPayloadMetadata(
-        defaultOSName: "Omarchy",
+        defaultOSName: "Collie",
         supportedFirmware: ["14.8.3", "26.6.2"],
         partitions: InstallerPayloadMetadata.bundledDefault.partitions
       )
@@ -871,7 +871,7 @@
         sfrRestoreVersion: "23.10.220.0.0,0"
       )
       let macOS26OnlyMeta = InstallerPayloadMetadata(
-        defaultOSName: "Omarchy",
+        defaultOSName: "Collie",
         supportedFirmware: ["26.6.2"],
         partitions: InstallerPayloadMetadata.bundledDefault.partitions
       )
@@ -940,7 +940,7 @@
         allowsCustomBootArguments: true
       )
       let j700DualMeta = InstallerPayloadMetadata(
-        defaultOSName: "Omarchy",
+        defaultOSName: "Collie",
         supportedFirmware: ["26.6", "26.6.2"],
         partitions: InstallerPayloadMetadata.bundledDefault.partitions
       )
@@ -972,18 +972,18 @@
         nextAction: .enterRecovery,
         requiredHumanSteps: steps,
         installConf: .recorded,
-        volumeName: "Omarchy Disk"
+        volumeName: "Collie Disk"
       )
 
       XCTAssertEqual(direct.handoff?.steps.last?.title, "Finish installation")
       XCTAssertEqual(
         try XCTUnwrap(direct.handoff?.steps.last?.detail),
-        "Choose Omarchy, click Continue, then sign in with your macOS account."
+        "Choose Collie, click Continue, then sign in with your macOS account."
       )
       XCTAssertEqual(custom.handoff?.steps.last?.title, "Finish installation")
       XCTAssertEqual(
         try XCTUnwrap(custom.handoff?.steps.last?.detail),
-        "Choose Omarchy Disk, click Continue, then sign in with your macOS account."
+        "Choose Collie Disk, click Continue, then sign in with your macOS account."
       )
     }
   }

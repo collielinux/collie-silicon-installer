@@ -32,7 +32,7 @@
         .appendingPathComponent("Engine/installer_data.json")
       let metadataBytes = try Data(contentsOf: metadataURL)
       let parsed = try OSPartitionSpec.fromInstallerMetadata(metadataBytes)
-      XCTAssertEqual(parsed.osName, "Omarchy")
+      XCTAssertEqual(parsed.osName, "Collie")
       XCTAssertEqual(parsed.partitions, OSPartitionSpec.omarchyDefaultLayout())
       XCTAssertEqual(parsed.partitions[0].sizeBytes, 524_288_000)
       XCTAssertEqual(parsed.partitions[0].format, .fat32(volumeID: "0x4f4d5801"))
@@ -55,13 +55,13 @@
         offsetBytes: macOSOffset + 400_000_000_000,
         lengthBytes: 100_000_000_000,
         stubSizeBytes: stubSize,
-        osName: "Omarchy"
+        osName: "Collie"
       )
       let allocations = try NativeTargetPartitioner.computeOSPartitionAllocations(for: plan)
       XCTAssertEqual(allocations.count, 3)
       XCTAssertEqual(allocations[0].spec.role, .efi)
       XCTAssertEqual(allocations[0].allocatedSizeBytes, 524_288_000)
-      XCTAssertEqual(allocations[0].fatVolumeLabel, "EFI - Omarc")
+      XCTAssertEqual(allocations[0].fatVolumeLabel, "EFI - Colli")
       XCTAssertEqual(allocations[1].spec.role, .boot)
       XCTAssertEqual(allocations[1].allocatedSizeBytes, 2_147_483_648)
       XCTAssertNil(allocations[1].fatVolumeLabel)
@@ -75,9 +75,9 @@
       XCTAssertEqual(
         try TargetPartitionCommandBuilder.cleanedFAT32VolumeLabel(
           partitionName: "EFI",
-          osName: "Omarchy"
+          osName: "Collie"
         ),
-        "EFI - Omarc"
+        "EFI - Colli"
       )
       XCTAssertEqual(
         try TargetPartitionCommandBuilder.cleanedFAT32VolumeLabel(
@@ -106,24 +106,24 @@
       XCTAssertEqual(
         try TargetPartitionCommandBuilder.formatFAT32Arguments(
           partitionIdentifier: "disk0s5",
-          volumeLabel: "EFI - Omarc",
+          volumeLabel: "EFI - Colli",
           volumeID: "0x4f4d5801"
         ),
-        ["-F", "32", "-v", "EFI - Omarc", "-I", "0x4f4d5801", "/dev/rdisk0s5"]
+        ["-F", "32", "-v", "EFI - Colli", "-I", "0x4f4d5801", "/dev/rdisk0s5"]
       )
       XCTAssertEqual(
         try TargetPartitionCommandBuilder.formatFAT32Arguments(
           partitionIdentifier: "disk0s5",
-          volumeLabel: "EFI - Omarc",
+          volumeLabel: "EFI - Colli",
           volumeID: "1234ABCD"
         ),
-        ["-F", "32", "-v", "EFI - Omarc", "-I", "1234ABCD", "/dev/rdisk0s5"]
+        ["-F", "32", "-v", "EFI - Colli", "-I", "1234ABCD", "/dev/rdisk0s5"]
       )
       // Rejects trailing newline / malformed volume ID / overlong label
       XCTAssertThrowsError(
         try TargetPartitionCommandBuilder.formatFAT32Arguments(
           partitionIdentifier: "disk0s5",
-          volumeLabel: "EFI - Omarc",
+          volumeLabel: "EFI - Colli",
           volumeID: "0x4f4d5801\n"
         )
       )
@@ -161,7 +161,7 @@
         offsetBytes: targetOffset,
         lengthBytes: installLength,
         stubSizeBytes: stubSize,
-        osName: "Omarchy",
+        osName: "Collie",
         osPartitions: OSPartitionSpec.omarchyDefaultLayout(
           expectedBootSHA256: bootDigest,
           expectedRootSHA256: rootDigest
@@ -219,12 +219,12 @@
           "readResizeLimits(disk0s2)",
           "resizeAPFSContainer(disk0s2,\(expectedNewMacOSSize))",
           "readLiveDiskState(disk0)",
-          "addPartition(disk0s2,apfs,Omarchy,\(stubSize))",
+          "addPartition(disk0s2,apfs,Collie,\(stubSize))",
           "readLiveDiskState(disk0)",
           "readLiveDiskState(disk0)",
           "addPartition(disk0s4,%EFI%,%noformat%,524288000)",
           "readLiveDiskState(disk0)",
-          "formatFAT32(disk0s5,EFI - Omarc,0x4f4d5801)",
+          "formatFAT32(disk0s5,EFI - Colli,0x4f4d5801)",
           "addPartition(disk0s5,%Linux%,%noformat%,2147483648)",
           "readLiveDiskState(disk0)",
           "addPartition(disk0s6,%Linux%,%noformat%,\(expectedRootSize))",

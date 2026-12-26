@@ -103,7 +103,7 @@
       // > 192 KiB spanning 4 64-KiB chunks (e.g. kernelcache / Bootability / BaseSystem).
       var input = Data()
       for idx in 0..<4096 {
-        let line = String(format: "Omarchy APFS LZFSE chunk-block %04d: Apple Silicon stub!\n", idx)
+        let line = String(format: "Collie APFS LZFSE chunk-block %04d: Apple Silicon stub!\n", idx)
         input.append(Data(line.utf8))
       }
       XCTAssertGreaterThan(input.count, 192 * 1024)
@@ -719,9 +719,9 @@
     func testValidateAndClassifyContainerRolesAcceptsSingleRolesAndUnroled() throws {
       let volumes = [
         APFSContainerVolumeRecord(
-          deviceIdentifier: "disk4s1", uuid: "U1", name: "Omarchy - Data", roles: ["Data"]),
+          deviceIdentifier: "disk4s1", uuid: "U1", name: "Collie - Data", roles: ["Data"]),
         APFSContainerVolumeRecord(
-          deviceIdentifier: "disk4s2", uuid: "U2", name: "Omarchy", roles: ["System"]),
+          deviceIdentifier: "disk4s2", uuid: "U2", name: "Collie", roles: ["System"]),
         APFSContainerVolumeRecord(
           deviceIdentifier: "disk4s3", uuid: "U3", name: "Preboot", roles: ["Preboot"]),
         APFSContainerVolumeRecord(
@@ -1660,7 +1660,7 @@
     }
 
     func testZIP64ParsingAndOutOfBoundsOffsetRejection() throws {
-      let payload = Data(String(repeating: "ZIP64-Omarchy-Entry\n", count: 120).utf8)
+      let payload = Data(String(repeating: "ZIP64-Collie-Entry\n", count: 120).utf8)
       let zip64Bytes = try Self.makeZIP64Archive([("manifest/test.plist", payload, true)])
       let zip64URL = tempRoot.appendingPathComponent("valid-zip64.ipsw", isDirectory: false)
       try zip64Bytes.write(to: zip64URL)
@@ -2093,8 +2093,8 @@
         fixture.diskRunner.recordedActions,
         [
           ["apfs", "changeVolumeRole", "disk4s1", "D"],
-          ["rename", "disk4s1", "Omarchy - Data"],
-          ["apfs", "addVolume", "disk4", "apfs", "Omarchy", "-role", "S", "-groupWith", "disk4s1"],
+          ["rename", "disk4s1", "Collie - Data"],
+          ["apfs", "addVolume", "disk4", "apfs", "Collie", "-role", "S", "-groupWith", "disk4s1"],
           ["apfs", "addVolume", "disk4", "apfs", "Preboot", "-role", "B"],
           ["apfs", "addVolume", "disk4", "apfs", "Recovery", "-role", "R"],
           ["mount", "disk4s3"],
@@ -2852,7 +2852,7 @@
           volumeGroupUUID: stubVGID,
           prebootVolumeGroupUUID: stubPrebootUUID,
           machineOwner: "bad;rm -rf /",
-          installerTitle: "Omarchy installer"
+          installerTitle: "Collie installer"
         )
       )
       XCTAssertThrowsError(
@@ -2870,7 +2870,7 @@
           volumeGroupUUID: "00000000-0000-0000-0000-000000000000",
           prebootVolumeGroupUUID: stubPrebootUUID,
           machineOwner: "maralc",
-          installerTitle: "Omarchy installer"
+          installerTitle: "Collie installer"
         )
       )
     }
@@ -3102,9 +3102,9 @@
         sourceOSVolumeGroupUUID: sourceVGID,
         host: host,
         ipsw: .remoteHTTPS(version: "26.6.2", url: ipswURL),
-        volumeLabel: "Omarchy",
+        volumeLabel: "Collie",
         machineOwner: "maralc",
-        installerTitle: "Omarchy installer",
+        installerTitle: "Collie installer",
         assetsDirectory: nil,
         logoIconData: logoIconData,
         receiptDirectory: receiptDir,
@@ -3733,7 +3733,7 @@
       }
       return StubMountedVolumeIdentity(
         mountedFromDevice: "/dev/disk4s1",
-        mountPoint: "/Volumes/Omarchy",
+        mountPoint: "/Volumes/Collie",
         isReadOnly: true
       )
     }
@@ -3854,7 +3854,7 @@
       var targetVolEntry: [String: Any] = [
         "DeviceIdentifier": "disk4s1",
         "APFSVolumeUUID": stubDataUUID,
-        "Name": "Omarchy",
+        "Name": "Collie",
         "Roles": [String](),
         "CapacityInUse": NSNumber(value: targetCapacityInUseBytes),
         "Encryption": targetEncrypted,

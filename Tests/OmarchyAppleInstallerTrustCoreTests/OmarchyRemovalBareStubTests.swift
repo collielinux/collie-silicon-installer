@@ -775,7 +775,7 @@
         snapshot: snapshot,
         bareStubEvidence: RemovalBareStubEvidence(
           unexpectedEntries: [], interruptedStubs: [record]),
-        startupState: .other("Omarchy")
+        startupState: .other("Collie")
       )
       disksMutatedDuringStartup.onSetMacOSStartup = {
         disksMutatedDuringStartup.bareStubEvidence = RemovalBareStubEvidence(
@@ -797,7 +797,7 @@
         snapshot: snapshot,
         bareStubEvidence: RemovalBareStubEvidence(
           unexpectedEntries: [], interruptedStubs: [record]),
-        startupState: .other("Omarchy")
+        startupState: .other("Collie")
       )
       disksBusyDuringStartup.onSetMacOSStartup = {
         disksBusyDuringStartup.activePreparation = true
@@ -902,13 +902,13 @@
       )
       let bareVolume = RemovalVolume(
         uuid: Self.stubVolumeUUID,
-        name: "Omarchy",
+        name: "Collie",
         roles: [],
         group: nil,
         identifier: "disk4s1"
       )
       let bareStub = RemovalBareStub(
-        name: "Omarchy",
+        name: "Collie",
         stub: stubPart,
         volume: bareVolume
       )
@@ -987,7 +987,7 @@
           [
             "APFSVolumeUUID": Self.stubVolumeUUID,
             "DeviceIdentifier": "disk4s1",
-            "Name": "Omarchy",
+            "Name": "Collie",
             "Roles": [String](),
           ]
         ],
@@ -995,7 +995,7 @@
       let unmountedVolInfo: [String: Any] = [
         "DeviceIdentifier": "disk4s1",
         "DiskUUID": Self.stubVolumeUUID,
-        "VolumeName": "Omarchy",
+        "VolumeName": "Collie",
         "MountPoint": "",
         "WritableVolume": false,
         "APFSPhysicalStores": [["APFSPhysicalStore": "disk0s4"]],
@@ -1014,7 +1014,7 @@
 
       // 2. Remounted volume (apfs list omits MountPoint, diskutil info reports MountPoint) -> REFUSES!
       var remountedInfo = unmountedVolInfo
-      remountedInfo["MountPoint"] = "/Volumes/Omarchy"
+      remountedInfo["MountPoint"] = "/Volumes/Collie"
       remountedInfo["WritableVolume"] = true
       let remountCounter = DeleteCounter()
       let remountOp = makeOperator(
@@ -1065,7 +1065,7 @@
         [
           "APFSVolumeUUID": Self.stubVolumeUUID,
           "DeviceIdentifier": "disk4s1",
-          "Name": "Omarchy",
+          "Name": "Collie",
           "Roles": ["System"],
         ]
       ]
@@ -1084,7 +1084,7 @@
         [
           "APFSVolumeUUID": Self.stubVolumeUUID,
           "DeviceIdentifier": "disk4s1",
-          "Name": "Omarchy",
+          "Name": "Collie",
           "Roles": [String](),
         ],
         [
@@ -1239,7 +1239,7 @@
 
     private func makeBareStubSnapshot(
       stubSize: UInt64 = stubSize,
-      volumeName: String = "Omarchy"
+      volumeName: String = "Collie"
     ) -> RemovalSnapshot {
       RemovalSnapshot(
         disk: "disk0",

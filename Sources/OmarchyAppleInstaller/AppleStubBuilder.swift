@@ -141,9 +141,9 @@
       sourceOSVolumeGroupUUID: String,
       host: StubHostIdentity,
       ipsw: StubIPSWSource,
-      volumeLabel: String = "Omarchy",
+      volumeLabel: String = "Collie",
       machineOwner: String = "",
-      installerTitle: String = "Omarchy installer",
+      installerTitle: String = "Collie installer",
       assetsDirectory: URL? = nil,
       logoIconData: Data? = nil,
       receiptDirectory: URL? = nil,
@@ -2501,7 +2501,7 @@
           read -r OWNER
       fi
 
-      # Whether the startup disk is this Omarchy: bless names a volume of its group.
+      # Whether the startup disk is this Collie: bless names a volume of its group.
       omarchy_is_startup() {
           boot="$(bless --getBoot 2>/dev/null)" || return 1
           [ -n "$boot" ] || return 1
@@ -2609,7 +2609,7 @@
           cp -R "$preboot/$VGID/var" "/System/Volumes/iSCPreboot/$VGID/"
       fi
 
-      printf "Installing Omarchy's boot loader..."
+      printf "Installing Collie's boot loader..."
       # kmutil asks "are you sure" on stdin, then reads a user name and password
       # from its terminal, discarding anything typed ahead. So run it on a hidden
       # terminal (script) and type each answer once its prompt appears. The
@@ -3310,7 +3310,7 @@
 
     // MARK: - 5. STEP2_SCRIPT Rendering (Compiled Ceiling Gated)
 
-    /// Renders Omarchy's hardened Recovery `step2.sh`. Custom Aura boot
+    /// Renders Collie's hardened Recovery `step2.sh`. Custom Aura boot
     /// arguments (`-nca` + disclosure) are enabled strictly via
     /// `CompiledHardwareCapabilityCeiling.allowsCustomBootArguments(for:)`.
     public static func renderStep2Script(

@@ -12,7 +12,7 @@ from util import align_down
 
 TARGET = "apple-silicon-full-os"
 MAX_INPUT_BYTES = 65_536
-REPLACE_ESP_LABEL = "EFI - OMARC"
+REPLACE_ESP_LABEL = "EFI - COLLI"
 LINUX_PARTITION_TYPE = "Linux Filesystem"
 APPLE_RESERVED_TYPES = ("Apple_APFS_Recovery", "Apple_APFS_ISC")
 PLAN_REQUEST_KEYS = {
@@ -115,7 +115,7 @@ def collect_inventory(
     ]
     if len(templates) != 1:
         raise PlanningError(
-            "metadata must contain exactly one Omarchy Apple full-OS target"
+            "metadata must contain exactly one Collie Apple full-OS target"
         )
 
     os_installer = osinstall.OSInstaller(
@@ -186,11 +186,11 @@ def collect_inventory(
 def collect_existing_installs(
     installer, os_label, minimum_install, part_align, recommended_install=None
 ):
-    """Detect complete existing Omarchy installs as replace candidates.
+    """Detect complete existing Collie installs as replace candidates.
 
-    A complete install is exactly four consecutive partitions: the Omarchy
-    APFS stub (holding a stub macOS whose volume label is the Omarchy OS
-    name), the Omarchy ESP, and the boot and root Linux partitions. Free
+    A complete install is exactly four consecutive partitions: the Collie
+    APFS stub (holding a stub macOS whose volume label is the Collie OS
+    name), the Collie ESP, and the boot and root Linux partitions. Free
     rows immediately before the stub or after the root are absorbed into
     the candidate extent so that removal leaves one free extent starting at
     the approved offset. Anything partial, reordered, or ambiguous is not

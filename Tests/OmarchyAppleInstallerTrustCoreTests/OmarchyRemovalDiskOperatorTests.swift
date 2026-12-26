@@ -358,7 +358,7 @@
         try? FileManager.default.removeItem(at: stub)
       }
       try write(F.files(for: F.convergedInstall, in: model), esp: esp, stub: stub)
-      // Oversized (>64 KiB) omarchy/install.conf on ESP, a FIFO at the optional
+      // Oversized (>64 KiB) collie/install.conf on ESP, a FIFO at the optional
       // stub install-config path (must not hang), and a wrong-type directory at
       // Info.plist on the stub.
       let omarchyDir = esp.appendingPathComponent("omarchy", isDirectory: true)
@@ -376,7 +376,7 @@
         withIntermediateDirectories: true)
       fake.mountPoints = ["disk0s4": esp.path, "disk4s2": stub.path]
       let plan = try OmarchyRemovalPlan(disks: fake.makeOperator())
-      XCTAssertEqual(plan.installation?.name, "Omarchy")
+      XCTAssertEqual(plan.installation?.name, "Collie")
       XCTAssertNil(plan.ticket(id: UUID()).verifiedOmarchy)
     }
 
@@ -397,7 +397,7 @@
         """
         {
           "schema": 2,
-          "volumeName": "Omarchy",
+          "volumeName": "Collie",
           "systemUUID": "\(systemUUID)",
           "groupUUID": "\(F.convergedInstall.group)",
           "prebootUUID": "\(F.id(714))",
@@ -869,7 +869,7 @@
         try put(files.espBootObject, esp, "m1n1/boot.bin")
         try put(files.stubInfo, esp, "asahi/stub_info.json")
         try put(files.installerLog, esp, "asahi/installer.log")
-        try put(files.espOmarchyInstallConf, esp, "omarchy/install.conf")
+        try put(files.espOmarchyInstallConf, esp, "collie/install.conf")
       }
       if let stub {
         try put(

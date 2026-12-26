@@ -9,12 +9,12 @@
       fileURLWithPath: "/private/var/run/omarchy-mount-test", isDirectory: true)
 
     func testAlreadyMountedESPIsVerifiedBeforeReuse() throws {
-      let disk = MountFixture(mountPoint: "/Volumes/EFI - OMARC")
+      let disk = MountFixture(mountPoint: "/Volumes/EFI - COLLI")
       let operatorUnderTest = DiskutilInstallConfESPOperator(
         commands: disk.run, openMount: disk.openMount)
       let descriptor = try operatorUnderTest.mount("disk5s1", at: destination)
       defer { Darwin.close(descriptor) }
-      XCTAssertEqual(disk.openedMounts, ["disk5s1:/Volumes/EFI - OMARC"])
+      XCTAssertEqual(disk.openedMounts, ["disk5s1:/Volumes/EFI - COLLI"])
       XCTAssertEqual(disk.calls.map { $0[0] }, ["info"])
     }
 
@@ -30,7 +30,7 @@
     }
 
     func testSuccessfulCommandAtWrongMountPointIsRejected() {
-      let disk = MountFixture(forcedMountPoint: "/Volumes/EFI - OMARC")
+      let disk = MountFixture(forcedMountPoint: "/Volumes/EFI - COLLI")
       let operatorUnderTest = DiskutilInstallConfESPOperator(commands: disk.run)
       XCTAssertThrowsError(try operatorUnderTest.mount("disk5s1", at: destination)) {
         XCTAssertEqual($0 as? InstallConfESPError, .mountFailed)
@@ -56,21 +56,21 @@
     }
 
     func testReadOnlyExistingMountIsRejectedWithoutUnmounting() {
-      let disk = MountFixture(mountPoint: "/Volumes/EFI - OMARC", writable: false)
+      let disk = MountFixture(mountPoint: "/Volumes/EFI - COLLI", writable: false)
       let operatorUnderTest = DiskutilInstallConfESPOperator(commands: disk.run)
       XCTAssertThrowsError(try operatorUnderTest.mount("disk5s1", at: destination))
       XCTAssertEqual(disk.calls.map { $0[0] }, ["info"])
-      XCTAssertEqual(disk.mountPoint, "/Volumes/EFI - OMARC")
+      XCTAssertEqual(disk.mountPoint, "/Volumes/EFI - COLLI")
     }
 
     func testBusyExistingMountDoesNotBlockSavingTheChoice() throws {
-      let disk = MountFixture(mountPoint: "/Volumes/EFI - OMARC", refusesUnmount: true)
+      let disk = MountFixture(mountPoint: "/Volumes/EFI - COLLI", refusesUnmount: true)
       let operatorUnderTest = DiskutilInstallConfESPOperator(
         commands: disk.run, openMount: disk.openMount)
       let descriptor = try operatorUnderTest.mount("disk5s1", at: destination)
       defer { Darwin.close(descriptor) }
       XCTAssertEqual(disk.calls.map { $0[0] }, ["info"])
-      XCTAssertEqual(disk.mountPoint, "/Volumes/EFI - OMARC")
+      XCTAssertEqual(disk.mountPoint, "/Volumes/EFI - COLLI")
     }
 
     func testExistingPathOnAnotherFilesystemIsRejected() {
@@ -83,7 +83,7 @@
     }
 
     func testUnverifiedExistingMountIsRejected() {
-      let disk = MountFixture(mountPoint: "/Volumes/EFI - OMARC")
+      let disk = MountFixture(mountPoint: "/Volumes/EFI - COLLI")
       let operatorUnderTest = DiskutilInstallConfESPOperator(
         commands: disk.run,
         openMount: { _, _ in throw InstallConfESPError.mountFailed })

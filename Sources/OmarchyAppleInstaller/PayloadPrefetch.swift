@@ -451,7 +451,7 @@
       lock.withLock { hasAssertion }
     }
 
-    public init(reason: String = "Omarchy installer downloading") {
+    public init(reason: String = "Collie installer downloading") {
       self.reason = reason
     }
 

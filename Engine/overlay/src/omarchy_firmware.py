@@ -73,7 +73,7 @@ def available_ipsws(
 
 
 def target_supported_fw(metadata):
-    """The supported_fw list of the one Omarchy full-OS template."""
+    """The supported_fw list of the one Collie full-OS template."""
     templates = [
         template
         for template in metadata.get("os_list", [])

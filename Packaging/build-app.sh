@@ -217,7 +217,7 @@ final_app="$output_directory/$app_name"
 recovery_template="${OMARCHY_RECOVERY_TEMPLATE:-}"
 if [[ -z $recovery_template ]]; then
   "$package_directory/Recovery/build-recovery.sh" "$output_directory/recovery-template"
-  recovery_template="$output_directory/recovery-template/Omarchy Installer.app"
+  recovery_template="$output_directory/recovery-template/Collie Installer.app"
 fi
 [[ -d $recovery_template && ! -L $recovery_template ]] || fail "native Recovery template is missing"
 [[ $(/usr/bin/plutil -extract OmarchyRecoveryBuildMode raw -o - "$recovery_template/Contents/Info.plist") == recovery ]] \
@@ -338,10 +338,10 @@ fi
 install -m 0444 "$package_directory/Design/Assets/MacBookPowerButton.png" "$resources/MacBookPowerButton.png"
 install -m 0444 "$package_directory/Design/Assets/MacDesktopPowerButton.png" "$resources/MacDesktopPowerButton.png"
 mkdir -p "$resources/RecoveryTemplate"
-/usr/bin/ditto "$recovery_template" "$resources/RecoveryTemplate/Omarchy Installer.app"
+/usr/bin/ditto "$recovery_template" "$resources/RecoveryTemplate/Collie Installer.app"
 if [[ $signing_identity != "none" ]]; then
   codesign --force --sign "$signing_identity" "${timestamp_arguments[@]}" --options runtime \
-    "$resources/RecoveryTemplate/Omarchy Installer.app"
+    "$resources/RecoveryTemplate/Collie Installer.app"
 fi
 if [[ ${OMARCHY_PRIVATE_LIMINE_TEST:-0} == "1" ]]; then
   install -m 0444 "$release_directory/limine-inputs.json" "$resources/Release/limine-inputs.json"
@@ -387,8 +387,8 @@ for model in json.loads(catalog.read_text())["models"]:
 PYCODE
 fi
 install -m 0444 \
-  "$script_directory/OmarchyInstaller.icns" \
-  "$resources/OmarchyInstaller.icns"
+  "$script_directory/CollieInstaller.icns" \
+  "$resources/CollieInstaller.icns"
 install -m 0444 "$script_directory/Info.plist" "$contents/Info.plist"
 install -m 0444 \
   "$script_directory/helper-daemon.plist" \

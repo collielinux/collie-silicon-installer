@@ -26,7 +26,7 @@ class RecoveryTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        self.system = self.root / "Omarchy Name With Spaces"
+        self.system = self.root / "Collie Name With Spaces"
         self.esp = self.root / "ESP"
         self.system.mkdir()
         self.esp.mkdir()
@@ -35,12 +35,12 @@ class RecoveryTests(unittest.TestCase):
         self.resources = self.app / "Contents/Resources"
         (self.resources / "en.lproj").mkdir(parents=True)
         (self.resources / "en.lproj/InfoPlist.strings").write_text(
-            '"CFBundleDisplayName" = "Omarchy Installer";\n')
+            '"CFBundleDisplayName" = "Collie Installer";\n')
         self.info = self.app / "Contents/Info.plist"
         self.info.write_bytes(plistlib.dumps({
             "OmarchyRecoveryBuildMode": "recovery", "CFBundleExecutable": "OmarchyRecovery",
             "OmarchyRecoveryDataLayout": "external-install-data-v1",
-            "CFBundleDisplayName": "Omarchy Installer",
+            "CFBundleDisplayName": "Collie Installer",
         }))
         self.binary = self.app / "Contents/MacOS/OmarchyRecovery"
         self.binary.parent.mkdir()
@@ -176,7 +176,7 @@ class RecoveryTests(unittest.TestCase):
         marker = plistlib.loads(self.marker.read_bytes())
         self.assertEqual(marker["AppName"], recovery.APP_NAME)
         self.assertEqual(marker["ProductBuildVersion"], "00A191")
-        self.assertIn("../../../Omarchy Installer.app/Contents/MacOS/OmarchyRecovery", self.step2.read_text())
+        self.assertIn("../../../Collie Installer.app/Contents/MacOS/OmarchyRecovery", self.step2.read_text())
         self.assertTrue(self.boot.is_file())
         self.assertEqual(recovery.app_inventory(app), recovery.app_inventory(self.app))
         self.assertFalse((app / "Contents/Resources/install-config.json").exists())

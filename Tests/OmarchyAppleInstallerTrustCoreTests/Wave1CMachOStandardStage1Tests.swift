@@ -163,7 +163,7 @@
         try JSONSerialization.data(
           withJSONObject: [
             "schema": 2,
-            "volumeName": "Omarchy",
+            "volumeName": "Collie",
             "systemUUID": "11111111-1111-4111-8111-111111111111",
             "groupUUID": "22222222-2222-4222-8222-222222222222",
             "prebootUUID": "33333333-3333-4333-8333-333333333333",
@@ -386,10 +386,10 @@
             "os_list": [
               [
                 "omarchy_target": "apple-silicon-full-os",
-                "default_os_name": "Omarchy",
+                "default_os_name": "Collie",
                 "boot_object": "m1n1.bin",
                 "next_object": "m1n1/boot.bin",
-                "icon": "omarchy-volume.icns",
+                "icon": "collie-volume.icns",
                 "package": "payload.zip",
                 "supported_fw": ["26.6.2"],
                 "partitions": [
@@ -424,7 +424,7 @@
           PayloadZIPArchiveTests.SyntheticZIPEntry(
             path: "root.img", data: Data(repeating: 0x22, count: 4096)),
           PayloadZIPArchiveTests.SyntheticZIPEntry(
-            path: "omarchy-volume.icns", data: Data("ICON".utf8)),
+            path: "collie-volume.icns", data: Data("ICON".utf8)),
           PayloadZIPArchiveTests.SyntheticZIPEntry(
             path: "esp/EFI/BOOT/BOOTAA64.EFI", data: Data("EFI".utf8)),
           PayloadZIPArchiveTests.SyntheticZIPEntry(

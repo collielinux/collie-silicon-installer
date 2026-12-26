@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Fail-closed in-place repair of an already partitioned Omarchy target."""
+"""Fail-closed in-place repair of an already partitioned Collie target."""
 
 from dataclasses import dataclass
 import hashlib

@@ -21,7 +21,7 @@
   }
 
   /// Durable record of trapped APFS geometry observed on a prior boot.
-  /// Authorized only when no Omarchy install ran on this boot (`last-install-boot-session`
+  /// Authorized only when no Collie install ran on this boot (`last-install-boot-session`
   /// and `execution-journals/` mtimes), the observation file's mtime and
   /// `observedAtUnixSeconds` are strictly prior to `kern.boottime`, age is
   /// within `maxObservationAgeSeconds`, and `bootSessionUUID` differs from
@@ -136,7 +136,7 @@
   /// Reads and writes `<workingDirectory>/last-install-boot-session`, checks
   /// `execution-journals/` modification times against `kern.boottime`, and
   /// manages `<workingDirectory>/trapped-space-observation.json` so
-  /// `Remove Omarchy` never resizes a container from a same-boot stalled resize.
+  /// `Remove Collie` never resizes a container from a same-boot stalled resize.
   enum InstallBootSessionMarker {
     static let fileName = "last-install-boot-session"
     static let trappedObservationFileName = "trapped-space-observation.json"
@@ -524,7 +524,7 @@
     case matches(InterruptedTightNotchCheckpoint)
   }
 
-  /// Injectable safety seam guarding `Remove Omarchy` against concurrent APFS
+  /// Injectable safety seam guarding `Remove Collie` against concurrent APFS
   /// resizes and same-boot trapped-space repair attempts.
   protocol RemovalHostSafetyProbing: Sendable {
     func hasActiveResizeProcess() -> Bool

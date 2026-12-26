@@ -523,7 +523,7 @@ class InspectionTest(unittest.TestCase):
         limine = inspection.limine
         base = self.inspect()["uki"]["cmdline"]
         drop_in = {"etc/limine-entry-tool.d/collie-defaults.conf":
-                   'TARGET_OS_NAME="Omarchy"\n\n'
+                   'TARGET_OS_NAME="Collie"\n\n'
                    'KERNEL_CMDLINE[default]+=" quiet splash loglevel=0 systemd.show_status=false"\n\n'
                    '# Unpack synchronously.\nKERNEL_CMDLINE[default]+=" initramfs_async=0"\n'}
         defaults = f'KERNEL_CMDLINE[default]+="{base}"\n'

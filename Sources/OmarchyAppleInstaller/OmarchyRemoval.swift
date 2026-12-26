@@ -30,7 +30,7 @@
     public let notes: [String]
     /// Done before anything is deleted: macOS becomes the startup disk.
     public let startupDisk: OmarchyRemovalItem?
-    /// True only when the helper verified positive Omarchy provenance on the
+    /// True only when the helper verified positive Collie provenance on the
     /// ESP or startup container; nil for older helpers or generic Asahi installs.
     public let verifiedOmarchy: Bool?
     public init(
@@ -66,7 +66,7 @@
     public var confirmation: String {
       kind == .freeSpace ? Self.freeSpaceConfirmation : Self.confirmation
     }
-    public static let confirmation = "delete omarchy installation and data"
+    public static let confirmation = "delete collie installation and data"
     public static let freeSpaceConfirmation = "return free space to macos"
   }
 
@@ -234,7 +234,7 @@
     }
   }
 
-  /// A single bare APFS startup container (`Omarchy`, one un-roled volume) left
+  /// A single bare APFS startup container (`Collie`, one un-roled volume) left
   /// behind when `prepare_target` created the stub and stopped before creating
   /// the ESP or Linux partitions.
   struct RemovalBareStub: Codable, Equatable, Sendable {
@@ -296,7 +296,7 @@
 
     /// True when the plan is a trapped-space recovery (2-step notch, mixed
     /// trailing-gap + trapped-ceiling grow, or resumed Step 2 of a verified
-    /// interrupted tight-notch recovery) rather than deleting an Omarchy install.
+    /// interrupted tight-notch recovery) rather than deleting a Collie install.
     var isTrappedSpaceRecovery: Bool {
       kind == .freeSpace && (trappedSpace != nil || tightNotchResumeCheckpoint != nil)
     }

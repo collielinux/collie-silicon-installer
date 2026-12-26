@@ -83,7 +83,7 @@
 	<key>VolumeAllocationBlockSize</key>
 	<integer>4096</integer>
 	<key>VolumeName</key>
-	<string>EFI - OMARC</string>
+	<string>EFI - COLLI</string>
 	<key>VolumeSize</key>
 	<integer>523137024</integer>
 	<key>VolumeUUID</key>

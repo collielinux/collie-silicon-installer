@@ -75,8 +75,8 @@ ESP_VOLUME_ID = "0x4f4d5801"
 ESP_SIZE = 524288000
 BOOT_SIZE = 2147483648
 ROOT_SIZE = 34359738368
-ICON = "omarchy-volume.icns"
-ICON_SHA256 = "cf26ed5d2831db99c00d62ca046040e01a18e08e63363d629340d04ac6ec8c23"
+ICON = "collie-volume.icns"
+ICON_SHA256 = "6fbdbc5b7baecbcf0492d734a32edfcc3fef156fe7e097fc3df1bd52b63e2b6f"
 SUBVOLUMES = ("@", "@factory", "@home", "@log", "@pkg")
 # Snapper's, nested in @, when the runtime's setup made it during the build.
 NESTED_SUBVOLUMES = ("@/.snapshots",)
@@ -164,9 +164,9 @@ def expected_metadata(package: str, native_recovery: bool = False, lane: str | N
             {
                 **({"recovery_gui": "omarchy-native-v1"} if native_recovery else {}),
                 "boot_object": "m1n1.bin",
-                "default_os_name": "Omarchy",
+                "default_os_name": "Collie",
                 "icon": ICON,
-                "name": "Omarchy",
+                "name": "Collie",
                 "next_object": "m1n1/boot.bin",
                 "omarchy_target": "apple-silicon-full-os",
                 "package": package,

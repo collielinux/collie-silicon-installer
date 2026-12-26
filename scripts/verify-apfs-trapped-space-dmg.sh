@@ -456,7 +456,7 @@ iokit.IOPMAssertionRelease.restype = ctypes.c_int32
 
 kCFStringEncodingUTF8 = 0x08000100
 kIOPMAssertionLevelOn = 255
-reason = "Omarchy DMG verification keep-awake"
+reason = "Collie DMG verification keep-awake"
 atype = cf.CFStringCreateWithCString(None, b"NoIdleSleepAssertion", kCFStringEncodingUTF8)
 aname = cf.CFStringCreateWithCString(None, reason.encode(), kCFStringEncodingUTF8)
 assertion_id = ctypes.c_uint32(0)

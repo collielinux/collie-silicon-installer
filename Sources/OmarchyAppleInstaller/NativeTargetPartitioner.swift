@@ -104,9 +104,9 @@
       self.minimumImageBytes = minimumImageBytes
     }
 
-    /// Standard Omarchy 3-partition layout after the APFS stub matching
+    /// Standard Collie 3-partition layout after the APFS stub matching
     /// `Engine/installer_data.json`: FAT32 EFI (`524,288,000 B`, `0x4f4d5801`,
-    /// FAT label `EFI - Omarc` / `EFI - OMARC`), Linux Boot (`2,147,483,648 B`),
+    /// FAT label `EFI - Colli` / `EFI - COLLI`), Linux Boot (`2,147,483,648 B`),
     /// and expandable Linux Root (`34,359,738,368 B`).
     public static func omarchyDefaultLayout(
       efiSizeBytes: UInt64 = defaultEFISizeBytes,
@@ -171,7 +171,7 @@
       let targets = osList.filter { $0["omarchy_target"] as? String == "apple-silicon-full-os" }
       guard targets.count == 1, let template = targets.first else {
         throw TargetPartitioningError.invalidPlan(
-          "metadata must contain exactly one Omarchy full-OS target"
+          "metadata must contain exactly one Collie full-OS target"
         )
       }
       guard let osName = template["default_os_name"] as? String,
@@ -179,7 +179,7 @@
         let rawPartitions = template["partitions"] as? [[String: Any]],
         rawPartitions.count == 3
       else {
-        throw TargetPartitioningError.invalidPlan("invalid Omarchy full-OS metadata")
+        throw TargetPartitioningError.invalidPlan("invalid Collie full-OS metadata")
       }
 
       let efi = rawPartitions[0]
@@ -196,7 +196,7 @@
         efi["copy_installer_data"] as? Bool == true,
         let efiSizeString = efi["size"] as? String
       else {
-        throw TargetPartitioningError.invalidPlan("invalid Omarchy ESP metadata")
+        throw TargetPartitioningError.invalidPlan("invalid Collie ESP metadata")
       }
       let efiVolumeID: String?
       if let rawVolID = efi["volume_id"] {
@@ -217,7 +217,7 @@
         (boot["expand"] as? Bool ?? false) == false,
         let bootSizeString = boot["size"] as? String
       else {
-        throw TargetPartitioningError.invalidPlan("invalid Omarchy Boot partition metadata")
+        throw TargetPartitioningError.invalidPlan("invalid Collie Boot partition metadata")
       }
 
       guard rootPart["name"] as? String == "Root",
@@ -227,7 +227,7 @@
         rootPart["expand"] as? Bool == true,
         let rootSizeString = rootPart["size"] as? String
       else {
-        throw TargetPartitioningError.invalidPlan("invalid Omarchy Root partition metadata")
+        throw TargetPartitioningError.invalidPlan("invalid Collie Root partition metadata")
       }
 
       let efiSize = try parsePartitionSize(efiSizeString)
@@ -335,7 +335,7 @@
       offsetBytes: UInt64,
       lengthBytes: UInt64,
       stubSizeBytes: UInt64,
-      osName: String = "Omarchy",
+      osName: String = "Collie",
       osPartitions: [OSPartitionSpec] = OSPartitionSpec.omarchyDefaultLayout()
     ) {
       self.planDigest = planDigest
@@ -1043,7 +1043,7 @@
     }
 
     /// Revalidates `preparedStub` against live disk state, creates EFI
-    /// (`EFI - Omarc` FAT32), Linux Boot, and Linux Root partitions sized to
+    /// (`EFI - Colli` FAT32), Linux Boot, and Linux Root partitions sized to
     /// the actual remaining extent after the live stub, and atomically writes
     /// + `fsync`s the mandatory removal-compatible `.partitions.receipt` (and
     /// optional extended receipt) BEFORE any image population may begin.

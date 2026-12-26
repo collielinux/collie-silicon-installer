@@ -380,7 +380,7 @@
               capacityFreeBytes: sizeBytes,
               volumes: [
                 StorageAPFSVolume(
-                  identifier: "disk3s1", uuid: stubSystemUUID, name: "Omarchy",
+                  identifier: "disk3s1", uuid: stubSystemUUID, name: "Collie",
                   roles: ["System"], mountPoint: stubSystemMountURL.path,
                   volumeGroupUUID: stubVGID),
                 StorageAPFSVolume(
@@ -399,7 +399,7 @@
             contentType: "EFI",
             offsetBytes: nextOffset,
             sizeBytes: sizeBytes,
-            volumeName: "EFI - OMARC"
+            volumeName: "EFI - COLLI"
           )
         default:
           if !partitions.contains(where: { $0.identifier == "disk0s6" }) {
@@ -479,7 +479,7 @@
             "VolumeUUID": stubSystemUUID,
             "APFSVolumeGroupID": stubVGID,
             "APFSContainerReference": "disk3",
-            "VolumeName": "Omarchy",
+            "VolumeName": "Collie",
           ]
           if !omitSystemWritableKeyInDiskInfo {
             dict["WritableVolume"] = systemCurrentlyWritable
@@ -1213,7 +1213,7 @@
       var zipEntries: [PayloadZIPArchiveTests.SyntheticZIPEntry] = [
         .init(path: "boot.img", data: bootImage, method: 8),
         .init(path: "root.img", data: rootImage, method: 8),
-        .init(path: "omarchy-volume.icns", data: iconData, method: 0),
+        .init(path: "collie-volume.icns", data: iconData, method: 0),
         .init(path: "esp/EFI/BOOT/BOOTAA64.EFI", data: Data("EFI_LOADER".utf8), method: 0),
         .init(path: "esp/m1n1/boot.bin", data: Data("STAGE2_STANDARD".utf8), method: 0),
       ]
@@ -1229,10 +1229,10 @@
 
       var osEntry: [String: Any] = [
         "omarchy_target": "apple-silicon-full-os",
-        "default_os_name": "Omarchy",
+        "default_os_name": "Collie",
         "boot_object": "m1n1.bin",
         "next_object": "m1n1/boot.bin",
-        "icon": "omarchy-volume.icns",
+        "icon": "collie-volume.icns",
         "package": "omarchy-test.zip",
         "supported_fw": supportedFirmware,
         "partitions": [
@@ -1488,7 +1488,7 @@
                   "VolumeUUID": capturedStubSystemUUID,
                   "APFSVolumeGroupID": capturedStubVGID,
                   "APFSContainerReference": "disk3",
-                  "VolumeName": "Omarchy",
+                  "VolumeName": "Collie",
                   "MountPoint": disk.stubSystemMountURL.path,
                 ]
               }
@@ -1677,7 +1677,7 @@
         lengthBytes: s.request.lengthBytes
       )
       XCTAssertEqual(
-        try Data(contentsOf: s.disk.espMountURL.appendingPathComponent("omarchy/install.conf")),
+        try Data(contentsOf: s.disk.espMountURL.appendingPathComponent("collie/install.conf")),
         freshConf.serializedData
       )
     }
@@ -3454,7 +3454,7 @@
           py_esp_sha = h.hexdigest()
           boot_raw = zf.read("boot.img")
           root_raw = zf.read("root.img")
-          icon_raw = zf.read("omarchy-volume.icns")
+          icon_raw = zf.read("collie-volume.icns")
 
         apfs_obj = {
           "plan_digest": plan_digest,
@@ -3503,7 +3503,7 @@
             },
           ],
           "startup_volume_icon": {
-            "member": "omarchy-volume.icns",
+            "member": "collie-volume.icns",
             "installed_bytes": len(icon_raw),
             "content_sha256": hashlib.sha256(icon_raw).hexdigest(),
             "verification": "stub-file-sha256",
@@ -3606,7 +3606,7 @@
         lengthBytes: s.request.lengthBytes
       )
       let writtenConf = try Data(
-        contentsOf: s.disk.espMountURL.appendingPathComponent("omarchy/install.conf"))
+        contentsOf: s.disk.espMountURL.appendingPathComponent("collie/install.conf"))
       XCTAssertEqual(writtenConf, installConf.serializedData)
 
       // Isolated single-field negative evidence fixtures (starting from REAL valid evidence!):

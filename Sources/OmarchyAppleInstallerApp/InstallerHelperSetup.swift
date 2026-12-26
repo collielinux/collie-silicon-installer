@@ -47,7 +47,7 @@ enum InstallerHelperSetup {
     )
   }
 
-  /// A connection for Remove Omarchy that pins the live XPC peer to the exact
+  /// A connection for Remove Collie that pins the live XPC peer to the exact
   /// `cdhash` of this app's bundled helper binary whenever `canInstall` is true,
   /// preventing a still-running older same-team / same-version daemon from
   /// servicing review or confirmed removal after an in-place app upgrade.

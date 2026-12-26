@@ -76,8 +76,8 @@ check_regular_file_slot() {
 
 check_no_non_system_symlinks "$logical_out"
 check_directory_slot "$OUT"
-APP="$OUT/Omarchy Installer.app"
-logical_app="$logical_out/Omarchy Installer.app"
+APP="$OUT/Collie Installer.app"
+logical_app="$logical_out/Collie Installer.app"
 for dir_slot in \
   "$logical_out" \
   "$logical_app" \
@@ -140,12 +140,12 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>OmarchyRecovery</string>
-<key>CFBundleIdentifier</key><string>org.aurorasilicon.omarchy.recovery.$MODE</string>
+<key>CFBundleIdentifier</key><string>org.collie.recovery.$MODE</string>
 <key>OmarchyRecoveryBuildMode</key><string>$MODE</string>
 <key>OmarchyRecoveryDataLayout</key><string>external-install-data-v1</string>
 <key>OmarchyRecoveryBootModes</key><array><string>raw</string><string>macho-standard</string><string>macho</string></array>
-<key>CFBundleName</key><string>Omarchy Installer</string>
-<key>CFBundleDisplayName</key><string>Omarchy Installer</string>
+<key>CFBundleName</key><string>Collie Installer</string>
+<key>CFBundleDisplayName</key><string>Collie Installer</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>0.1</string>
@@ -164,7 +164,7 @@ if [[ "$MODE" == "recovery" ]]; then
   fi
   abs_out_dir_x="$(cd -- "$OUT" && pwd -P && printf x)" || exit 1
   abs_out_dir=${abs_out_dir_x%$'\nx'}
-  abs_app="$abs_out_dir/Omarchy Installer.app"
+  abs_app="$abs_out_dir/Collie Installer.app"
   abs_out="$abs_out_dir/omarchy-recovery-app.json"
   if [[ -L "$abs_app" || ! -d "$abs_app" ]]; then
     echo 'Recovery app bundle must not be a symbolic link' >&2

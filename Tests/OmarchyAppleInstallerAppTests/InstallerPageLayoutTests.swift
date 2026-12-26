@@ -53,7 +53,7 @@
             OmarchyWordmark()
               .frame(maxWidth: 396, maxHeight: 93)
             HStack(spacing: Space.s + Space.xxs) {
-              Text("SIMULATED MAC · 464 GB FREE · 230 GB FOR OMARCHY")
+              Text("SIMULATED MAC · 464 GB FREE · 230 GB FOR COLLIE")
                 .font(OmarchyTheme.eyebrow)
               StatusBadge(text: "Supported", kind: .ok)
               StatusBadge(text: "Edge", kind: .ok)
@@ -159,7 +159,7 @@
             OmarchyWordmark()
               .frame(maxWidth: 396, maxHeight: 93)
             HStack(spacing: Space.s + Space.xxs) {
-              Text("APPLE M4 · 464 GB FREE · 230 GB FOR OMARCHY")
+              Text("APPLE M4 · 464 GB FREE · 230 GB FOR COLLIE")
                 .font(OmarchyTheme.eyebrow)
               StatusBadge(text: "Supported", kind: .ok)
               StatusBadge(text: "Edge", kind: .ok)
@@ -235,7 +235,7 @@
 
     func testExistingInstallPanelOmitsInlineNoteWhenRecoveryAccountWasSkipped() async {
       let target = RecoveryAccountTarget(
-        volumeName: "Omarchy",
+        volumeName: "Collie",
         systemUUID: "11111111-1111-4111-8111-111111111111",
         dataUUID: "22222222-2222-4222-8222-222222222222",
         groupUUID: "33333333-3333-4333-8333-333333333333",
@@ -252,7 +252,7 @@
       XCTAssertNil(OnePageInstallerView.existingInstallRecoveryNote(for: skipped))
 
       let startedRecord = RecoveryAccountRecord(
-        target: target, username: "omarchy-owner",
+        target: target, username: "collie-owner",
         generatedUID: "55555555-5555-4555-8555-555555555555", phase: "awaiting-ownership")
       let started = InstallerSession(
         environment: MockExistingInstallEnvironment(

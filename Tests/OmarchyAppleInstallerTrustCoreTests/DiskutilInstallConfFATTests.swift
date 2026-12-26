@@ -65,7 +65,7 @@
       [
         .init(
           identifier: identifier, storeIdentifier: storeIdentifier, type: "EFI",
-          name: "EFI - OMARC", offsetBytes: 100, lengthBytes: 50)
+          name: "EFI - COLLI", offsetBytes: 100, lengthBytes: 50)
       ]
     }
 
@@ -95,7 +95,7 @@
           "/usr/bin/hdiutil",
           [
             "create", "-size", "256m", "-fs", "MS-DOS", "-fsargs", "-F 32", "-volname",
-            "EFI - OMARC",
+            "EFI - COLLI",
             "-layout", "GPTSPUD", image.path,
           ])
         try attach()

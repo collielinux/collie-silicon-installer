@@ -12,15 +12,15 @@ enum EnrollmentGateIssue: String, Error, Identifiable, LocalizedError {
     switch self {
     case .notRecovery: return "Open Aurora Installer in Recovery"
     case .rootRequired: return "Open the installer from Recovery"
-    case .wrongPair: return "Open Omarchy’s paired Recovery"
+    case .wrongPair: return "Open Collie’s paired Recovery"
     case .powerButtonRequired: return "Start Recovery with the power button"
-    case .optionsRecoveryRequired: return "Open Omarchy’s paired Recovery via Options"
+    case .optionsRecoveryRequired: return "Open Collie’s paired Recovery via Options"
     case .cannotVerify: return "Couldn’t verify the recovery environment"
     }
   }
   var message: String {
     message(
-      volumePath: "/Volumes/Omarchy", volumeName: "Omarchy", systemUUID: "",
+      volumePath: "/Volumes/Collie", volumeName: "Collie", systemUUID: "",
       hasSetupLauncher: false)
   }
 
@@ -31,16 +31,16 @@ enum EnrollmentGateIssue: String, Error, Identifiable, LocalizedError {
     switch self {
     case .notRecovery:
       return
-        "Shut down, wait about 20 seconds until your Mac is completely off, then hold the power button until Startup Options appears. Select Omarchy to finish setup."
+        "Shut down, wait about 20 seconds until your Mac is completely off, then hold the power button until Startup Options appears. Select Collie to finish setup."
     case .rootRequired:
       return
         "Launch Aurora Installer from Recovery’s Utilities menu or Terminal. No installation changes have been made."
     case .wrongPair:
       return
-        "This Recovery belongs to a different installation. Aurora will select Omarchy as the startup disk and shut down. Wait about 20 seconds until your Mac is completely off, hold the power button continuously until Startup Options appears, then select Omarchy."
+        "This Recovery belongs to a different installation. Aurora will select Collie as the startup disk and shut down. Wait about 20 seconds until your Mac is completely off, hold the power button continuously until Startup Options appears, then select Collie."
     case .powerButtonRequired:
       return
-        "This is ordinary Recovery. Aurora will select Omarchy as the startup disk and shut down. Wait about 20 seconds until your Mac is completely off, hold the power button continuously until Startup Options appears, then select Omarchy. Do not press and release it first."
+        "This is ordinary Recovery. Aurora will select Collie as the startup disk and shut down. Wait about 20 seconds until your Mac is completely off, hold the power button continuously until Startup Options appears, then select Collie. Do not press and release it first."
     case .optionsRecoveryRequired:
       let primaryCommand = EnrollmentGate.manualSetupCommand(
         volumePath: volumePath, hasSetupLauncher: hasSetupLauncher)
@@ -51,22 +51,22 @@ enum EnrollmentGateIssue: String, Error, Identifiable, LocalizedError {
           ? "If another drive or volume is also named \(volumeName), disconnect it first."
           : "If another drive or volume is also named \(volumeName), disconnect it first or open Utilities → Show Details for this volume’s UUID mount commands."
         return
-          "Omarchy is already set as the startup disk, but this Recovery is not Omarchy’s paired power-button Recovery (1TR). Shut down, wait about 20 seconds until your Mac is completely off, then hold the power button continuously until Startup Options appears. Choose Options (not Omarchy), click Continue, open Utilities → Terminal, and run:\n\n\(primaryCommand)\n\nIf it isn’t mounted yet, mount it first and run that command again:\ndiskutil mount \(mountTarget)\n\n\(duplicateGuidance)"
+          "Collie is already set as the startup disk, but this Recovery is not Collie’s paired power-button Recovery (1TR). Shut down, wait about 20 seconds until your Mac is completely off, then hold the power button continuously until Startup Options appears. Choose Options (not Collie), click Continue, open Utilities → Terminal, and run:\n\n\(primaryCommand)\n\nIf it isn’t mounted yet, mount it first and run that command again:\ndiskutil mount \(mountTarget)\n\n\(duplicateGuidance)"
       }
       guard !systemUUID.isEmpty else {
         return
-          "Omarchy is already set as the startup disk, but this Recovery is not Omarchy’s paired power-button Recovery (1TR). Shut down, wait about 20 seconds until your Mac is completely off, then hold the power button continuously until Startup Options appears. Choose Options (not Omarchy), click Continue, open Utilities → Terminal, and run:\n\n\(primaryCommand)"
+          "Collie is already set as the startup disk, but this Recovery is not Collie’s paired power-button Recovery (1TR). Shut down, wait about 20 seconds until your Mac is completely off, then hold the power button continuously until Startup Options appears. Choose Options (not Collie), click Continue, open Utilities → Terminal, and run:\n\n\(primaryCommand)"
       }
       let uuidArg = EnrollmentGate.shellQuote(systemUUID)
       let relativeCommand =
         hasSetupLauncher
         ? "./setup"
-        : "'./Omarchy Installer.app/Contents/MacOS/OmarchyRecovery'"
+        : "'./Collie Installer.app/Contents/MacOS/OmarchyRecovery'"
       return
-        "Omarchy is already set as the startup disk, but this Recovery is not Omarchy’s paired power-button Recovery (1TR). Shut down, wait about 20 seconds until your Mac is completely off, then hold the power button continuously until Startup Options appears. Choose Options (not Omarchy), click Continue, open Utilities → Terminal, and first verify Omarchy’s mount point:\n\ndiskutil mount \(uuidArg)\ndiskutil info \(uuidArg) | grep \"Mount Point\"\n\nIf Mount Point is \(volumePath), run:\n\(primaryCommand)\n\nIf Mount Point is different, cd into that Mount Point and run:\n\(relativeCommand)"
+        "Collie is already set as the startup disk, but this Recovery is not Collie’s paired power-button Recovery (1TR). Shut down, wait about 20 seconds until your Mac is completely off, then hold the power button continuously until Startup Options appears. Choose Options (not Collie), click Continue, open Utilities → Terminal, and first verify Collie’s mount point:\n\ndiskutil mount \(uuidArg)\ndiskutil info \(uuidArg) | grep \"Mount Point\"\n\nIf Mount Point is \(volumePath), run:\n\(primaryCommand)\n\nIf Mount Point is different, cd into that Mount Point and run:\n\(relativeCommand)"
     case .cannotVerify:
       return
-        "Aurora could not confirm that this is Omarchy’s paired power-button Recovery. No installation changes have been made. Restart into that Recovery and try again."
+        "Aurora could not confirm that this is Collie’s paired power-button Recovery. No installation changes have been made. Restart into that Recovery and try again."
     }
   }
   var canRepairStartupSelection: Bool {
@@ -84,10 +84,10 @@ enum EnrollmentGate {
     #!/bin/sh
     set -eu
     root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-    exec "$root/Omarchy Installer.app/Contents/MacOS/OmarchyRecovery" "$@"
+    exec "$root/Collie Installer.app/Contents/MacOS/OmarchyRecovery" "$@"
     """ + "\n"
 
-  /// - Parameter targetIsDefault: `true` if Omarchy is confirmed as the default
+  /// - Parameter targetIsDefault: `true` if Collie is confirmed as the default
   ///   startup disk, `false` if another volume is default, `nil` if reading the
   ///   default startup disk failed (fails closed to `.cannotVerify`).
   static func issue(
@@ -219,7 +219,7 @@ enum EnrollmentGate {
 
   /// Verifies that `<volume>/setup` is an executable, non-group/world-writable
   /// regular file owned by root or the current user (never a symlink, FIFO, or
-  /// directory) containing the exact Omarchy Recovery launcher.
+  /// directory) containing the exact Collie Recovery launcher.
   static func hasVerifiedSetupLauncher(at volume: URL) -> Bool {
     let path = volume.appendingPathComponent("setup").path
     let fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
@@ -253,7 +253,7 @@ enum EnrollmentGate {
     let path =
       hasSetupLauncher
       ? "\(volumePath)/setup"
-      : "\(volumePath)/Omarchy Installer.app/Contents/MacOS/OmarchyRecovery"
+      : "\(volumePath)/Collie Installer.app/Contents/MacOS/OmarchyRecovery"
     return shellQuote(path)
   }
 

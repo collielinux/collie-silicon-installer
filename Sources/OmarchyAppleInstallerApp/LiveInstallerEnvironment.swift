@@ -585,8 +585,8 @@ final class LiveInstallerEnvironment: InstallerEnvironment, @unchecked Sendable 
 
     progress(AssetProgressUpdate(stage: .planning, rows: collector.rows()))
 
-    // Existing installs and incomplete Omarchy remnants are never replaced or
-    // joined: report them and let the session refuse with Remove Omarchy guidance.
+    // Existing installs and incomplete Collie remnants are never replaced or
+    // joined: report them and let the session refuse with Remove Collie guidance.
     let existing = Self.existingInstalls(
       in: signedInspection.validated,
       recognition: effectiveRecognition,
@@ -923,7 +923,7 @@ final class LiveInstallerEnvironment: InstallerEnvironment, @unchecked Sendable 
         InstallationTimingHistory.recordCompleted(seconds: nonShrinkSeconds)
       }
     }
-    let volumeName = lock.withLock { plannedVolumeName ?? "Omarchy" }
+    let volumeName = lock.withLock { plannedVolumeName ?? "Collie" }
     return Self.completionDisplay(
       progress,
       installConf: installConf,
@@ -983,7 +983,7 @@ final class LiveInstallerEnvironment: InstallerEnvironment, @unchecked Sendable 
       "\(host.identity.chip) · \(PlainLanguage.bytes(host.storage.containerFreeBytes)) free"
     var chipAndSpace = chipAndFreeSpace
     if case .fits(let maximumBytes) = space {
-      chipAndSpace += " · up to \(PlainLanguage.bytes(maximumBytes)) for Omarchy"
+      chipAndSpace += " · up to \(PlainLanguage.bytes(maximumBytes)) for Collie"
     }
     let metricsBlockingReason: String?
     if case .metricsInvalid(let detail) = space {
@@ -1020,7 +1020,7 @@ final class LiveInstallerEnvironment: InstallerEnvironment, @unchecked Sendable 
   }
 
   /// Runs the allocation recommendation on the bundled engine's inventory, so
-  /// a disk that cannot hold Omarchy is reported before the catalog is fetched
+  /// a disk that cannot hold Collie is reported before the catalog is fetched
   /// or the release downloaded. Applies per-container `MinimumSizeNoGuard`
   /// floors when `topology` is available. The handoff reserve is not known yet,
   /// so this can only be more generous than the check after the download.
@@ -1142,12 +1142,12 @@ final class LiveInstallerEnvironment: InstallerEnvironment, @unchecked Sendable 
     }
   }
 
-  /// Existing complete Omarchy installs reported either as engine `replace`
+  /// Existing complete Collie installs reported either as engine `replace`
   /// candidates or via `StorageInstallRecognition.completeInstalls` (which also
   /// catches complete 4-partition installs smaller than the macOS 26 6 GB stub
   /// replacement floor). When `includeIncompleteRemnants` is true (used in
   /// `preparePlan`), bare stubs and partial remnants also map into actionable
-  /// existing-install refusal so Screen A2 directs the owner to Remove Omarchy.
+  /// existing-install refusal so Screen A2 directs the owner to Remove Collie.
   static func existingInstalls(
     in engine: ValidatedEngineTranscript?,
     recognition: StorageInstallRecognition? = nil,
@@ -1212,9 +1212,9 @@ final class LiveInstallerEnvironment: InstallerEnvironment, @unchecked Sendable 
     return result
   }
 
-  /// Distinct Welcome-screen blocking copy for bare stubs and partial Omarchy
+  /// Distinct Welcome-screen blocking copy for bare stubs and partial Collie
   /// remnants recognized by `StorageInstallRecognition`, directing the owner to
-  /// `Installation → Remove Omarchy…` without conflating them with a complete
+  /// `Installation → Remove Collie…` without conflating them with a complete
   /// installed system.
   static func incompleteInstallBlockingReason(
     for recognition: StorageInstallRecognition?
@@ -1222,11 +1222,11 @@ final class LiveInstallerEnvironment: InstallerEnvironment, @unchecked Sendable 
     switch recognition {
     case .bareStub(let partition, let volumeName):
       return
-        "An unfinished “\(volumeName)” startup container (\(partition.identifier), \(PlainLanguage.bytes(partition.sizeBytes))) was found on this Mac. Choose Installation → Remove Omarchy… from the menu bar to clean it up before starting a new installation."
+        "An unfinished “\(volumeName)” startup container (\(partition.identifier), \(PlainLanguage.bytes(partition.sizeBytes))) was found on this Mac. Choose Installation → Remove Collie… from the menu bar to clean it up before starting a new installation."
     case .partialInstall(let partitions):
       let identifiers = partitions.map(\.identifier).joined(separator: ", ")
       return
-        "An incomplete Omarchy installation (\(identifiers)) was found on this Mac. Choose Installation → Remove Omarchy… from the menu bar to inspect and clean it up before starting a new installation."
+        "An incomplete Collie installation (\(identifiers)) was found on this Mac. Choose Installation → Remove Collie… from the menu bar to inspect and clean it up before starting a new installation."
     case .clean, .trappedContainer, .completeInstalls, nil:
       return nil
     }
@@ -1274,7 +1274,7 @@ final class LiveInstallerEnvironment: InstallerEnvironment, @unchecked Sendable 
   static func completionDisplay(
     _ progress: InstallerExecutionProgress,
     installConf: InstallConfHandoff = .recorded,
-    volumeName: String = "Omarchy"
+    volumeName: String = "Collie"
   ) -> CompletionDisplay {
     completionDisplay(
       nextAction: progress.nextAction,
@@ -1288,7 +1288,7 @@ final class LiveInstallerEnvironment: InstallerEnvironment, @unchecked Sendable 
     nextAction: InstallerNextAction,
     requiredHumanSteps: [String],
     installConf: InstallConfHandoff = .recorded,
-    volumeName: String = "Omarchy"
+    volumeName: String = "Collie"
   ) -> CompletionDisplay {
     let handoff: HandoffDisplay?
     let warning = PlainLanguage.installConfWarning(installConf)

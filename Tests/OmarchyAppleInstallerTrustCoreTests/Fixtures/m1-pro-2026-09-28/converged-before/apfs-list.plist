@@ -178,7 +178,7 @@
 					<key>Locked</key>
 					<false/>
 					<key>Name</key>
-					<string>Omarchy - Data</string>
+					<string>Collie - Data</string>
 					<key>Roles</key>
 					<array>
 						<string>Data</string>
@@ -204,7 +204,7 @@
 					<key>Locked</key>
 					<false/>
 					<key>Name</key>
-					<string>Omarchy</string>
+					<string>Collie</string>
 					<key>Roles</key>
 					<array>
 						<string>System</string>

@@ -971,7 +971,7 @@
 
   // MARK: - Pre-Write Partition Receipt & Legacy Receipt Compatibility
 
-  /// Logical partition role within an Omarchy Apple Silicon installation.
+  /// Logical partition role within a Collie Apple Silicon installation.
   public enum PreWritePartitionRole: String, Codable, Equatable, Hashable, Sendable {
     case stub
     case efi
@@ -1242,7 +1242,7 @@
     }
   }
 
-  /// Readers for legacy Asahi/Omarchy receipts (`asahi/stub_info.json`,
+  /// Readers for legacy Asahi/Collie receipts (`asahi/stub_info.json`,
   /// `asahi/installer.log`, and `.partitions.receipt`) using descriptor-relative
   /// `O_NOFOLLOW | O_NONBLOCK` traversal and exact-length verification
   /// (`OmarchyRemovalDiskOperator.swift:320-331`).

@@ -10,16 +10,16 @@
 #      the macOS Apple_APFS store carrying the "Macintosh HD" volume group,
 #      the Apple_APFS_Recovery partition, and the Apple_APFS_ISC partition.
 #      Anything ambiguous is a HARD ABORT.
-#   4. Identifies the Omarchy partitions by TYPE and NAME.
+#   4. Identifies the Collie partitions by TYPE and NAME.
 #   5. Prints the complete deletion plan.
-#   6. Only with --confirm: deletes every Omarchy APFS container, then frees
-#      each Omarchy partition BY UUID, then clears the installer's staging/state
+#   6. Only with --confirm: deletes every Collie APFS container, then frees
+#      each Collie partition BY UUID, then clears the installer's staging/state
 #      and removes old installer copies.
 #
-# Multiple Omarchy installs (repeated test installs) are supported: every APFS
-# container holding an "Omarchy" volume, every "EFI - OMARC" ESP, and every
+# Multiple Collie installs (repeated test installs) are supported: every APFS
+# container holding a "Collie" volume, every "EFI - COLLI" ESP, and every
 # Linux filesystem partition is planned. A container that claims to hold both
-# an Omarchy volume and "Macintosh HD" is a HARD ABORT.
+# a Collie volume and "Macintosh HD" is a HARD ABORT.
 #
 # Without --confirm it changes nothing. It never touches Macintosh HD, the
 # Recovery partition, the ISC partition, or any user data.
@@ -37,8 +37,8 @@ readonly EXPECTED_USER="mina"
 readonly EXPECTED_MODEL="MacBookPro18,3"
 readonly EXPECTED_BRIDGE_IP="10.77.0.2"
 readonly EXPECTED_INTERFACE="bridge0"
-readonly OMARCHY_EFI_NAME="EFI - OMARC"
-readonly OMARCHY_VOLUME_NAME="Omarchy"
+readonly OMARCHY_EFI_NAME="EFI - COLLI"
+readonly OMARCHY_VOLUME_NAME="Collie"
 readonly MACOS_VOLUME_NAME="Macintosh HD"
 readonly APP_SUPPORT_ID="$INSTALLER_APP_IDENTIFIER"
 readonly APP_BUNDLE_NAME="$INSTALLER_APP_NAME.app"
@@ -366,7 +366,7 @@ identify_omarchy() {
   : >"$work/targets.tsv"
   : >"$work/container.tsv"
 
-  # A container claiming to hold both an Omarchy volume and macOS would make
+  # A container claiming to hold both a Collie volume and macOS would make
   # every later decision unsafe. Refuse outright.
   local conflicted
   conflicted=$(
@@ -378,7 +378,7 @@ identify_omarchy() {
   [[ -z $conflicted ]] ||
     die "container $conflicted holds both an '$OMARCHY_VOLUME_NAME' volume and '$MACOS_VOLUME_NAME' — refusing to plan any deletion"
 
-  # The Omarchy stubs: every APFS container holding an "Omarchy" volume that is
+  # The Collie stubs: every APFS container holding a "Collie" volume that is
   # not the macOS container. Repeated test installs leave one stub each.
   local rows count
   rows=$(
@@ -395,25 +395,25 @@ identify_omarchy() {
       [[ -n $ref ]] || continue
       store_uuid=$(partition_uuid_for_identifier "$store")
       [[ -n $store_uuid ]] ||
-        die "the Omarchy physical store '$store' has no partition UUID in the live table"
-      printf '%s\t%s\n' "$store_uuid" "Omarchy APFS stub store" >>"$work/target-uuids.tsv"
+        die "the Collie physical store '$store' has no partition UUID in the live table"
+      printf '%s\t%s\n' "$store_uuid" "Collie APFS stub store" >>"$work/target-uuids.tsv"
     done <"$work/container.tsv"
-    note "found $count Omarchy APFS container(s)"
+    note "found $count Collie APFS container(s)"
   fi
 
-  # The Omarchy ESP, matched on its distinctive volume name.
+  # The Collie ESP, matched on its distinctive volume name.
   local uuid
   while IFS= read -r uuid; do
     [[ -n $uuid ]] || continue
-    printf '%s\t%s\n' "$uuid" "Omarchy ESP" >>"$work/target-uuids.tsv"
+    printf '%s\t%s\n' "$uuid" "Collie ESP" >>"$work/target-uuids.tsv"
   done <<EOF
 $(awk -F '\t' -v name="$OMARCHY_EFI_NAME" '$3 == name { print $4 }' "$work/partitions.tsv")
 EOF
 
-  # The Omarchy boot and root partitions.
+  # The Collie boot and root partitions.
   while IFS= read -r uuid; do
     [[ -n $uuid ]] || continue
-    printf '%s\t%s\n' "$uuid" "Omarchy Linux filesystem" >>"$work/target-uuids.tsv"
+    printf '%s\t%s\n' "$uuid" "Collie Linux filesystem" >>"$work/target-uuids.tsv"
   done <<EOF
 $(awk -F '\t' '$2 == "Linux Filesystem" { print $4 }' "$work/partitions.tsv")
 EOF
@@ -481,14 +481,14 @@ print_plan() {
 
   heading "Deletion plan"
   if [[ ! -s $work/targets.tsv ]]; then
-    echo "  No Omarchy partitions found. Nothing to erase."
+    echo "  No Collie partitions found. Nothing to erase."
   else
     local step=1
     if [[ -s $work/container.tsv ]]; then
       local ref cuuid store storeuuid names
       while IFS=$'\t' read -r ref cuuid store storeuuid names; do
         [[ -n $ref ]] || continue
-        echo "  $step. Delete the Omarchy APFS container $ref ($cuuid), physical store $store."
+        echo "  $step. Delete the Collie APFS container $ref ($cuuid), physical store $store."
         step=$((step + 1))
       done <"$work/container.tsv"
     fi
@@ -525,7 +525,7 @@ print_plan() {
 }
 
 erase_partitions() {
-  heading "Erasing Omarchy partitions"
+  heading "Erasing Collie partitions"
   if [[ ! -s $work/targets.tsv ]]; then
     echo "  nothing to do"
     return 0

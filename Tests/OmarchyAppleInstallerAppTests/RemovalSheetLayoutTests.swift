@@ -74,13 +74,13 @@
     func testHeadingSaysRemovingWhileRemovalRuns() {
       XCTAssertEqual(
         OmarchyRemovalSheet.heading(freeSpace: false, removing: false, completed: false),
-        "Remove Omarchy")
+        "Remove Collie")
       XCTAssertEqual(
         OmarchyRemovalSheet.heading(freeSpace: false, removing: true, completed: false),
-        "Removing Omarchy")
+        "Removing Collie")
       XCTAssertEqual(
         OmarchyRemovalSheet.heading(freeSpace: false, removing: false, completed: true),
-        "Omarchy removed")
+        "Collie removed")
       XCTAssertEqual(
         OmarchyRemovalSheet.heading(freeSpace: true, removing: true, completed: false),
         "Returning free space")

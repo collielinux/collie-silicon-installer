@@ -65,7 +65,7 @@
   public struct NativeFullOSPackageMetadata: Equatable, Sendable {
     public static let expectedBootObject = "m1n1.bin"
     public static let expectedNextObject = "m1n1/boot.bin"
-    public static let expectedIcon = "omarchy-volume.icns"
+    public static let expectedIcon = "collie-volume.icns"
     public static let nativeRecoveryGUIMode = "omarchy-native-v1"
     public static let maximumMetadataBytes = 1_048_576
 
@@ -120,18 +120,18 @@
       {
         defaultOSName = rawName
       } else {
-        defaultOSName = "Omarchy"
+        defaultOSName = "Collie"
       }
       guard let bootObject = entry["boot_object"] as? String,
         bootObject == expectedBootObject,
         let nextObject = entry["next_object"] as? String,
         nextObject == expectedNextObject
       else {
-        throw PayloadZIPArchiveError.invalidMetadata("invalid Omarchy boot chain metadata")
+        throw PayloadZIPArchiveError.invalidMetadata("invalid Collie boot chain metadata")
       }
       guard let icon = entry["icon"] as? String, icon == expectedIcon else {
         throw PayloadZIPArchiveError.invalidMetadata(
-          "invalid Omarchy Startup Options icon metadata")
+          "invalid Collie Startup Options icon metadata")
       }
       guard let supportedFirmware = entry["supported_fw"] as? [String],
         !supportedFirmware.isEmpty
@@ -197,7 +197,7 @@
       guard let rawPartitions = entry["partitions"] as? [[String: Any]],
         rawPartitions.count == 3
       else {
-        throw PayloadZIPArchiveError.invalidMetadata("invalid Omarchy full-OS partitions")
+        throw PayloadZIPArchiveError.invalidMetadata("invalid Collie full-OS partitions")
       }
 
       let specs = try rawPartitions.map(parsePartition)

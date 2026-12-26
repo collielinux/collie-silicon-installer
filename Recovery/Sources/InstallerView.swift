@@ -277,7 +277,7 @@ final class InstallerView: NSViewController, NSTextFieldDelegate, NSMenuItemVali
     case .welcome:
       return model.asksForAuthorization ? model.authorizationPrompt.title : "Repair startup"
     case .installing:
-      return model.recoveryInterface ? "Restoring startup software" : "Setting up Omarchy"
+      return model.recoveryInterface ? "Restoring startup software" : "Setting up Collie"
     case .account:
       return model.accountAlreadyStarted ? "Resume recovery setup" : "Create a recovery account"
     case .complete:
@@ -385,7 +385,7 @@ final class InstallerView: NSViewController, NSTextFieldDelegate, NSMenuItemVali
 
     let username = NSTextField()
     username.stringValue = model.accountUsername
-    username.placeholderString = "omarchy-owner"
+    username.placeholderString = "collie-owner"
     username.delegate = self
     username.identifier = NSUserInterfaceItemIdentifier("accountUsername")
     stack.addArrangedSubview(fieldRow("Username", field: username))
@@ -425,7 +425,7 @@ final class InstallerView: NSViewController, NSTextFieldDelegate, NSMenuItemVali
           "Enter the credentials for your macOS account and the recovery account you just created.",
           size: 12))
     } else {
-      stack.addArrangedSubview(label("Restart to start using Omarchy.", size: 14))
+      stack.addArrangedSubview(label("Restart to start using Collie.", size: 14))
     }
     place(stack, top: 12)
   }
@@ -678,7 +678,7 @@ final class InstallerView: NSViewController, NSTextFieldDelegate, NSMenuItemVali
 
   private var detailsMessage: String {
     var text =
-      "Boot security is reduced only for this Omarchy installation. Your macOS security settings are unchanged."
+      "Boot security is reduced only for this Collie installation. Your macOS security settings are unchanged."
     if log.truncated {
       text += " Showing recent output. Copy Log includes this attempt’s full log."
     }

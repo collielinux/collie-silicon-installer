@@ -233,7 +233,7 @@
     }
   }
 
-  /// One complete 4-partition Omarchy installation recognized for install
+  /// One complete 4-partition Collie installation recognized for install
   /// planning (`replace` candidate parity with `omarchy_planner.py`).
   public struct RecognizedExistingInstall: Equatable, Sendable {
     public let stubPartition: StoragePartition
@@ -272,7 +272,7 @@
     public static let gptHeaderReserveBytes: UInt64 = 40 * 512
     public static let gptBackupReserveBytes: UInt64 = 34 * 512
     public static let gptUsableEndAlignmentBytes: UInt64 = 4_096
-    public static let replaceESPLabel = "EFI - OMARC"
+    public static let replaceESPLabel = "EFI - COLLI"
     public static let linuxFilesystemType = "Linux Filesystem"
     public static let stubSizeRanges: [ClosedRange<UInt64>] = [
       2_300_000_000...2_700_000_000,
@@ -476,12 +476,12 @@
     ///
     /// When `includeUnmountedStubCandidates` is false (default for exact
     /// inventory parity), only mounted-verified stubs match. When true (used
-    /// for existing-install refusal recognition on live Macs where Omarchy's
+    /// for existing-install refusal recognition on live Macs where Collie's
     /// stub container is not mounted at boot), unmounted APFS volume groups
-    /// matching `osLabel` and followed by `EFI - OMARC` + two Linux partitions
+    /// matching `osLabel` and followed by `EFI - COLLI` + two Linux partitions
     /// are also recognized.
     public func completeExistingInstalls(
-      osLabel: String = "Omarchy",
+      osLabel: String = "Collie",
       includeUnmountedStubCandidates: Bool = false
     ) -> [RecognizedExistingInstall] {
       guard !osLabel.isEmpty else {
@@ -552,10 +552,10 @@
     /// Install-policy recognition distinguishing clean disks, trapped
     /// containers, complete installs, bare stubs, and partial remnants.
     ///
-    /// Scans all non-system GPT partitions for Omarchy markers regardless of
+    /// Scans all non-system GPT partitions for Collie markers regardless of
     /// whether macOS is at index 1 or Apple Recovery is last.
     public func recognizeForInstall(
-      osLabel: String = "Omarchy"
+      osLabel: String = "Collie"
     ) -> StorageInstallRecognition {
       if trappedContainerBytes > 0 {
         return .trappedContainer(

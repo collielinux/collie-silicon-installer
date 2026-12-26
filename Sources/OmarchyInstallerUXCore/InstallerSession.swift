@@ -8,7 +8,7 @@
     case inspecting
     case unsupported(FailureDisplay)
     case welcome(HostDisplay)
-    /// Omarchy is already on this Mac. The installer never replaces or adds
+    /// Collie is already on this Mac. The installer never replaces or adds
     /// to an existing install; this is a terminal page with a Close button.
     case existingInstallRefused(host: HostDisplay)
     case preparingPlan(AssetProgressUpdate)
@@ -56,7 +56,7 @@
     }
     public private(set) var allocationNotice: String?
     public private(set) var shutdownMessage: String?
-    /// Whether this build encrypts the Omarchy disk. Every build does, except
+    /// Whether this build encrypts the Collie disk. Every build does, except
     /// the private plain-install test profile, which never does. It is not a
     /// choice the person makes.
     public let allowsEncryption: Bool
@@ -91,7 +91,7 @@
     /// that is the one the person may want gone. So can one whose run failed
     /// after it changed the disk; the plan itself still can't run again.
     /// While startup is paused for active background work or an unverified
-    /// helper/resize state, Remove Omarchy stays disabled.
+    /// helper/resize state, Remove Collie stays disabled.
     public var canOpenRemoval: Bool {
       if case .unsupported(let failure) = phase,
         failure.device?.activeWork != nil || failure.device?.workStateUnknown == true

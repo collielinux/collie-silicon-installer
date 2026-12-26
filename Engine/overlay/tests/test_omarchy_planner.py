@@ -460,7 +460,7 @@ class PlannerTests(unittest.TestCase):
 
         with self.assertRaisesRegex(
             PlanningError,
-            "exactly one Omarchy Apple full-OS target",
+            "exactly one Collie Apple full-OS target",
         ):
             collect_inventory(
                 self.installer,

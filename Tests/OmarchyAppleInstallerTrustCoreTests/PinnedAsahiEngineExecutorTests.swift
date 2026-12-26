@@ -485,7 +485,7 @@
         }
         "api_key": "part1\u{2028}u2028-secret"
         token=
-        \u{1B}[34mYou have to be a machine admin to install Omarchy.\u{1B}[m
+        \u{1B}[34mYou have to be a machine admin to install Collie.\u{1B}[m
 
         """
       let fixture = try makeFixture(
@@ -515,7 +515,7 @@
         XCTAssertEqual(report.redactedStandardErrorTail, "")
         let outTail = report.redactedStandardOutputTail
         XCTAssertTrue(outTail.contains("Your login user bob is not a machine admin."))
-        XCTAssertTrue(outTail.contains("You have to be a machine admin to install Omarchy."))
+        XCTAssertTrue(outTail.contains("You have to be a machine admin to install Collie."))
         XCTAssertFalse(outTail.contains("owner-password"))
         XCTAssertFalse(outTail.contains("secret-value"))
         XCTAssertFalse(outTail.contains("json-secret"))
@@ -1040,7 +1040,7 @@
             ;;
           install|retry-recovery-authorization)
             [ "$OMARCHY_ENGINE_MODE" = "\(expectedInstallMode)" ] || exit 64
-            [ "$DISTRO" = "Omarchy" ] || exit 68
+            [ "$DISTRO" = "Collie" ] || exit 68
             [ "$OMARCHY_INSTALLER_NAME" = "\(InstallerProductIdentity.appName)" ] || exit 83
             [ "$DISTRO_DOCS" = "https://omarchy.org/manual/" ] || exit 69
             [ "$OMARCHY_MACHINE_OWNER" = "mina" ] || exit 67

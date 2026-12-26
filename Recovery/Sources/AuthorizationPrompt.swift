@@ -23,13 +23,13 @@ struct AuthorizationPrompt: Equatable {
     if let rejection {
       var text = rejection + "\nEnter it again, or choose Utilities → Show Details."
       if purpose == .install && macOSOwner {
-        text += "\n\nUse your existing macOS owner’s password to set up Omarchy."
+        text += "\n\nUse your existing macOS owner’s password to set up Collie."
       }
       return text
     }
     if purpose == .install && macOSOwner {
       return
-        "Use your existing macOS owner’s password to set up Omarchy.\n\nEnter password for \(owner)."
+        "Use your existing macOS owner’s password to set up Collie.\n\nEnter password for \(owner)."
     }
     return "Enter password for \(owner)."
   }

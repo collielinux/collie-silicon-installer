@@ -46,7 +46,7 @@
         summary:
           "omarchy_firmware.FirmwareRequirementError: system firmware is older than macOS 26.6.2")
       let failure = PlainLanguage.failure(for: EngineXPCSubmissionError.engineFailed(notice))
-      XCTAssertEqual(failure.headline, "Update macOS to install Omarchy")
+      XCTAssertEqual(failure.headline, "Update macOS to install Collie")
       XCTAssertTrue(failure.plainDetail.contains("older than macOS 26.6.2"))
       XCTAssertTrue(failure.plainDetail.contains("No disk changes were made."))
       XCTAssertTrue(try XCTUnwrap(failure.remedy).hasPrefix("Update macOS to 26.6.2 or later"))
@@ -66,7 +66,7 @@
         recommendedOmarchyBytes: 77_000_000_000)
       XCTAssertEqual(
         plan.spaceCautions(for: 40_000_000_000),
-        ["Omarchy will use its minimum size, 40 GB, leaving little room for updates and snapshots."]
+        ["Collie will use its minimum size, 40 GB, leaving little room for updates and snapshots."]
       )
       XCTAssertEqual(plan.spaceCautions(for: 42_000_000_000).count, 1)
       XCTAssertNil(plan.macOSSpaceCaution(for: 42_000_000_000))
@@ -81,7 +81,7 @@
       XCTAssertEqual(warnings.count, 2)
       XCTAssertEqual(
         warnings[1],
-        "Omarchy will use 43 GB, less than the recommended 77 GB, leaving limited room for updates and snapshots."
+        "Collie will use 43 GB, less than the recommended 77 GB, leaving limited room for updates and snapshots."
       )
       XCTAssertEqual(plan.spaceCautions(for: 77_000_000_000).count, 1)
       let free = PlanDisplay(
@@ -95,22 +95,22 @@
 
     func testHeaderNamesTheChosenSizeOnceThereIsOne() {
       let host = HostDisplay(
-        chipAndSpace: "Apple M2 Max · 375 GB free · up to 314 GB for Omarchy",
+        chipAndSpace: "Apple M2 Max · 375 GB free · up to 314 GB for Collie",
         chipAndFreeSpace: "Apple M2 Max · 375 GB free",
         supported: true)
       XCTAssertEqual(
         host.header(chosenOmarchyBytes: nil),
-        "Apple M2 Max · 375 GB free · up to 314 GB for Omarchy")
+        "Apple M2 Max · 375 GB free · up to 314 GB for Collie")
       XCTAssertEqual(
         host.header(chosenOmarchyBytes: 285_000_000_000),
-        "Apple M2 Max · 375 GB free · \(PlainLanguage.bytes(285_000_000_000)) for Omarchy")
+        "Apple M2 Max · 375 GB free · \(PlainLanguage.bytes(285_000_000_000)) for Collie")
     }
 
     func testHeaderWithoutSeparateFreeSpaceStillNamesTheChosenSize() {
       let host = HostDisplay(chipAndSpace: "Simulated Mac · 464 GB free", supported: true)
       XCTAssertEqual(
         host.header(chosenOmarchyBytes: 100_000_000_000),
-        "Simulated Mac · 464 GB free · \(PlainLanguage.bytes(100_000_000_000)) for Omarchy")
+        "Simulated Mac · 464 GB free · \(PlainLanguage.bytes(100_000_000_000)) for Collie")
     }
 
     func testChannelBadgesNameEveryChannel() {
@@ -135,7 +135,7 @@
           availability: .installerOutdated(
             minimumVersion: InstallerVersion("2.6.0")!,
             downloadURL: URL(
-              string: "https://downloads.example.invalid/v1/installer/Omarchy-2.6.0.dmg")!
+              string: "https://downloads.example.invalid/v1/installer/Collie-2.6.0.dmg")!
           )),
         "Edge — Requires installer 2.6.0")
       XCTAssertEqual(
@@ -158,7 +158,7 @@
           .installerOutdated(
             minimumVersion: InstallerVersion("2.6.0")!,
             downloadURL: URL(
-              string: "https://downloads.example.invalid/v1/installer/Omarchy-2.6.0.dmg")!
+              string: "https://downloads.example.invalid/v1/installer/Collie-2.6.0.dmg")!
           )))
       XCTAssertTrue(enabled(.rc, .checkFailed(.network)))
       XCTAssertTrue(enabled(.rc, .checkFailed(.verification)))
@@ -207,11 +207,11 @@
       XCTAssertEqual(
         PlainLanguage.allocationNotice(
           requestedBytes: 650_000_000_000, actualBytes: 137_438_953_472),
-        "Space for Omarchy changed from 650 GB to 137 GB. Review the updated size before installing."
+        "Space for Collie changed from 650 GB to 137 GB. Review the updated size before installing."
       )
       XCTAssertEqual(
         PlainLanguage.allocationNotice(requestedBytes: 70_000_000_000, actualBytes: 80_000_000_000),
-        "Space for Omarchy changed from 70 GB to 80 GB. Review the updated size before installing.")
+        "Space for Collie changed from 70 GB to 80 GB. Review the updated size before installing.")
     }
 
     func testApprovedSpaceChangeOffersReplanOnlyWhenTheDiskIsProvenUnchanged() {
@@ -220,7 +220,7 @@
           EngineFailureNotice(
             reason: .approvedSpaceChanged, exitStatus: 1, diskUnchanged: true,
             summary: "omarchy_execution.ExecutionAdmissionError: approved extent changed")))
-      XCTAssertEqual(unchanged.headline, "The space available for Omarchy changed")
+      XCTAssertEqual(unchanged.headline, "The space available for Collie changed")
       XCTAssertTrue(unchanged.plainDetail.contains("No disk changes were made."))
       XCTAssertTrue(unchanged.replanAvailable)
       XCTAssertTrue(try XCTUnwrap(unchanged.technicalDetail).contains("approved extent changed"))
@@ -436,7 +436,7 @@
         steps[1].detail,
         "Press and hold once continuously until “Loading startup options” appears.")
       XCTAssertEqual(
-        steps[2].detail, "Choose Omarchy, click Continue, then sign in with your macOS account.")
+        steps[2].detail, "Choose Collie, click Continue, then sign in with your macOS account.")
 
       let unknown = PlainLanguage.recoverySteps(for: ["somethingNew"])
       XCTAssertEqual(unknown.count, 1)
@@ -459,31 +459,31 @@
       let detail = try XCTUnwrap(steps[2].detail)
       XCTAssertEqual(
         detail,
-        "Choose Omarchy, click Continue, then sign in with your macOS account."
+        "Choose Collie, click Continue, then sign in with your macOS account."
       )
       XCTAssertFalse(detail.contains("Options (not"))
       XCTAssertFalse(detail.contains("Utilities → Terminal"))
 
       let spaced = PlainLanguage.pendingRecoverySteps(
-        volumeName: "Omarchy Disk",
+        volumeName: "Collie Disk",
         holdInstruction: "Hold the power button."
       )
       XCTAssertEqual(spaced.count, 3)
       XCTAssertEqual(
         spaced[2].title,
-        "Choose “Omarchy Disk”, click Continue, then sign in with your macOS account."
+        "Choose “Collie Disk”, click Continue, then sign in with your macOS account."
       )
       XCTAssertNil(spaced[2].detail)
 
       let accountSteps = PlainLanguage.recoveryAccountSteps(
-        volumeName: "Omarchy",
+        volumeName: "Collie",
         holdInstruction: "Hold the power button.",
         resuming: false
       )
       XCTAssertEqual(accountSteps.count, 4)
       XCTAssertEqual(
         accountSteps[2].title,
-        "Choose “Omarchy”, click Continue, then sign in with your macOS account."
+        "Choose “Collie”, click Continue, then sign in with your macOS account."
       )
       XCTAssertNil(accountSteps[2].detail)
       XCTAssertTrue(accountSteps[3].title.contains("Create Recovery Account"))
@@ -562,7 +562,7 @@
     }
 
     func testPreambleOutdatedAndUnknownVersionErrorsOfferTheDownloadLink() {
-      let url = URL(string: "https://downloads.example.invalid/v1/installer/Omarchy-3.0.0.dmg")!
+      let url = URL(string: "https://downloads.example.invalid/v1/installer/Collie-3.0.0.dmg")!
       let fromCatalog = PlainLanguage.failure(
         for: SupportCatalogError.installerOutdated(
           current: InstallerVersion("2.5.0")!,
@@ -738,7 +738,7 @@
 
     func testEncryptionNoteIsOneLineWithThePasswordWarning() {
       let note = PlainLanguage.encryptionNote
-      XCTAssertTrue(note.contains("encrypts Omarchy"), note)
+      XCTAssertTrue(note.contains("encrypts Collie"), note)
       XCTAssertTrue(note.contains("first-boot password"), note)
       XCTAssertTrue(note.contains("Keep it safe"), note)
       XCTAssertFalse(note.contains("recovery key"), note)
@@ -751,7 +751,7 @@
     func testEncryptionHandoffCopyDefaultsToEncryptingOnFailure() {
       XCTAssertEqual(
         PlainLanguage.encryptionChoiceNotRecorded,
-        "The encryption choice wasn’t saved, so Omarchy will encrypt its disk at first boot."
+        "The encryption choice wasn’t saved, so Collie will encrypt its disk at first boot."
       )
       XCTAssertTrue(
         PlainLanguage.nextActionMessage(.enterRecovery, installConf: .notRecorded)

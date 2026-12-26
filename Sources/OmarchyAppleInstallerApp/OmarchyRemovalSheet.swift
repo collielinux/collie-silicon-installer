@@ -18,7 +18,7 @@ struct OmarchyRemovalSheet: View {
   @State private var busy = false
   @State private var submitted = false
   @State private var completed = false
-  @State private var message = "Checking for an existing Omarchy installation…"
+  @State private var message = "Checking for an existing Collie installation…"
   @State private var client: AuthenticatedEngineXPCSubmitter?
   /// No helper is installed yet: the sheet collects confirmation and account
   /// credentials once, sets up the helper, scans, and removes in one step.
@@ -315,7 +315,7 @@ struct OmarchyRemovalSheet: View {
           .disabled(busy || username.isEmpty || password.isEmpty)
         }
         if isOneStepRemoval {
-          Button("Remove Omarchy", role: .destructive) {
+          Button("Remove Collie", role: .destructive) {
             activeTask?.cancel()
             activeTask = Task { await oneStepRemove() }
           }
@@ -335,7 +335,7 @@ struct OmarchyRemovalSheet: View {
             .accessibilityIdentifier("remove-omarchy")
             .reportsFrame("remove-omarchy", to: onControlFrame)
           } else {
-            Button("Remove Omarchy", role: .destructive) {
+            Button("Remove Collie", role: .destructive) {
               activeTask?.cancel()
               activeTask = Task { await remove() }
             }
@@ -365,8 +365,8 @@ struct OmarchyRemovalSheet: View {
 
   private var progressText: String {
     if submitted { return "Keep your Mac on until removal finishes." }
-    if scanningAfterHelperSetup { return "Looking for Omarchy…" }
-    return needsAccountFirst ? "Setting up the removal service…" : "Looking for Omarchy…"
+    if scanningAfterHelperSetup { return "Looking for Collie…" }
+    return needsAccountFirst ? "Setting up the removal service…" : "Looking for Collie…"
   }
 
   private var accountFields: some View {
@@ -405,9 +405,9 @@ struct OmarchyRemovalSheet: View {
   }
 
   nonisolated static func heading(freeSpace: Bool, removing: Bool, completed: Bool) -> String {
-    if completed { return freeSpace ? "Space returned" : "Omarchy removed" }
-    if removing { return freeSpace ? "Returning free space" : "Removing Omarchy" }
-    return freeSpace ? "Return free space" : "Remove Omarchy"
+    if completed { return freeSpace ? "Space returned" : "Collie removed" }
+    if removing { return freeSpace ? "Returning free space" : "Removing Collie" }
+    return freeSpace ? "Return free space" : "Remove Collie"
   }
 
   /// - Parameter keepingAccount: true right after the helper was set up with
@@ -425,7 +425,7 @@ struct OmarchyRemovalSheet: View {
     scanningAfterHelperSetup = false
     submitted = false
     completed = false
-    message = "Checking for an existing Omarchy installation…"
+    message = "Checking for an existing Collie installation…"
     #if DEBUG
       if isSimulation {
         try? await Task.sleep(for: .milliseconds(350))
@@ -528,8 +528,8 @@ struct OmarchyRemovalSheet: View {
   }
 
   /// Sets up the helper, scans, and removes immediately when the scanned ticket
-  /// matches the standard Omarchy installation already confirmed on this sheet.
-  /// Non-standard outcomes (no installation, free/trapped space, older non-Omarchy
+  /// matches the standard Collie installation already confirmed on this sheet.
+  /// Non-standard outcomes (no installation, free/trapped space, older non-Collie
   /// installations, or extra caution notes) pause for explicit review without
   /// asking for the administrator password again.
   @MainActor private func oneStepRemove() async {
@@ -606,7 +606,7 @@ struct OmarchyRemovalSheet: View {
       return
     }
     scanningAfterHelperSetup = true
-    message = "Checking for an existing Omarchy installation…"
+    message = "Checking for an existing Collie installation…"
     let submitter: AuthenticatedEngineXPCSubmitter
     let reply: OmarchyRemovalReply
     do {
@@ -652,7 +652,7 @@ struct OmarchyRemovalSheet: View {
     guard RemovalOneStepPolicy.canExecuteDirectly(ticket: scannedTicket),
       confirmedPhrase == scannedTicket.confirmation
     else {
-      // Non-standard target (free/trapped space, older non-Omarchy install, or
+      // Non-standard target (free/trapped space, older non-Collie install, or
       // extra notes): require fresh phrase confirmation of the exact summary,
       // keeping the already-verified credentials so the person isn't prompted twice.
       phrase = ""
@@ -974,7 +974,7 @@ private struct RemovalSheetHeightCapReader: NSViewRepresentable {
   enum RemovalPreviewScenario: String, CaseIterable {
     case success = "Complete removal"
     case asahi = "Older omarchy-mac installation"
-    case startupDisk = "Starts up from Omarchy"
+    case startupDisk = "Starts up from Collie"
     case startupFailed = "Startup disk not changed"
     case freeSpace = "Free space only"
     case trappedSpace = "Trapped resize space"
@@ -1057,10 +1057,10 @@ private struct RemovalSheetHeightCapReader: NSViewRepresentable {
             macOS: 678_662_672_384,
             deletions: [
               OmarchyRemovalItem(
-                title: "Startup container “Omarchy”", detail: "disk0s3 · APFS",
+                title: "Startup container “Collie”", detail: "disk0s3 · APFS",
                 bytes: 2_499_805_184),
               OmarchyRemovalItem(
-                title: "EFI partition “EFI - OMARC”", detail: "disk0s4", bytes: 524_288_000),
+                title: "EFI partition “EFI - COLLI”", detail: "disk0s4", bytes: 524_288_000),
               OmarchyRemovalItem(title: "Linux partition", detail: "disk0s5", bytes: 2_147_483_648),
               OmarchyRemovalItem(
                 title: "Linux partition", detail: "disk0s6", bytes: 310_828_335_104),
@@ -1068,10 +1068,10 @@ private struct RemovalSheetHeightCapReader: NSViewRepresentable {
             startupDisk: startsUpFromOmarchy
               ? OmarchyRemovalItem(
                 title: "Set macOS “Macintosh HD” as the startup disk",
-                detail: "Your Mac starts up from “Omarchy” now", bytes: 0) : nil),
+                detail: "Your Mac starts up from “Collie” now", bytes: 0) : nil),
           startsUpFromOmarchy
-            ? "The Omarchy installation was found. Removing it first sets macOS as the startup disk, then deletes it permanently and reallocates the space back to macOS."
-            : "The Omarchy installation was found. Removing it deletes it permanently and reallocates the space back to macOS."
+            ? "The Collie installation was found. Removing it first sets macOS as the startup disk, then deletes it permanently and reallocates the space back to macOS."
+            : "The Collie installation was found. Removing it deletes it permanently and reallocates the space back to macOS."
         )
       }
     }
@@ -1079,17 +1079,17 @@ private struct RemovalSheetHeightCapReader: NSViewRepresentable {
     var message: String {
       switch self {
       case .success:
-        "“Omarchy” and its data have been removed. The freed space is now part of macOS."
+        "“Collie” and its data have been removed. The freed space is now part of macOS."
       case .asahi:
         "“Arch Linux ARM” and its data have been removed. The freed space is now part of macOS."
       case .freeSpace: "The free space is now part of macOS."
       case .trappedSpace: "The trapped space has been returned to macOS."
       case .startupDisk:
-        "“Omarchy” and its data have been removed. The freed space is now part of macOS."
+        "“Collie” and its data have been removed. The freed space is now part of macOS."
       case .startupFailed:
         "macOS didn’t set “Macintosh HD” as the startup disk. It reported: “Failed to authenticate owner”. Nothing was deleted."
       case .none:
-        "No Omarchy installation, or other installation made with the Asahi installer, was found, and there’s no unallocated space after macOS. Nothing was changed."
+        "No Collie installation, or other installation made with the Asahi installer, was found, and there’s no unallocated space after macOS. Nothing was changed."
       case .ambiguous:
         "Found disk0s4 (EFI partition, “EFI - ARCH”, 524.3 MB); disk0s5 (Linux partition, 29.8 GB) without the startup container every installation made with the Asahi installer has. This looks like a partly removed installation, which needs a manual review. Nothing was changed."
       case .helperUnavailable:
@@ -1099,9 +1099,9 @@ private struct RemovalSheetHeightCapReader: NSViewRepresentable {
       case .changed:
         "The disk layout changed since you reviewed it. No disk changes were made. Close this window and review removal again."
       case .interrupted:
-        "Removal stopped, and some Omarchy data may already be deleted. Don’t start removal again; the removal record was kept for recovery."
+        "Removal stopped, and some Collie data may already be deleted. Don’t start removal again; the removal record was kept for recovery."
       case .reclaimFailed:
-        "Omarchy was removed, but the installer couldn’t confirm its space went back to macOS. The space may still be unallocated. Don’t start removal again; the removal record was kept for recovery."
+        "Collie was removed, but the installer couldn’t confirm its space went back to macOS. The space may still be unallocated. Don’t start removal again; the removal record was kept for recovery."
       case .disconnected:
         "The connection to the removal service was lost. Removal may still be running. Don’t restart removal or turn off this Mac. Check the removal record before continuing."
       }
