@@ -33,13 +33,13 @@ def check(template, output):
             database, digest = fixtures.make_channel(work / 'edge', signers[1])
             summary = channel.snapshot(database, digest, 'edge', work / 'edge/packages',
                                        work / 'frozen', trust)
-            assert {'omarchy-dev', 'omarchy-settings-dev', 'm1n1-aurora', 'uboot-aurora'} <= {
+            assert {'collie-desktop-dev', 'collie-settings-dev', 'm1n1-aurora', 'uboot-aurora'} <= {
                 package['name'] for package in summary['packages']}
             root = work / 'root'
             fixtures.make_root(root, work / 'frozen')
-            packages = [(p['name'], p['version'], 'omarchy-candidates', p['filename'], p['sha256'])
+            packages = [(p['name'], p['version'], 'collie-candidates', p['filename'], p['sha256'])
                         for p in summary['packages']]
-            target = root / 'var/lib/omarchy/image/target'
+            target = root / 'var/lib/collie/image/target'
             target.write_text(target.read_text().replace(fixtures.PACKAGE_SET_SHA256,
                                                         image.package_set(packages)).replace(
                                                             fixtures.BUILT, image.BUILT))

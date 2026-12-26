@@ -13,13 +13,13 @@ from an Omarchy channel. Those, the boot packages and the boot package the
 policy allows may come from that channel instead of a pull request build or
 the source commit; each is still signed by the set's key.
 
-The platform packages (omarchy-mac, omarchy-mac-boot) are versioned apart from
+The platform packages (collie-mac, collie-mac-boot) are versioned apart from
 the runtime, so a set may carry them built from their own commit of a platform
 repository (the policy's platform_repositories: omacom/omarchy-mac-pkgs, their
 home, or the source repository they moved from). It says so in its signed
 manifest, one entry per such package:
 
-  "platform_sources": {"omarchy-mac": "<commit>", "omarchy-mac-boot": "<commit>"}
+  "platform_sources": {"collie-mac": "<commit>", "collie-mac-boot": "<commit>"}
 
 Each declared package must name that commit as its source and carry it as its
 source revision. Any other runtime package from another commit is refused.
@@ -49,20 +49,20 @@ HEX40 = re.compile(r'[0-9a-f]{40}')
 HEX64 = re.compile(r'[0-9a-f]{64}')
 VERSION = re.compile(r'([0-9]+:)?[A-Za-z0-9._+]+-[0-9]+(\.[0-9]+)?')
 ARCHIVE = re.compile(r'[A-Za-z0-9@._+:-]+\.pkg\.tar\.(xz|zst)')
-# The runtime's Apple package list: omarchy-aarch64-apple.packages, named for
+# The runtime's Apple package list: collie-aarch64-apple.packages, named for
 # the platform (omacom/omarchy e1b0e5e9b), else an older runtime's
-# omarchy-apple-silicon.packages, else an even older one's omarchy-apple.packages.
-APPLE_LISTS = ('usr/share/omarchy/install/omarchy-aarch64-apple.packages',
-               'usr/share/omarchy/install/omarchy-apple-silicon.packages',
-               'usr/share/omarchy/install/omarchy-apple.packages')
-NO_APPLE_LIST = ('ships no Apple package list (omarchy-aarch64-apple.packages, '
-                 'omarchy-apple-silicon.packages or omarchy-apple.packages)')
+# collie-apple-silicon.packages, else an even older one's collie-apple.packages.
+APPLE_LISTS = ('usr/share/collie/install/collie-aarch64-apple.packages',
+               'usr/share/collie/install/collie-apple-silicon.packages',
+               'usr/share/collie/install/collie-apple.packages')
+NO_APPLE_LIST = ('ships no Apple package list (collie-aarch64-apple.packages, '
+                 'collie-apple-silicon.packages or collie-apple.packages)')
 # Where each runtime package records the commit it was built from.
 REVISION_FILES = {
-    'omarchy': 'usr/share/doc/omarchy/source-revision',
-    'omarchy-settings': 'usr/share/doc/omarchy-settings/source-revision',
-    'omarchy-mac': 'usr/share/omarchy-mac/source-revision',
-    'omarchy-mac-boot': 'usr/share/omarchy-mac/boot-source-revision',
+    'collie-desktop': 'usr/share/doc/collie-desktop/source-revision',
+    'collie-settings': 'usr/share/doc/collie-settings/source-revision',
+    'collie-mac': 'usr/share/collie-mac/source-revision',
+    'collie-mac-boot': 'usr/share/collie-mac/boot-source-revision',
 }
 # Boot payloads the image is assembled and inspected from, and the one package
 # that may carry each: every Mac boots the Aurora stack. These are the default
@@ -73,10 +73,10 @@ REQUIRED_OWNERS = {
     STAGE2: 'm1n1-aurora',
     'usr/share/m1n1-aurora/stage1/m1n1-raw.bin': 'm1n1-aurora',
     'usr/lib/asahi-boot/u-boot-nodtb.bin': 'uboot-aurora',
-    'usr/lib/omarchy/initcpio/omarchy-mac-encrypt': 'omarchy-mac-boot',
-    'usr/lib/omarchy/mac-first-boot/omarchy-mac-first-boot': 'omarchy-mac-boot',
+    'usr/lib/collie/initcpio/collie-mac-encrypt': 'collie-mac-boot',
+    'usr/lib/collie/mac-first-boot/collie-mac-first-boot': 'collie-mac-boot',
     'usr/share/libalpm/scripts/limine-apple-gate': 'limine-mkinitcpio-hook',
-    'usr/share/omarchy/default/limine/limine.conf': 'omarchy-settings',
+    'usr/share/collie/default/limine/limine.conf': 'collie-settings',
 }
 # The boot loader packages and the raw Stage 1 each ships, which the image
 # stages as the MacBook Neo's esp/aurora/stage1-j700.bin. Each installs its
@@ -324,7 +324,7 @@ def verify_payloads(payloads, policy, loader=DEFAULT_BOOT_LOADER, lane=None):
     names = {PurePosixPath(path).name for path in dtbs}
     missing = [tree for tree in device_trees(policy, lane) if f'{tree}.dtb' not in names]
     require(not missing, 'linux-aurora lacks the device trees of ' + ', '.join(missing))
-    require(not any('omarchy-arm-repository.key' in path for path in owners), 'a fork repository key is in the set')
+    require(not any('collie-arm-repository.key' in path for path in owners), 'a fork repository key is in the set')
     return owners
 
 
@@ -427,20 +427,20 @@ def snapshot(root, destination, receipt_sha256, source_commit, manifest_sha256=N
             payloads[name] = payload_paths(path)
             fields_of[name] = fields
         verify_payloads(payloads, policy)
-        require(package_version(versions['omarchy']) == package_version(versions['omarchy-settings']),
+        require(package_version(versions['collie-desktop']) == package_version(versions['collie-settings']),
                 'mixed desktop versions')
-        settings_pin = 'omarchy-settings=' + package_version(versions['omarchy-settings'])
-        settings_deps = [d for d in fields_of['omarchy'].get('depend', [])
-                         if re.split(r'[<>=]', d, maxsplit=1)[0] == 'omarchy-settings']
+        settings_pin = 'collie-settings=' + package_version(versions['collie-settings'])
+        settings_deps = [d for d in fields_of['collie-desktop'].get('depend', [])
+                         if re.split(r'[<>=]', d, maxsplit=1)[0] == 'collie-settings']
         require(settings_pin in settings_deps
-                and all(d in ('omarchy-settings', settings_pin, 'omarchy-settings=' + versions['omarchy-settings'])
+                and all(d in ('collie-settings', settings_pin, 'collie-settings=' + versions['collie-settings'])
                         for d in settings_deps), 'missing settings version pin')
-        for name in ('omarchy-mac', 'omarchy-mac-boot'):
-            pins = [d for d in fields_of[name].get('depend', []) if d.startswith('omarchy=')]
-            require(all(pin[len('omarchy='):] in (versions['omarchy'], package_version(versions['omarchy']))
-                        for pin in pins), f'{name} pins another omarchy')
-        _, apple = apple_list(destination / next(p['filename'] for p in packages if p['name'] == 'omarchy'))
-        require({'omarchy-mac', 'omarchy-mac-boot'} <= {line.strip() for line in apple.splitlines()},
+        for name in ('collie-mac', 'collie-mac-boot'):
+            pins = [d for d in fields_of[name].get('depend', []) if d.startswith('collie-desktop=')]
+            require(all(pin[len('collie-desktop='):] in (versions['collie-desktop'], package_version(versions['collie-desktop']))
+                        for pin in pins), f'{name} pins another collie-desktop')
+        _, apple = apple_list(destination / next(p['filename'] for p in packages if p['name'] == 'collie-desktop'))
+        require({'collie-mac', 'collie-mac-boot'} <= {line.strip() for line in apple.splitlines()},
                 'the Apple package list lacks the add-on or boot package')
     summary = {
         'schema': 1,

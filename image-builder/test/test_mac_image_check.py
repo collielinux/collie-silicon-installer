@@ -22,9 +22,9 @@ spec = importlib.util.spec_from_loader("mac_image_check", loader)
 check = importlib.util.module_from_spec(spec)
 loader.exec_module(check)
 
-NAME = "omarchy-2026.09.25-aarch64-apple-silicon-mac-edge-os-package.zip"
+NAME = "collie-2026.09.25-aarch64-apple-silicon-mac-edge-os-package.zip"
 LAB = ["profile=lab", "lab_access_sha256=" + "d" * 64]
-LAB_NAME = "omarchy-2026.09.25-aarch64-apple-silicon-mac-edge-lab-os-package.zip"
+LAB_NAME = "collie-2026.09.25-aarch64-apple-silicon-mac-edge-lab-os-package.zip"
 BUILT = "2026-09-25T03:04:05Z"
 INPUTS = {
     "candidate_set": "apple-test-fixture",
@@ -37,26 +37,26 @@ INPUTS = {
 # A channel build's inputs (mac-image-inputs resolve --channel-set): the set is named for its database.
 CHANNEL_DB = "7" * 64
 CHANNEL_INPUTS = {
-    "channel_set": f"omarchy-edge-{CHANNEL_DB[:12]}",
+    "channel_set": f"collie-edge-{CHANNEL_DB[:12]}",
     "channel_signer": "40DFB630FF42BCFFB047046CF0134EE680CAC571",
     "channel_manifest_sha256": "8" * 64,
     "omarchy_channel": "edge",
     "omarchy_db_sha256": CHANNEL_DB,
 }
 # An rc build's inputs (resolve --channel rc --release-tag v4.5.0-rc2): the lane's set, tag and revision.
-RC_INPUTS = dict(CHANNEL_INPUTS, channel_set=f"omarchy-rc-{CHANNEL_DB[:12]}", omarchy_channel="rc",
+RC_INPUTS = dict(CHANNEL_INPUTS, channel_set=f"collie-rc-{CHANNEL_DB[:12]}", omarchy_channel="rc",
                  release_tag="v4.5.0-rc2", mac_revision="1")
-RC_NAME = "omarchy-2026.09.25-aarch64-apple-silicon-mac-rc-os-package.zip"
+RC_NAME = "collie-2026.09.25-aarch64-apple-silicon-mac-rc-os-package.zip"
 CHANNEL_PACKAGES = [
-    ("omarchy-dev", "4.0.0.r6971.g492b883-1", "omarchy-candidates", "omarchy-dev-4.0.0.r6971.g492b883-1-aarch64.pkg.tar.zst",
+    ("collie-desktop-dev", "4.0.0.r6971.g492b883-1", "collie-candidates", "collie-desktop-dev-4.0.0.r6971.g492b883-1-aarch64.pkg.tar.zst",
      "3" * 64),
-    ("omarchy-mac", "0.1.4-1", "omarchy-candidates", "omarchy-mac-0.1.4-1-aarch64.pkg.tar.zst", "6" * 64),
+    ("collie-mac", "0.1.4-1", "collie-candidates", "collie-mac-0.1.4-1-aarch64.pkg.tar.zst", "6" * 64),
     ("omarchy-keyring", "20251027-1", "omarchy", "omarchy-keyring-20251027-1-any.pkg.tar.zst", "9" * 64),
     ("glibc", "2.43-1", "core", "glibc-2.43-1-aarch64.pkg.tar.xz", "5" * 64),
 ]
 PACKAGES = [
-    ("omarchy", "4.0.0-1", "omarchy-candidates", "omarchy-4.0.0-1-aarch64.pkg.tar.xz", "3" * 64),
-    ("uboot-aurora", "2026.07-1", "omarchy-candidates", "uboot-aurora-2026.07-1-aarch64.pkg.tar.zst", "4" * 64),
+    ("collie-desktop", "4.0.0-1", "collie-candidates", "collie-desktop-4.0.0-1-aarch64.pkg.tar.xz", "3" * 64),
+    ("uboot-aurora", "2026.07-1", "collie-candidates", "uboot-aurora-2026.07-1-aarch64.pkg.tar.zst", "4" * 64),
     ("glibc", "2.43-1", "core", "glibc-2.43-1-aarch64.pkg.tar.xz", "5" * 64),
 ]
 
@@ -72,7 +72,7 @@ def package_set(packages) -> str:
 
 def build(out: Path, packages=PACKAGES, candidates=PACKAGES[:2], inspection="passed", image_edit=None,
           profile=(), provenance_profile=None, name=None, inspection_digest=None, target_edit=None,
-          sources=(("omarchy", "a" * 40),), runtime_sources=None, provenance_edit=None, legacy=False,
+          sources=(("collie-desktop", "a" * 40),), runtime_sources=None, provenance_edit=None, legacy=False,
           inputs=INPUTS, pin=None, report_edit=None, recovery_app=None, builder_commit="c" * 40, grow=None,
           lane="edge", inputs_format="3") -> None:
     """A build directory as build-mac-image writes it; LEGACY, as a build before builds recorded their identity.
@@ -107,10 +107,10 @@ def build(out: Path, packages=PACKAGES, candidates=PACKAGES[:2], inspection="pas
     if "release_tag" in inputs:
         tag, revision = inputs["release_tag"], inputs["mac_revision"]
         report["install_receipt"] = {
-            "format": "1", "image": f"omarchy-mac-{tag[1:]}-r{revision}-2026.09.25-{package_set(packages)[:12]}",
+            "format": "1", "image": f"collie-mac-{tag[1:]}-r{revision}-2026.09.25-{package_set(packages)[:12]}",
             "release_tag": tag, "mac_revision": revision, "lane": lane, "catalog_channel": lane,
-            "omarchy_mirror": lane, "omarchy_runtime_package": "omarchy", "omarchy_settings_package": "omarchy-settings",
-            "omarchy_image_ref": tag, "package_set_sha256": package_set(packages), "built": BUILT}
+            "collie_mirror": lane, "collie_runtime_package": "collie-desktop", "collie_settings_package": "collie-settings",
+            "collie_image_ref": tag, "package_set_sha256": package_set(packages), "built": BUILT}
     if report_edit:
         report_edit(report)
     (out / "INSPECTION").write_text(json.dumps(report))
@@ -183,7 +183,7 @@ class ChannelBuildDirectoryTest(unittest.TestCase):
             shutil.rmtree(self.out)
         self.out.mkdir()
         settings = dict(packages=CHANNEL_PACKAGES, candidates=CHANNEL_PACKAGES[:2], inputs=self.inputs, pin="",
-                        sources=(("omarchy-mac", "b" * 40),), recovery_app=self.recovery)
+                        sources=(("collie-mac", "b" * 40),), recovery_app=self.recovery)
         build(self.out, **{**settings, **options})
 
     def test_an_older_build_with_a_format_2_record_still_checks(self):
@@ -276,7 +276,7 @@ class ChannelBuildDirectoryTest(unittest.TestCase):
             check.check_descriptor("edge", self.out)
 
     def test_a_channel_build_carries_no_test_image_pin(self):
-        self.build(pin="omarchy omarchy-mac omarchy-settings")
+        self.build(pin="collie-desktop collie-mac collie-settings")
         for mode in ("provenance", "descriptor"):
             with self.subTest(mode=mode), self.assertRaisesRegex(check.CheckError, "test image pin for a channel image"):
                 getattr(check, f"check_{mode}")("edge", self.out)
@@ -405,7 +405,7 @@ class ChannelBuildDirectoryTest(unittest.TestCase):
     def test_a_public_image_is_named_for_its_lane_date_package_set_and_bytes(self):
         self.build()
         set_id, image_id = package_set(CHANNEL_PACKAGES)[:12], sha(self.out / NAME)[:12]
-        expected = f"omarchy-mac-edge-2026.09.25-{set_id}-{image_id}"
+        expected = f"collie-mac-edge-2026.09.25-{set_id}-{image_id}"
         self.assertEqual(check.image_name("edge", self.out), expected)
         self.assertRegex(expected, check.IMAGE_NAME)
         result = subprocess.run([sys.executable, str(ROOT / "bin/mac-image-check"), "name", "edge", str(self.out)],
@@ -432,12 +432,12 @@ class ChannelBuildDirectoryTest(unittest.TestCase):
         self.assertEqual(check.image_name("edge", self.out), first)
 
     def test_the_name_pattern(self):
-        for name, matches in (("omarchy-mac-edge-2026.10.19-71656b684cbe-0123456789ab", True),
-                              ("omarchy-mac-stable-2026.10.19-71656b684cbe-0123456789ab", True),
-                              ("omarchy-mac-edge-2026.10.19-71656b684cbe", False),
-                              ("omarchy-mac-edge-2026.10.19-71656b684cbe-0123456789AB", False),
-                              ("omarchy-mac-edge-2026.10.19-71656b684cbe-0123456789a", False),
-                              ("omarchy-mac-beta-2026.10.19-71656b684cbe-0123456789ab", False)):
+        for name, matches in (("collie-mac-edge-2026.10.19-71656b684cbe-0123456789ab", True),
+                              ("collie-mac-stable-2026.10.19-71656b684cbe-0123456789ab", True),
+                              ("collie-mac-edge-2026.10.19-71656b684cbe", False),
+                              ("collie-mac-edge-2026.10.19-71656b684cbe-0123456789AB", False),
+                              ("collie-mac-edge-2026.10.19-71656b684cbe-0123456789a", False),
+                              ("collie-mac-beta-2026.10.19-71656b684cbe-0123456789ab", False)):
             with self.subTest(name):
                 self.assertEqual(check.IMAGE_NAME.fullmatch(name) is not None, matches)
 
@@ -451,7 +451,7 @@ class ChannelBuildDirectoryTest(unittest.TestCase):
     def test_only_a_public_image_is_named(self):
         cases = {
             "lab profile for a channel image": dict(profile=LAB),
-            "test image pin for a channel image": dict(pin="omarchy omarchy-mac omarchy-settings"),
+            "test image pin for a channel image": dict(pin="collie-desktop collie-mac collie-settings"),
         }
         for message, options in cases.items():
             with self.subTest(message=message):
@@ -478,7 +478,7 @@ class RcBuildDirectoryTest(unittest.TestCase):
             shutil.rmtree(self.out)
         self.out.mkdir()
         settings = dict(packages=CHANNEL_PACKAGES, candidates=CHANNEL_PACKAGES[:2], inputs=self.inputs, pin="",
-                        sources=(("omarchy-mac", "b" * 40),), recovery_app=self.recovery, lane="rc")
+                        sources=(("collie-mac", "b" * 40),), recovery_app=self.recovery, lane="rc")
         build(self.out, **{**settings, **options})
 
     def refused(self, pattern, mode="descriptor", **options):
@@ -490,7 +490,7 @@ class RcBuildDirectoryTest(unittest.TestCase):
         self.build()
         check.check_descriptor("rc", self.out)
         check.check_provenance("rc", self.out)
-        expected = f"omarchy-mac-4.5.0-rc2-r1-2026.09.25-{package_set(CHANNEL_PACKAGES)[:12]}"
+        expected = f"collie-mac-4.5.0-rc2-r1-2026.09.25-{package_set(CHANNEL_PACKAGES)[:12]}"
         self.assertEqual(check.image_name("rc", self.out), expected)
         self.assertRegex(expected, check.RELEASE_IMAGE_NAME)
         result = subprocess.run([sys.executable, str(ROOT / "bin/mac-image-check"), "name", "rc", str(self.out)],
@@ -500,16 +500,16 @@ class RcBuildDirectoryTest(unittest.TestCase):
     def test_a_final_tag_is_named_apart_on_the_rc_lane(self):
         sha = "0123456789ab" + "0" * 52
         rc = check.release_image_name("rc", "v4.5.0", "1", "2026.11.04", sha)
-        self.assertEqual(rc, "omarchy-mac-4.5.0-rc-r1-2026.11.04-0123456789ab")
+        self.assertEqual(rc, "collie-mac-4.5.0-rc-r1-2026.11.04-0123456789ab")
         self.assertRegex(rc, check.RELEASE_IMAGE_NAME)
         self.assertEqual(check.release_image_name("stable", "v4.5.0", "1", "2026.11.04", sha),
-                         "omarchy-mac-4.5.0-r1-2026.11.04-0123456789ab")
+                         "collie-mac-4.5.0-r1-2026.11.04-0123456789ab")
 
     def test_a_respin_takes_the_next_revision_and_keeps_its_bytes_out_of_the_name(self):
         self.inputs["mac_revision"] = "2"
         self.build(grow={"esp/limine.conf": 1})
         self.assertEqual(check.image_name("rc", self.out),
-                         f"omarchy-mac-4.5.0-rc2-r2-2026.09.25-{package_set(CHANNEL_PACKAGES)[:12]}")
+                         f"collie-mac-4.5.0-rc2-r2-2026.09.25-{package_set(CHANNEL_PACKAGES)[:12]}")
 
     def test_image_must_name_the_tag_and_revision_the_inputs_pin(self):
         self.refused("IMAGE does not name release_tag once",
@@ -522,7 +522,7 @@ class RcBuildDirectoryTest(unittest.TestCase):
     def test_an_edge_image_names_no_release(self):
         out = Path(self.tmp.name) / "edge"
         out.mkdir()
-        build(out, packages=CHANNEL_PACKAGES, candidates=CHANNEL_PACKAGES[:2], pin="", sources=(("omarchy-mac", "b" * 40),),
+        build(out, packages=CHANNEL_PACKAGES, candidates=CHANNEL_PACKAGES[:2], pin="", sources=(("collie-mac", "b" * 40),),
               recovery_app=self.recovery, inputs=dict(CHANNEL_INPUTS, recovery_app_manifest_sha256=self.inputs[
                   "recovery_app_manifest_sha256"]),
               image_edit=lambda lines: lines[:-1] + ["release_tag=v4.5.0-rc2", "mac_revision=1", lines[-1]])
@@ -535,8 +535,8 @@ class RcBuildDirectoryTest(unittest.TestCase):
         for changes, pattern in (({"release_tag": "v4.5.0-rc3"}, "the install receipt's release_tag does not match"),
                                  ({"mac_revision": "2"}, "the install receipt's mac_revision does not match"),
                                  ({"lane": "edge"}, "the install receipt's lane does not match"),
-                                 ({"image": "omarchy-mac-4.5.0-rc2-r1-2026.09.26-" + "0" * 12},
-                                  "the install receipt names the image omarchy-mac-4.5.0-rc2-r1-2026.09.26"),
+                                 ({"image": "collie-mac-4.5.0-rc2-r1-2026.09.26-" + "0" * 12},
+                                  "the install receipt names the image collie-mac-4.5.0-rc2-r1-2026.09.26"),
                                  ({"package_set_sha256": "0" * 64},
                                   "the install receipt's package_set_sha256 does not match")):
             with self.subTest(changes=changes):
@@ -547,7 +547,7 @@ class RcBuildDirectoryTest(unittest.TestCase):
     def test_an_edge_build_carries_no_receipt(self):
         out = Path(self.tmp.name) / "edge"
         out.mkdir()
-        build(out, packages=CHANNEL_PACKAGES, candidates=CHANNEL_PACKAGES[:2], pin="", sources=(("omarchy-mac", "b" * 40),),
+        build(out, packages=CHANNEL_PACKAGES, candidates=CHANNEL_PACKAGES[:2], pin="", sources=(("collie-mac", "b" * 40),),
               recovery_app=self.recovery, inputs=dict(CHANNEL_INPUTS, recovery_app_manifest_sha256=self.inputs[
                   "recovery_app_manifest_sha256"]),
               report_edit=lambda report: report.update(install_receipt={"lane": "edge"}))
@@ -555,12 +555,12 @@ class RcBuildDirectoryTest(unittest.TestCase):
             check.check_provenance("edge", out)
 
     def test_the_release_name_pattern(self):
-        for name, matches in (("omarchy-mac-4.5.0-rc2-r1-2026.10.28-71656b684cbe", True),
-                              ("omarchy-mac-4.5.0-r3-2026.10.28-71656b684cbe", True),
-                              ("omarchy-mac-4.5.0-rc2-r0-2026.10.28-71656b684cbe", False),
-                              ("omarchy-mac-v4.5.0-rc2-r1-2026.10.28-71656b684cbe", False),
-                              ("omarchy-mac-4.5.0-rc2-r1-2026.10.28-71656b684cbe-0123456789ab", False),
-                              ("omarchy-mac-edge-2026.10.28-71656b684cbe-0123456789ab", False)):
+        for name, matches in (("collie-mac-4.5.0-rc2-r1-2026.10.28-71656b684cbe", True),
+                              ("collie-mac-4.5.0-r3-2026.10.28-71656b684cbe", True),
+                              ("collie-mac-4.5.0-rc2-r0-2026.10.28-71656b684cbe", False),
+                              ("collie-mac-v4.5.0-rc2-r1-2026.10.28-71656b684cbe", False),
+                              ("collie-mac-4.5.0-rc2-r1-2026.10.28-71656b684cbe-0123456789ab", False),
+                              ("collie-mac-edge-2026.10.28-71656b684cbe-0123456789ab", False)):
             with self.subTest(name):
                 self.assertEqual(check.RELEASE_IMAGE_NAME.fullmatch(name) is not None, matches)
 
@@ -716,11 +716,11 @@ class BuildDirectoryTest(unittest.TestCase):
     def test_runtime_sources_must_be_inspections_and_the_sets(self):
         cases = {
             "no source": dict(sources=(), runtime_sources={}),
-            "twice": dict(sources=(("omarchy", "a" * 40), ("omarchy", "a" * 40)), runtime_sources={"omarchy": "a" * 40}),
-            "not a set package": dict(sources=(("omarchy", "a" * 40), ("glibc", "a" * 40))),
-            "not a commit": dict(sources=(("omarchy", "a" * 39),)),
-            "not inspection's": dict(runtime_sources={"omarchy": "a" * 40, "uboot-aurora": "b" * 40}),
-            "another runtime commit": dict(sources=(("omarchy", "b" * 40),)),
+            "twice": dict(sources=(("collie-desktop", "a" * 40), ("collie-desktop", "a" * 40)), runtime_sources={"collie-desktop": "a" * 40}),
+            "not a set package": dict(sources=(("collie-desktop", "a" * 40), ("glibc", "a" * 40))),
+            "not a commit": dict(sources=(("collie-desktop", "a" * 39),)),
+            "not inspection's": dict(runtime_sources={"collie-desktop": "a" * 40, "uboot-aurora": "b" * 40}),
+            "another runtime commit": dict(sources=(("collie-desktop", "b" * 40),)),
         }
         for label, change in cases.items():
             with self.subTest(label):
@@ -731,7 +731,7 @@ class BuildDirectoryTest(unittest.TestCase):
                     check.check_provenance("edge", self.out)
         shutil.rmtree(self.out)
         self.out.mkdir()
-        build(self.out, sources=(("omarchy", "a" * 40), ("uboot-aurora", "b" * 40)))
+        build(self.out, sources=(("collie-desktop", "a" * 40), ("uboot-aurora", "b" * 40)))
         check.check_provenance("edge", self.out)
 
     def test_a_changed_payload(self):
@@ -832,11 +832,11 @@ class BootTreeTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.root)
         boot = self.root / "boot"
         for name in (f"vmlinuz-{check.KERNEL}", f"initramfs-{check.KERNEL}.img", "efi/EFI/BOOT/BOOTAA64.EFI",
-                     "efi/m1n1/boot.bin", "efi/limine.conf", f"efi/EFI/Linux/omarchy_{check.KERNEL}.efi"):
+                     "efi/m1n1/boot.bin", "efi/limine.conf", f"efi/EFI/Linux/collie_{check.KERNEL}.efi"):
             (boot / name).parent.mkdir(parents=True, exist_ok=True)
             (boot / name).write_bytes(b"x")
-        (boot / "efi/omarchy").mkdir()
-        (boot / "omarchy").mkdir()
+        (boot / "efi/collie").mkdir()
+        (boot / "collie").mkdir()
         (self.root / "etc/default").mkdir(parents=True)
         (self.root / "etc/default/limine").write_text(
             f'ESP_PATH="/boot/efi"\nKERNEL_CMDLINE[default]="root=UUID={check.ROOT_UUID} rw '
@@ -891,7 +891,7 @@ class BootTreeTest(unittest.TestCase):
         (self.root / "etc/default/limine").write_text(f'KERNEL_CMDLINE[default]+="{line}"\n')
         drop_ins = self.root / "etc/limine-entry-tool.d"
         drop_ins.mkdir(parents=True)
-        drop_in = drop_ins / "omarchy-defaults.conf"
+        drop_in = drop_ins / "collie-defaults.conf"
         drop_in.write_text('KERNEL_CMDLINE[default]+=" quiet splash"\nKERNEL_CMDLINE[default]+=" initramfs_async=0"\n')
         check.check_boot(self.root)
         evil = "root=UUID=00000000-0000-0000-0000-000000000000"
@@ -937,9 +937,9 @@ class SyncDatabasesTest(unittest.TestCase):
         cases = (
             ("no sync databases", lambda: shutil.rmtree(self.sync), "keeps no pacman sync databases"),
             ("a missing one", lambda: (self.sync / "aur.db").unlink(), "are not its pacman.conf's"),
-            ("the build's candidates", lambda: (self.sync / "omarchy-candidates.db").write_bytes(b"db"),
+            ("the build's candidates", lambda: (self.sync / "collie-candidates.db").write_bytes(b"db"),
              "are not its pacman.conf's"),
-            ("the empty fork placeholder", lambda: (self.sync / "omarchy-aarch64.db").write_bytes(b"db"),
+            ("the empty fork placeholder", lambda: (self.sync / "collie-aarch64.db").write_bytes(b"db"),
              "are not its pacman.conf's"),
             ("a leftover lock", lambda: (self.sync / "db.lck").write_bytes(b""), "are not its pacman.conf's"),
             ("an empty database", lambda: (self.sync / "core.db").write_bytes(b""), "not a regular, non-empty file"),
@@ -974,7 +974,7 @@ class EspGeneratorTest(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.installed = self.root / check.ESP_GENERATOR
         self.installed.parent.mkdir(parents=True)
-        shutil.copyfile(ROOT / "builder/omarchy-esp-generator", self.installed)
+        shutil.copyfile(ROOT / "builder/collie-esp-generator", self.installed)
         self.installed.chmod(0o755)
 
     def tearDown(self):
@@ -995,7 +995,7 @@ class EspGeneratorTest(unittest.TestCase):
 
     def test_another_generator_is_refused(self):
         self.installed.write_bytes(self.installed.read_bytes() + b"# changed\n")
-        with self.assertRaisesRegex(check.CheckError, "is not builder/omarchy-esp-generator"):
+        with self.assertRaisesRegex(check.CheckError, "is not builder/collie-esp-generator"):
             check.check_esp_generator(self.root)
 
 

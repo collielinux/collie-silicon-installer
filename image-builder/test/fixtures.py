@@ -39,9 +39,9 @@ MODELS = tuple(
 # from. Without a layout, a fixture is an older runtime's: apple-silicon's list
 # and aarch64 templates alone.
 RUNTIME_LAYOUTS = {
-    "e1b0e5e9b": {"apple_list": "omarchy-aarch64-apple.packages", "templates": ("aarch64", "aarch64-apple"),
+    "e1b0e5e9b": {"apple_list": "collie-aarch64-apple.packages", "templates": ("aarch64", "aarch64-apple"),
                   "installed": ("aarch64-apple", "aarch64-apple")},
-    "5397950a2": {"apple_list": "omarchy-apple-silicon.packages", "templates": ("aarch64", "apple-silicon"),
+    "5397950a2": {"apple_list": "collie-apple-silicon.packages", "templates": ("aarch64", "apple-silicon"),
                   "installed": ("apple-silicon", "aarch64")},
 }
 
@@ -59,10 +59,10 @@ recovery_app = load("recovery_app", "builder/recovery_app.py")
 POLICY = json.loads((ROOT / "builder/candidate-trust/policy.json").read_text())
 
 VERSIONS = {
-    "omarchy": "4.0.0-1",
-    "omarchy-settings": "4.0.0-1",
-    "omarchy-mac": "0.1.0-1",
-    "omarchy-mac-boot": "20260921-10",
+    "collie-desktop": "4.0.0-1",
+    "collie-settings": "4.0.0-1",
+    "collie-mac": "0.1.0-1",
+    "collie-mac-boot": "20260921-10",
     "linux-aurora": "7.0.0.aurora1-1",
     "linux-aurora-headers": "7.0.0.aurora1-1",
     "limine-mkinitcpio-hook": "1.39.0-2",
@@ -117,20 +117,20 @@ USE_FEEDBACK_GUARD = (b"#!/bin/sh\ntest -r /proc/device-tree/compatible || exit 
 def default_contents(layout: str | None = None) -> dict[str, dict[str, bytes]]:
     first_boot = b"#!/bin/bash\ncmp -s \"$steps\" <(printf '%s\\n' 'install/hardware/apple/limine-boot.sh')\n"
     contents = {
-        "omarchy": {
-            "usr/share/doc/omarchy/source-revision": (SOURCE + "\n").encode(),
-            "usr/share/omarchy/install/omarchy-apple-silicon.packages": b"# Apple\nomarchy-mac\nomarchy-mac-boot\n",
-            "usr/share/omarchy/install/omarchy-base.packages": b"hyprland\n",
+        "collie-desktop": {
+            "usr/share/doc/collie-desktop/source-revision": (SOURCE + "\n").encode(),
+            "usr/share/collie/install/collie-apple-silicon.packages": b"# Apple\ncollie-mac\ncollie-mac-boot\n",
+            "usr/share/collie/install/collie-base.packages": b"hyprland\n",
         },
-        "omarchy-settings": {
-            "usr/share/doc/omarchy-settings/source-revision": (SOURCE + "\n").encode(),
-            "usr/share/omarchy/default/limine/limine.conf": b"interface_branding: Omarchy Bootloader\n",
+        "collie-settings": {
+            "usr/share/doc/collie-settings/source-revision": (SOURCE + "\n").encode(),
+            "usr/share/collie/default/limine/limine.conf": b"interface_branding: Collie Bootloader\n",
         },
-        "omarchy-mac": {"usr/share/omarchy-mac/source-revision": (SOURCE + "\n").encode()},
-        "omarchy-mac-boot": {
-            "usr/share/omarchy-mac/boot-source-revision": (SOURCE + "\n").encode(),
-            "usr/lib/omarchy/initcpio/omarchy-mac-encrypt": b"#!/bin/bash\n",
-            "usr/lib/omarchy/mac-first-boot/omarchy-mac-first-boot": first_boot,
+        "collie-mac": {"usr/share/collie-mac/source-revision": (SOURCE + "\n").encode()},
+        "collie-mac-boot": {
+            "usr/share/collie-mac/boot-source-revision": (SOURCE + "\n").encode(),
+            "usr/lib/collie/initcpio/collie-mac-encrypt": b"#!/bin/bash\n",
+            "usr/lib/collie/mac-first-boot/collie-mac-first-boot": first_boot,
         },
         "linux-aurora": {
             f"usr/lib/modules/{RELEASE}/vmlinuz": b"MZ aurora kernel",
@@ -157,19 +157,19 @@ def default_contents(layout: str | None = None) -> dict[str, dict[str, bytes]]:
         },
     }
     if layout:
-        install = "usr/share/omarchy/install/"
-        runtime = contents["omarchy"]
-        runtime[install + RUNTIME_LAYOUTS[layout]["apple_list"]] = runtime.pop(install + "omarchy-apple-silicon.packages")
-        runtime[install + "omarchy-aarch64.packages"] = b"# aarch64\nzram-generator\n"
-        runtime[install + "omarchy-x86_64-only.packages"] = b"# x86_64 only\nobs-studio\n"
+        install = "usr/share/collie/install/"
+        runtime = contents["collie-desktop"]
+        runtime[install + RUNTIME_LAYOUTS[layout]["apple_list"]] = runtime.pop(install + "collie-apple-silicon.packages")
+        runtime[install + "collie-aarch64.packages"] = b"# aarch64\nzram-generator\n"
+        runtime[install + "collie-x86_64-only.packages"] = b"# x86_64 only\nobs-studio\n"
     return contents
 
 
 def depends(name: str, versions: dict[str, str]) -> list[str]:
-    if name == "omarchy":
-        return ["omarchy-settings=" + versions["omarchy-settings"].rsplit("-", 1)[0]]
-    if name == "omarchy-mac-boot":
-        return ["omarchy=" + versions["omarchy"]]
+    if name == "collie-desktop":
+        return ["collie-settings=" + versions["collie-settings"].rsplit("-", 1)[0]]
+    if name == "collie-mac-boot":
+        return ["collie-desktop=" + versions["collie-desktop"]]
     return []
 
 
@@ -282,17 +282,17 @@ def make_set(directory: Path, signer: Signer, *, versions=None, contents=None, n
 
 # ── channel ───────────────────────────────────────────────────────────────
 # What edge serves for each runtime role (the policy's channel runtime_packages).
-CHANNEL_NAMES = {"omarchy": "omarchy-dev", "omarchy-settings": "omarchy-settings-dev"}
-CHANNEL_VERSIONS = dict(VERSIONS, **{"omarchy": "4.0.0.r6971.g492b883-1", "omarchy-settings": "4.0.0.r6971.g492b883-1",
-                                     "omarchy-mac": "0.1.4-1", "omarchy-mac-boot": "20261010-1"})
+CHANNEL_NAMES = {"collie-desktop": "collie-desktop-dev", "collie-settings": "collie-settings-dev"}
+CHANNEL_VERSIONS = dict(VERSIONS, **{"collie-desktop": "4.0.0.r6971.g492b883-1", "collie-settings": "4.0.0.r6971.g492b883-1",
+                                     "collie-mac": "0.1.4-1", "collie-mac-boot": "20261010-1"})
 
 
 # What rc serves for v4.5.0-rc2: the clean runtime, its pkgver the tag's version.
 RC_RELEASE = "v4.5.0-rc2"
-RC_VERSIONS = dict(CHANNEL_VERSIONS, **{"omarchy": "4.5.0rc2-1", "omarchy-settings": "4.5.0rc2-1"})
+RC_VERSIONS = dict(CHANNEL_VERSIONS, **{"collie-desktop": "4.5.0rc2-1", "collie-settings": "4.5.0rc2-1"})
 # What stable serves for v4.5.0: the clean runtime at the tag's final version.
 STABLE_RELEASE = "v4.5.0"
-STABLE_VERSIONS = dict(CHANNEL_VERSIONS, **{"omarchy": "4.5.0-1", "omarchy-settings": "4.5.0-1"})
+STABLE_VERSIONS = dict(CHANNEL_VERSIONS, **{"collie-desktop": "4.5.0-1", "collie-settings": "4.5.0-1"})
 
 
 def channel_trust(base: Path, candidate: Signer, channel: Signer) -> Path:
@@ -343,13 +343,13 @@ def make_channel(directory: Path, signer: Signer, *, versions=None, contents=Non
     entries = directory / "entries"
     entries.mkdir()
     signers = signers or {}
-    settings = names.get("omarchy-settings", "omarchy-settings")
+    settings = names.get("collie-settings", "collie-settings")
     for role in base_versions:
         name = names.get(role, role)
         version = versions[role]
         filename = f"{name}-{version}-aarch64.pkg.tar.xz"
-        settings_dep = settings if lane == "edge" else f"{settings}={versions['omarchy-settings'].rsplit('-', 1)[0]}"
-        deps = [settings_dep] if role == "omarchy" else ["omarchy"] if role == "omarchy-mac-boot" else []
+        settings_dep = settings if lane == "edge" else f"{settings}={versions['collie-settings'].rsplit('-', 1)[0]}"
+        deps = [settings_dep] if role == "collie-desktop" else ["collie-desktop"] if role == "collie-mac-boot" else []
         write_archive(packages / filename, name, version, contents.get(role, {}), deps)
         # A None SIGNER leaves every package without its own signer unsigned.
         if name not in unsigned and signers.get(name, signer) is not None:
@@ -414,22 +414,22 @@ def write_payload(zip_path: Path, boot_uuid: str, root_uuid: str, omit: tuple[st
     EMPTY truncates them and GROW appends that many zero bytes to each member it names."""
     with tempfile.TemporaryDirectory() as temporary:
         payload = Path(temporary)
-        for directory in ("esp/EFI/BOOT", "esp/EFI/Linux", "esp/m1n1", "esp/omarchy"):
+        for directory in ("esp/EFI/BOOT", "esp/EFI/Linux", "esp/m1n1", "esp/collie"):
             (payload / directory).mkdir(parents=True)
         boot = bytearray(1 << 16)
         boot[0x438:0x43A] = b"\x53\xef"
         boot[0x468:0x478] = bytes.fromhex(boot_uuid.replace("-", ""))
-        boot[0x478:0x484] = b"OMARCHY_BOOT"
+        boot[0x478:0x484] = b"COLLIE_BOOT\0"
         (payload / "boot.img").write_bytes(boot)
         root = bytearray(1 << 17)
         root[0x10020:0x10030] = bytes.fromhex(root_uuid.replace("-", ""))
         root[0x10040:0x10048] = b"_BHRfS_M"
-        root[0x1012B:0x1012B + 12] = b"OMARCHY_ROOT"
+        root[0x1012B:0x1012B + 12] = b"COLLIE_ROOT\0"
         (payload / "root.img").write_bytes(root)
         (payload / "esp/EFI/BOOT/BOOTAA64.EFI").write_bytes(payload_pe(b"Limine 12.9.0\n"))
-        (payload / "esp/EFI/Linux/omarchy_linux-aurora.efi").write_bytes(payload_pe(b".linux\0.initrd\0"))
-        (payload / "esp/limine.conf").write_text("interface_branding: Omarchy Bootloader\n//linux-aurora\n"
-                                                 "  protocol: efi\n  path: boot():/EFI/Linux/omarchy_linux-aurora.efi\n")
+        (payload / "esp/EFI/Linux/collie_linux-aurora.efi").write_bytes(payload_pe(b".linux\0.initrd\0"))
+        (payload / "esp/limine.conf").write_text("interface_branding: Collie Bootloader\n//linux-aurora\n"
+                                                 "  protocol: efi\n  path: boot():/EFI/Linux/collie_linux-aurora.efi\n")
         (payload / "esp/m1n1/boot.bin").write_bytes(b"m1n1" * 64)
         shutil.copy(ROOT / "builder/omarchy-volume.icns", payload / "omarchy-volume.icns")
         (payload / "esp/aurora").mkdir()
@@ -490,7 +490,7 @@ def initramfs(members: dict[str, bytes | str]) -> bytes:
                               check=True, capture_output=True).stdout
 
 
-PLYMOUTH_CONFIG = b"[Daemon]\nTheme=omarchy\n# Administrator customizations go in this file\n#[Daemon]\n#Theme=fade-in\n"
+PLYMOUTH_CONFIG = b"[Daemon]\nTheme=collie\n# Administrator customizations go in this file\n#[Daemon]\n#Theme=fade-in\n"
 PLYMOUTH_DEFAULTS = b"# Distribution defaults.\n[Daemon]\nTheme=bgrt\nShowDelay=0\n"
 SPLASH = "quiet splash loglevel=0 plymouth.ignore-serial-consoles"
 
@@ -502,7 +502,7 @@ def plymouth_members(config: bytes | None = PLYMOUTH_CONFIG, theme: bool = True)
     if config is not None:
         members["etc/plymouth/plymouthd.conf"] = config
     if theme:
-        members["usr/share/plymouth/themes/omarchy/omarchy.plymouth"] = b"[Plymouth Theme]\nModuleName=script\n"
+        members["usr/share/plymouth/themes/collie/collie.plymouth"] = b"[Plymouth Theme]\nModuleName=script\n"
     return members
 
 
@@ -566,10 +566,10 @@ def image_target(summary: dict, profile: str | None = None) -> str:
 
 def install_receipt(lane: str = "rc", tag: str = RC_RELEASE, revision: str = "1", date: str = "2026.09.28") -> str:
     """The install receipt build-mac-image writes into a LANE image built for TAG."""
-    fields = {"format": "1", "image": f"omarchy-mac-{tag[1:]}-r{revision}-{date}-{PACKAGE_SET_SHA256[:12]}",
+    fields = {"format": "1", "image": f"collie-mac-{tag[1:]}-r{revision}-{date}-{PACKAGE_SET_SHA256[:12]}",
               "release_tag": tag, "mac_revision": revision, "lane": lane, "catalog_channel": lane,
-              "omarchy_mirror": lane, "omarchy_runtime_package": "omarchy", "omarchy_settings_package": "omarchy-settings",
-              "omarchy_image_ref": tag, "package_set_sha256": PACKAGE_SET_SHA256, "built": BUILT}
+              "collie_mirror": lane, "collie_runtime_package": "collie-desktop", "collie_settings_package": "collie-settings",
+              "collie_image_ref": tag, "package_set_sha256": PACKAGE_SET_SHA256, "built": BUILT}
     return "".join(f"{key}={value}\n" for key, value in fields.items())
 
 
@@ -623,11 +623,11 @@ def make_root(root: Path, candidates: Path, layout: str | None = None, lane: str
     osrel = b"VERSION_ID=" + RELEASE.encode() + b"\n" + b'NAME="Arch Linux ARM"\n'
     uki = pe_image({".osrel": osrel, ".cmdline": cmdline.encode() + b" \n\0", ".uname": RELEASE.encode(),
                     ".initrd": good_initramfs(), ".linux": kernel})
-    write(root, "boot/efi/EFI/Linux/omarchy_linux-aurora.efi", uki)
+    write(root, "boot/efi/EFI/Linux/collie_linux-aurora.efi", uki)
     digest = hashlib.blake2b(uki).hexdigest()
-    write(root, "boot/efi/limine.conf", "interface_branding: Omarchy Bootloader\n\n/+Omarchy\n//linux-aurora\n"
-          f"    protocol: efi\n    path: boot():/EFI/Linux/omarchy_linux-aurora.efi#{digest}\n")
-    (root / "boot/efi/omarchy").mkdir(parents=True)
+    write(root, "boot/efi/limine.conf", "interface_branding: Collie Bootloader\n\n/+Collie\n//linux-aurora\n"
+          f"    protocol: efi\n    path: boot():/EFI/Linux/collie_linux-aurora.efi#{digest}\n")
+    (root / "boot/efi/collie").mkdir(parents=True)
     limine = load("apple_limine", "builder/apple_limine.py")
     owners: dict[str, list[str]] = {}
     for rel, (owner, lines) in limine.MAINTENANCE_HOOKS.items():
@@ -654,20 +654,20 @@ def make_root(root: Path, candidates: Path, layout: str | None = None, lane: str
         local_package(root, name, version, owners.get(name, []), provides.get(name, ()))
         if name in versions:
             write(root, f"var/lib/pacman/local/{name}-{version}/mtree", member(name, ".MTREE"))
-    state = root / "var/lib/omarchy"
-    write(root, "var/lib/omarchy/image/target", image_target(summary))
+    state = root / "var/lib/collie"
+    write(root, "var/lib/collie/image/target", image_target(summary))
     (state / "image").chmod(0o755)
     if lane != "edge":
-        write(root, "var/lib/omarchy/install-receipt", install_receipt(lane, STABLE_RELEASE if lane == "stable" else RC_RELEASE))
-    write(root, "var/lib/omarchy/mac-first-boot/pending", b"")
-    write(root, "var/lib/omarchy/mac-first-boot/deferred-steps", "install/hardware/apple/limine-boot.sh\n")
-    write(root, "var/lib/omarchy/provisioning/pending", b"")
-    write(root, "var/lib/omarchy/limine.enabled", b"")
-    write(root, "usr/lib/omarchy/mac-first-boot/omarchy-mac-first-boot",
-          member("omarchy-mac-boot", "usr/lib/omarchy/mac-first-boot/omarchy-mac-first-boot"), 0o755)
+        write(root, "var/lib/collie/install-receipt", install_receipt(lane, STABLE_RELEASE if lane == "stable" else RC_RELEASE))
+    write(root, "var/lib/collie/mac-first-boot/pending", b"")
+    write(root, "var/lib/collie/mac-first-boot/deferred-steps", "install/hardware/apple/limine-boot.sh\n")
+    write(root, "var/lib/collie/provisioning/pending", b"")
+    write(root, "var/lib/collie/limine.enabled", b"")
+    write(root, "usr/lib/collie/mac-first-boot/collie-mac-first-boot",
+          member("collie-mac-boot", "usr/lib/collie/mac-first-boot/collie-mac-first-boot"), 0o755)
     wants = root / "etc/systemd/system/multi-user.target.wants"
     wants.mkdir(parents=True, exist_ok=True)
-    for unit in ("omarchy-mac-first-boot.service", "omarchy-provision-owner.service"):
+    for unit in ("collie-mac-first-boot.service", "collie-provision-owner.service"):
         (wants / unit).symlink_to(f"/usr/lib/systemd/system/{unit}")
     template = "[options]\nArchitecture = auto\n"
     template += "".join(f"\n[{r}]\nInclude = /etc/pacman.d/mirrorlist\n" for r in ("core", "extra", "alarm", "aur"))
@@ -680,21 +680,21 @@ def make_root(root: Path, candidates: Path, layout: str | None = None, lane: str
         templates.setdefault(name, (f"# {name}\n" + template,
                                     release_mirror or f"Server = https://{name}.mirror.invalid/$arch/$repo\n"))
     for name, (conf, mirrors) in templates.items():
-        write(root, f"usr/share/omarchy/default/pacman/{name}/pacman-{lane}.conf", conf)
-        write(root, f"usr/share/omarchy/default/pacman/{name}/mirrorlist-{lane}", mirrors)
+        write(root, f"usr/share/collie/default/pacman/{name}/pacman-{lane}.conf", conf)
+        write(root, f"usr/share/collie/default/pacman/{name}/mirrorlist-{lane}", mirrors)
     conf, mirrors = RUNTIME_LAYOUTS[layout]["installed"] if layout else ("aarch64", "aarch64")
     write(root, "etc/pacman.conf", test_image_pin.render(templates[conf][0].encode(), test_image_pin.pinned(summary)))
     write(root, "etc/pacman.d/mirrorlist", templates[mirrors][1])
     # What the installed-system checks read.
-    write(root, "usr/lib/NetworkManager/conf.d/20-omarchy-mac-wifi.conf", "[device]\nwifi.backend=iwd\n")
-    write(root, "etc/systemd/system/omarchy-vendor-firmware.service",
+    write(root, "usr/lib/NetworkManager/conf.d/20-collie-mac-wifi.conf", "[device]\nwifi.backend=iwd\n")
+    write(root, "etc/systemd/system/collie-vendor-firmware.service",
           "[Service]\nExecStart=/usr/bin/tar -xf /boot/efi/vendorfw/firmware.tar\n")
     for unit, where in (("NetworkManager.service", "/usr/lib/systemd/system/NetworkManager.service"),
-                        ("omarchy-vendor-firmware.service", "/etc/systemd/system/omarchy-vendor-firmware.service"),
+                        ("collie-vendor-firmware.service", "/etc/systemd/system/collie-vendor-firmware.service"),
                         ("speakersafetyd.service", "/usr/lib/systemd/system/speakersafetyd.service")):
         (wants / unit).symlink_to(where)
     (root / "etc/systemd/system/dbus-org.bluez.service").symlink_to("/usr/lib/systemd/system/bluetooth.service")
-    write(root, "usr/share/omarchy/version", "4.0.0\n")
+    write(root, "usr/share/collie/version", "4.0.0\n")
     for rel, data in plymouth_members().items():
         write(root, rel, data)
     # Snapper's root configuration and its /.snapshots, which a real image
@@ -706,10 +706,10 @@ def make_root(root: Path, candidates: Path, layout: str | None = None, lane: str
 def make_factory(factory: Path, root: Path, summary: dict) -> None:
     """The @factory a build seals from ROOT."""
     shutil.copytree(root, factory, symlinks=True)
-    for rel in ("var/lib/omarchy/mac-first-boot", "var/lib/omarchy/provisioning/pending"):
+    for rel in ("var/lib/collie/mac-first-boot", "var/lib/collie/provisioning/pending"):
         path = factory / rel
         shutil.rmtree(path) if path.is_dir() else path.unlink()
-    write(factory, "var/lib/omarchy/factory-sealed", "format=2\n" + set_lines(summary))
+    write(factory, "var/lib/collie/factory-sealed", "format=2\n" + set_lines(summary))
 
 
 def owner_uid() -> int:

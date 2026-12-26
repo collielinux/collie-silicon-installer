@@ -13,10 +13,10 @@
   ],
   "boot_repository": "omacom/omarchy-pkgs",
   "runtime_packages": [
-    "omarchy",
-    "omarchy-settings",
-    "omarchy-mac",
-    "omarchy-mac-boot"
+    "collie-desktop",
+    "collie-settings",
+    "collie-mac",
+    "collie-mac-boot"
   ],
   "boot_packages": [
     "linux-aurora",
@@ -26,15 +26,15 @@
     "limine-mkinitcpio-hook"
   ],
   "channel_runtime_packages": [
-    "omarchy-mac-boot"
+    "collie-mac-boot"
   ],
   "platform_packages": [
-    "omarchy-mac",
-    "omarchy-mac-boot"
+    "collie-mac",
+    "collie-mac-boot"
   ],
   "refused_packages": [
-    "omarchy-apple-boot",
-    "omarchy-first-boot",
+    "collie-apple-boot",
+    "collie-first-boot",
     "linux-asahi",
     "m1n1",
     "grub",
@@ -43,7 +43,7 @@
     "uboot-asahi"
   ],
   "minimum_versions": {
-    "omarchy-mac-boot": "20260921-10",
+    "collie-mac-boot": "20260921-10",
     "limine-mkinitcpio-hook": "1.39.0-2",
     "m1n1-aurora": "1.6.1.aurora20-3",
     "aura": "1.0.0b18.r20261203-2"
@@ -57,10 +57,10 @@
     "lanes": {
       "edge": {
         "runtime_packages": {
-          "omarchy": "omarchy-dev",
-          "omarchy-settings": "omarchy-settings-dev",
-          "omarchy-mac": "omarchy-mac",
-          "omarchy-mac-boot": "omarchy-mac-boot"
+          "collie-desktop": "collie-desktop-dev",
+          "collie-settings": "collie-settings-dev",
+          "collie-mac": "collie-mac",
+          "collie-mac-boot": "collie-mac-boot"
         },
         "boot_loader": {
           "stage2": "aura",
@@ -69,10 +69,10 @@
       },
       "rc": {
         "runtime_packages": {
-          "omarchy": "omarchy",
-          "omarchy-settings": "omarchy-settings",
-          "omarchy-mac": "omarchy-mac",
-          "omarchy-mac-boot": "omarchy-mac-boot"
+          "collie-desktop": "collie-desktop",
+          "collie-settings": "collie-settings",
+          "collie-mac": "collie-mac",
+          "collie-mac-boot": "collie-mac-boot"
         },
         "boot_loader": {
           "stage2": "aura",
@@ -81,10 +81,10 @@
       },
       "stable": {
         "runtime_packages": {
-          "omarchy": "omarchy",
-          "omarchy-settings": "omarchy-settings",
-          "omarchy-mac": "omarchy-mac",
-          "omarchy-mac-boot": "omarchy-mac-boot"
+          "collie-desktop": "collie-desktop",
+          "collie-settings": "collie-settings",
+          "collie-mac": "collie-mac",
+          "collie-mac-boot": "collie-mac-boot"
         },
         "boot_loader": {
           "stage2": "aura",

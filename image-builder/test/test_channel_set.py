@@ -15,8 +15,8 @@ ROOT = fixtures.ROOT
 channel_set = fixtures.load("channel_set", "builder/channel_set.py")
 candidate_set = fixtures.candidate_set
 # What edge has always served for each runtime role.
-EDGE_RUNTIME = {"omarchy": "omarchy-dev", "omarchy-settings": "omarchy-settings-dev", "omarchy-mac": "omarchy-mac",
-                "omarchy-mac-boot": "omarchy-mac-boot"}
+EDGE_RUNTIME = {"collie-desktop": "collie-desktop-dev", "collie-settings": "collie-settings-dev", "collie-mac": "collie-mac",
+                "collie-mac-boot": "collie-mac-boot"}
 
 
 class ChannelSetTest(unittest.TestCase):
@@ -25,7 +25,7 @@ class ChannelSetTest(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.base = Path(cls.tmp.name)
         cls.candidate = fixtures.Signer(cls.base / "candidate")
-        cls.channel = fixtures.Signer(cls.base / "channel", "Omarchy fixture <pkgs@example.invalid>")
+        cls.channel = fixtures.Signer(cls.base / "channel", "Collie fixture <pkgs@example.invalid>")
         cls.other = fixtures.Signer(cls.base / "other", "Someone else <other@example.invalid>")
         cls.trust = fixtures.channel_trust(cls.base, cls.candidate, cls.channel)
 
@@ -53,7 +53,7 @@ class ChannelSetTest(unittest.TestCase):
         summary = self.freeze(database, sha256)
         self.assertEqual(summary["kind"], "channel")
         self.assertIs(summary["candidate_only"], False)
-        self.assertEqual(summary["set"], f"omarchy-edge-{sha256[:12]}")
+        self.assertEqual(summary["set"], f"collie-edge-{sha256[:12]}")
         self.assertEqual(summary["database_sha256"], sha256)
         self.assertEqual(summary["signer"], self.channel.fingerprint.upper())
         packages = {p["name"]: p for p in summary["packages"]}
@@ -63,11 +63,11 @@ class ChannelSetTest(unittest.TestCase):
         for name, package in packages.items():
             self.assertEqual(package["sha256"], candidate_set.digest(self.work / "edge/packages" / package["filename"]))
             self.assertEqual(package["origin"], "channel")
-        self.assertEqual(packages["omarchy-dev"]["role"], "omarchy")
-        self.assertEqual(packages["omarchy-settings-dev"]["role"], "omarchy-settings")
-        self.assertNotIn("source_commit", packages["omarchy-dev"], "the -dev runtime ships no source revision")
-        self.assertEqual(packages["omarchy-mac"]["source_commit"], fixtures.SOURCE)
-        self.assertEqual(packages["omarchy-mac-boot"]["source_commit"], fixtures.SOURCE)
+        self.assertEqual(packages["collie-desktop-dev"]["role"], "collie-desktop")
+        self.assertEqual(packages["collie-settings-dev"]["role"], "collie-settings")
+        self.assertNotIn("source_commit", packages["collie-desktop-dev"], "the -dev runtime ships no source revision")
+        self.assertEqual(packages["collie-mac"]["source_commit"], fixtures.SOURCE)
+        self.assertEqual(packages["collie-mac-boot"]["source_commit"], fixtures.SOURCE)
         manifest = self.work / "set/manifest.json"
         self.assertEqual(candidate_set.digest(manifest), summary["manifest_sha256"])
         self.assertEqual(json.loads(manifest.read_text())["database_sha256"], sha256)
@@ -98,8 +98,8 @@ class ChannelSetTest(unittest.TestCase):
         self.assertNotIn("hardware_profile", summary)
         self.assertNotIn("hardware_profile", manifest)
         names = {p.get("role", p["name"]): p["name"] for p in summary["packages"]}
-        self.assertEqual(names["omarchy"], "omarchy-dev")
-        self.assertEqual(names["omarchy-settings"], "omarchy-settings-dev")
+        self.assertEqual(names["collie-desktop"], "collie-desktop-dev")
+        self.assertEqual(names["collie-settings"], "collie-settings-dev")
         for package in ("aura", "m1n1-aurora", "uboot-aurora", "mesa-aurora", "vulkan-aurora", "aurora-bless"):
             self.assertIn(package, names)
         self.assertNotIn("uboot-asahi", names)
@@ -243,16 +243,16 @@ class ChannelSetTest(unittest.TestCase):
         self.assertEqual(sorted(result.stdout.split()), sorted(p.name for p in (self.work / "edge/packages").glob("*.xz")))
 
     def test_an_unsigned_package_is_refused(self):
-        database, sha256 = self.snapshot(unsigned=("omarchy-mac",))
-        self.refused("unsigned package: omarchy-mac-", database, sha256)
+        database, sha256 = self.snapshot(unsigned=("collie-mac",))
+        self.refused("unsigned package: collie-mac-", database, sha256)
 
     def test_a_package_signed_by_another_key_is_refused(self):
         database, sha256 = self.snapshot(signers={"linux-aurora": self.other})
         self.refused("invalid signature: linux-aurora-", database, sha256)
 
     def test_a_package_signed_by_the_candidate_test_key_is_refused(self):
-        database, sha256 = self.snapshot(signers={"omarchy-dev": self.candidate})
-        self.refused("invalid signature: omarchy-dev-", database, sha256)
+        database, sha256 = self.snapshot(signers={"collie-desktop-dev": self.candidate})
+        self.refused("invalid signature: collie-desktop-dev-", database, sha256)
 
     def test_a_tampered_package_is_refused(self):
         database, sha256 = self.snapshot()
@@ -271,13 +271,13 @@ class ChannelSetTest(unittest.TestCase):
     def test_a_database_changed_after_pinning_is_refused(self):
         database, pinned = self.snapshot()
         shutil.rmtree(self.work / "edge")
-        database, _ = self.snapshot(versions={"omarchy-mac": "0.1.5-1"})
+        database, _ = self.snapshot(versions={"collie-mac": "0.1.5-1"})
         self.refused("the channel database changed since it was pinned", database, pinned)
 
     def test_a_runtime_that_does_not_provide_its_role_is_refused(self):
-        database, sha256 = self.snapshot(entry_edit=lambda name, text: text.replace("%PROVIDES%\nomarchy\n\n", "")
-                                         if name == "omarchy-dev" else text)
-        self.refused("omarchy-dev does not provide omarchy", database, sha256)
+        database, sha256 = self.snapshot(entry_edit=lambda name, text: text.replace("%PROVIDES%\ncollie-desktop\n\n", "")
+                                         if name == "collie-desktop-dev" else text)
+        self.refused("collie-desktop-dev does not provide collie-desktop", database, sha256)
 
     def test_a_database_without_a_set_package_is_refused(self):
         database, sha256 = self.snapshot(entry_edit=lambda name, text: text.replace("%NAME%\nuboot-aurora", "%NAME%\nuboot")
@@ -300,14 +300,14 @@ class ChannelSetTest(unittest.TestCase):
         database, sha256 = fixtures.make_channel(self.work / "stable", self.channel, lane="stable")
         summary = channel_set.snapshot(database, sha256, "stable", self.work / "stable/packages", self.work / "set",
                                        self.trust, release_tag=fixtures.STABLE_RELEASE)
-        self.assertEqual(summary["set"], f"omarchy-stable-{sha256[:12]}")
+        self.assertEqual(summary["set"], f"collie-stable-{sha256[:12]}")
         runtime = {p["role"]: (p["name"], p["version"]) for p in summary["packages"] if p["group"] == "runtime"}
-        self.assertEqual(runtime["omarchy"], ("omarchy", "4.5.0-1"))
-        self.assertEqual(runtime["omarchy-settings"], ("omarchy-settings", "4.5.0-1"))
+        self.assertEqual(runtime["collie-desktop"], ("collie-desktop", "4.5.0-1"))
+        self.assertEqual(runtime["collie-settings"], ("collie-settings", "4.5.0-1"))
 
     def test_the_stable_lane_refuses_a_runtime_that_is_not_its_tag(self):
         database, sha256 = fixtures.make_channel(self.work / "stable", self.channel, lane="stable",
-                                                 versions={"omarchy": "4.5.0rc3-1", "omarchy-settings": "4.5.0rc3-1"})
+                                                 versions={"collie-desktop": "4.5.0rc3-1", "collie-settings": "4.5.0rc3-1"})
         with self.assertRaisesRegex(ValueError, "is not the release v4.5.0"):
             channel_set.snapshot(database, sha256, "stable", self.work / "stable/packages", self.work / "set",
                                  self.trust, release_tag=fixtures.STABLE_RELEASE)
@@ -325,13 +325,13 @@ class ChannelSetTest(unittest.TestCase):
                 self.work = Path(tempfile.mkdtemp(dir=self.base))
                 database, sha256 = fixtures.make_channel(
                     self.work / lane, self.channel, lane=lane,
-                    versions={"omarchy": runtime_ver, "omarchy-settings": settings_ver},
+                    versions={"collie-desktop": runtime_ver, "collie-settings": settings_ver},
                 )
                 summary = channel_set.snapshot(database, sha256, lane, self.work / lane / "packages",
                                                self.work / "set", self.trust, release_tag=tag)
                 runtime = {p["role"]: p["version"] for p in summary["packages"] if p["group"] == "runtime"}
-                self.assertEqual(runtime["omarchy"], runtime_ver)
-                self.assertEqual(runtime["omarchy-settings"], settings_ver)
+                self.assertEqual(runtime["collie-desktop"], runtime_ver)
+                self.assertEqual(runtime["collie-settings"], settings_ver)
 
     def test_mismatched_desktop_pkgver_or_epoch_is_refused(self):
         cases = (
@@ -341,26 +341,26 @@ class ChannelSetTest(unittest.TestCase):
         for label, runtime_ver, settings_ver in cases:
             with self.subTest(label=label):
                 self.work = Path(tempfile.mkdtemp(dir=self.base))
-                database, sha256 = self.snapshot(versions={"omarchy": runtime_ver, "omarchy-settings": settings_ver})
+                database, sha256 = self.snapshot(versions={"collie-desktop": runtime_ver, "collie-settings": settings_ver})
                 self.refused("mixed desktop versions", database, sha256)
 
     def test_exact_and_contradictory_settings_pins_under_split_pkgrel(self):
         for label, deps, should_pass in (
-            ("exact matching pin", ["omarchy-settings=4.5.0-3"], True),
-            ("stale exact pin", ["omarchy-settings=4.5.0-1"], False),
-            ("contradictory dual pin", ["omarchy-settings", "omarchy-settings=4.5.0-1"], False),
+            ("exact matching pin", ["collie-settings=4.5.0-3"], True),
+            ("stale exact pin", ["collie-settings=4.5.0-1"], False),
+            ("contradictory dual pin", ["collie-settings", "collie-settings=4.5.0-1"], False),
         ):
             with self.subTest(label=label):
                 self.work = Path(tempfile.mkdtemp(dir=self.base))
                 original = fixtures.write_archive
                 fixtures.write_archive = (
                     lambda path, name, version, files, d, arch="aarch64":
-                    original(path, name, version, files, deps if name == "omarchy" else d, arch)
+                    original(path, name, version, files, deps if name == "collie-desktop" else d, arch)
                 )
                 try:
                     database, sha256 = fixtures.make_channel(
                         self.work / "stable", self.channel, lane="stable",
-                        versions={"omarchy": "4.5.0-1", "omarchy-settings": "4.5.0-3"},
+                        versions={"collie-desktop": "4.5.0-1", "collie-settings": "4.5.0-3"},
                     )
                 finally:
                     fixtures.write_archive = original
@@ -381,31 +381,31 @@ class ChannelSetTest(unittest.TestCase):
 
     def test_the_rc_lane_takes_the_clean_runtime_of_its_release(self):
         # The rc database also lists an old -dev pair, as the real one does; it is never chosen.
-        database, sha256 = self.rc_snapshot(extra=[("omarchy-dev", "4.0.0.r7195.g3ac4365-1"),
-                                                   ("omarchy-settings-dev", "4.0.0.r7195.g3ac4365-1")])
+        database, sha256 = self.rc_snapshot(extra=[("collie-desktop-dev", "4.0.0.r7195.g3ac4365-1"),
+                                                   ("collie-settings-dev", "4.0.0.r7195.g3ac4365-1")])
         summary = self.freeze_rc(database, sha256)
-        self.assertEqual(summary["set"], f"omarchy-rc-{sha256[:12]}")
+        self.assertEqual(summary["set"], f"collie-rc-{sha256[:12]}")
         self.assertEqual(summary["channel"], "rc")
         runtime = {p["role"]: (p["name"], p["version"]) for p in summary["packages"] if p["group"] == "runtime"}
-        self.assertEqual(runtime["omarchy"], ("omarchy", "4.5.0rc2-1"))
-        self.assertEqual(runtime["omarchy-settings"], ("omarchy-settings", "4.5.0rc2-1"))
-        self.assertFalse({p["name"] for p in summary["packages"]} & {"omarchy-dev", "omarchy-settings-dev"})
+        self.assertEqual(runtime["collie-desktop"], ("collie-desktop", "4.5.0rc2-1"))
+        self.assertEqual(runtime["collie-settings"], ("collie-settings", "4.5.0rc2-1"))
+        self.assertFalse({p["name"] for p in summary["packages"]} & {"collie-desktop-dev", "collie-settings-dev"})
         self.assertEqual(set(channel_set.files(database, "rc", self.trust)), {p["filename"] for p in summary["packages"]})
 
     def test_the_rc_lane_refuses_edges_runtime(self):
         database, sha256 = self.snapshot()
-        with self.assertRaisesRegex(ValueError, "the channel database does not list omarchy$"):
+        with self.assertRaisesRegex(ValueError, "the channel database does not list collie-desktop$"):
             channel_set.snapshot(database, sha256, "rc", self.work / "edge/packages", self.work / "set", self.trust,
                                  release_tag=fixtures.RC_RELEASE)
 
     def test_the_rc_lane_takes_a_final_tag_only_with_the_final_runtime(self):
         database, sha256 = fixtures.make_channel(self.work / "rc", self.channel, lane="rc",
-                                                 versions={"omarchy": "4.5.0-1", "omarchy-settings": "4.5.0-1"})
+                                                 versions={"collie-desktop": "4.5.0-1", "collie-settings": "4.5.0-1"})
         summary = channel_set.snapshot(database, sha256, "rc", self.work / "rc/packages", self.work / "set",
                                        self.trust, release_tag="v4.5.0")
-        self.assertEqual(summary["set"], f"omarchy-rc-{sha256[:12]}")
-        self.assertEqual(channel_set.lane_inputs("rc", "v4.5.0")["OMARCHY_MIRROR"], "rc")
-        self.assertEqual(channel_set.lane_inputs("rc", "v4.5.0")["OMARCHY_IMAGE_REF"], "v4.5.0")
+        self.assertEqual(summary["set"], f"collie-rc-{sha256[:12]}")
+        self.assertEqual(channel_set.lane_inputs("rc", "v4.5.0")["COLLIE_MIRROR"], "rc")
+        self.assertEqual(channel_set.lane_inputs("rc", "v4.5.0")["COLLIE_IMAGE_REF"], "v4.5.0")
         rc2, rc2_sha256 = fixtures.make_channel(self.work / "rc2", self.channel, lane="rc")
         with self.assertRaisesRegex(ValueError, "is not the release v4.5.0"):
             channel_set.snapshot(rc2, rc2_sha256, "rc", self.work / "rc2/packages", self.work / "set2",
@@ -420,7 +420,7 @@ class ChannelSetTest(unittest.TestCase):
 
     def test_the_rc_runtime_must_be_its_tags_release(self):
         database, sha256 = self.rc_snapshot()
-        with self.assertRaisesRegex(ValueError, "omarchy 4.5.0rc2-1 is not the release v4.5.0-rc3"):
+        with self.assertRaisesRegex(ValueError, "collie-desktop 4.5.0rc2-1 is not the release v4.5.0-rc3"):
             self.freeze_rc(database, sha256, "v4.5.0-rc3")
         self.assertFalse((self.work / "set/import.json").exists(), "nothing is frozen for another release")
 
@@ -439,10 +439,10 @@ class ChannelSetTest(unittest.TestCase):
 
     def test_each_lane_takes_its_runtime_from_its_own_policy_entry(self):
         # The edge database also lists the clean pair: edge still takes only its -dev one.
-        database, sha256 = self.snapshot(extra=[("omarchy", "4.5.0rc2-1"), ("omarchy-settings", "4.5.0rc2-1")])
+        database, sha256 = self.snapshot(extra=[("collie-desktop", "4.5.0rc2-1"), ("collie-settings", "4.5.0rc2-1")])
         names = {p["role"]: p["name"] for p in self.freeze(database, sha256)["packages"] if "role" in p}
-        self.assertEqual(names["omarchy"], "omarchy-dev")
-        self.assertEqual(names["omarchy-settings"], "omarchy-settings-dev")
+        self.assertEqual(names["collie-desktop"], "collie-desktop-dev")
+        self.assertEqual(names["collie-settings"], "collie-settings-dev")
 
     def test_the_edge_set_records_exactly_what_it_did_before_lanes(self):
         database, sha256 = self.snapshot()
@@ -456,10 +456,10 @@ class ChannelSetTest(unittest.TestCase):
         self.assertEqual(set(summary), {"schema", "kind", "set", "candidate_only", "channel", "source_commit",
                                         "signer", "database_sha256", "manifest_sha256", "set_sha256", "packages",
                                         "boot_loader"})
-        self.assertEqual(summary["set"], f"omarchy-edge-{sha256[:12]}")
+        self.assertEqual(summary["set"], f"collie-edge-{sha256[:12]}")
         roles = {p["name"]: p.get("role") for p in summary["packages"] if p["group"] == "runtime"}
-        self.assertEqual(roles, {"omarchy-dev": "omarchy", "omarchy-settings-dev": "omarchy-settings",
-                                 "omarchy-mac": "omarchy-mac", "omarchy-mac-boot": "omarchy-mac-boot"})
+        self.assertEqual(roles, {"collie-desktop-dev": "collie-desktop", "collie-settings-dev": "collie-settings",
+                                 "collie-mac": "collie-mac", "collie-mac-boot": "collie-mac-boot"})
 
     def test_the_candidate_import_never_accepts_the_channel_key(self):
         receipt = fixtures.make_set(self.work / "set-dir", self.candidate, key_signer=self.channel)
@@ -491,7 +491,7 @@ class ChannelSetTest(unittest.TestCase):
 
 
 class ChannelTrustTest(unittest.TestCase):
-    def test_the_policy_pins_the_omarchy_package_key(self):
+    def test_the_policy_pins_the_collie_package_key(self):
         policy, channel = channel_set.load_policy()
         listing = subprocess.check_output(["gpg", "--batch", "--show-keys", "--with-colons",
                                            str(ROOT / "builder/keys/omarchy-repository.gpg")], text=True,
@@ -514,37 +514,37 @@ class ChannelTrustTest(unittest.TestCase):
 
     def test_a_lane_names_its_install_contract_inputs(self):
         self.assertEqual(channel_set.lane_inputs("edge"), {
-            "OMARCHY_MIRROR": "edge",
-            "OMARCHY_RUNTIME_PACKAGE": "omarchy-dev",
-            "OMARCHY_SETTINGS_PACKAGE": "omarchy-settings-dev",
-            "OMARCHY_IMAGE_REF": "edge",
+            "COLLIE_MIRROR": "edge",
+            "COLLIE_RUNTIME_PACKAGE": "collie-desktop-dev",
+            "COLLIE_SETTINGS_PACKAGE": "collie-settings-dev",
+            "COLLIE_IMAGE_REF": "edge",
         })
         result = self.lane("edge")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout, "OMARCHY_MIRROR=edge\nOMARCHY_RUNTIME_PACKAGE=omarchy-dev\n"
-                                        "OMARCHY_SETTINGS_PACKAGE=omarchy-settings-dev\nOMARCHY_IMAGE_REF=edge\n")
+        self.assertEqual(result.stdout, "COLLIE_MIRROR=edge\nCOLLIE_RUNTIME_PACKAGE=collie-desktop-dev\n"
+                                        "COLLIE_SETTINGS_PACKAGE=collie-settings-dev\nCOLLIE_IMAGE_REF=edge\n")
 
     def test_the_stable_lane_bakes_its_final_tag_as_the_image_ref(self):
         self.assertEqual(channel_set.lane_inputs("stable", "v4.5.0"), {
-            "OMARCHY_MIRROR": "stable",
-            "OMARCHY_RUNTIME_PACKAGE": "omarchy",
-            "OMARCHY_SETTINGS_PACKAGE": "omarchy-settings",
-            "OMARCHY_IMAGE_REF": "v4.5.0",
+            "COLLIE_MIRROR": "stable",
+            "COLLIE_RUNTIME_PACKAGE": "collie-desktop",
+            "COLLIE_SETTINGS_PACKAGE": "collie-settings",
+            "COLLIE_IMAGE_REF": "v4.5.0",
         })
         self.assertEqual(self.lane("stable").stderr, "channel_set: the stable lane needs a release tag\n")
         self.assertIn("unknown lane beta", self.lane("beta").stderr)
 
     def test_the_rc_lane_bakes_its_release_tag_as_the_image_ref(self):
         self.assertEqual(channel_set.lane_inputs("rc", "v4.5.0-rc2"), {
-            "OMARCHY_MIRROR": "rc",
-            "OMARCHY_RUNTIME_PACKAGE": "omarchy",
-            "OMARCHY_SETTINGS_PACKAGE": "omarchy-settings",
-            "OMARCHY_IMAGE_REF": "v4.5.0-rc2",
+            "COLLIE_MIRROR": "rc",
+            "COLLIE_RUNTIME_PACKAGE": "collie-desktop",
+            "COLLIE_SETTINGS_PACKAGE": "collie-settings",
+            "COLLIE_IMAGE_REF": "v4.5.0-rc2",
         })
         result = self.lane("rc", "--release-tag", "v4.5.0-rc2")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout, "OMARCHY_MIRROR=rc\nOMARCHY_RUNTIME_PACKAGE=omarchy\n"
-                                        "OMARCHY_SETTINGS_PACKAGE=omarchy-settings\nOMARCHY_IMAGE_REF=v4.5.0-rc2\n")
+        self.assertEqual(result.stdout, "COLLIE_MIRROR=rc\nCOLLIE_RUNTIME_PACKAGE=collie-desktop\n"
+                                        "COLLIE_SETTINGS_PACKAGE=collie-settings\nCOLLIE_IMAGE_REF=v4.5.0-rc2\n")
 
     def test_release_tags_are_checked_against_their_lane(self):
         for lane, tag, message in (("rc", None, "the rc lane needs a release tag"),
@@ -570,7 +570,7 @@ class ChannelTrustTest(unittest.TestCase):
                               ("no lane", {}),
                               ("an unknown lane", {"beta": {"runtime_packages": EDGE_RUNTIME}}),
                               ("a lane without its runtime", {"edge": {}}),
-                              ("a runtime missing a role", {"edge": {"runtime_packages": {"omarchy": "omarchy-dev"}}}),
+                              ("a runtime missing a role", {"edge": {"runtime_packages": {"collie-desktop": "collie-desktop-dev"}}}),
                               ("a lane with an extra input", {"edge": {"runtime_packages": EDGE_RUNTIME,
                                                                        "mirror": "rc"}})):
             with self.subTest(defect=defect), tempfile.TemporaryDirectory() as directory:

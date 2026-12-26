@@ -119,7 +119,7 @@ record_body() {
 declare -A alarm_db=()
 
 # LANE's install-contract inputs for the release tag TAG, if any
-# (OMARCHY_MIRROR=... lines), or the reason the trust policy refuses them.
+# (COLLIE_MIRROR=... lines), or the reason the trust policy refuses them.
 lane_inputs() {
   python3 "$ROOT/builder/channel_set.py" lane --lane "$1" ${2:+--release-tag "$2"}
 }
@@ -198,7 +198,7 @@ load_record() {
   # is named for its channel and the database it was resolved from.
   if [[ -n ${channel_set:-} ]]; then
     [[ -z ${candidate_set:-}${candidate_source_commit:-}${candidate_signer:-}${candidate_receipt:-}${candidate_manifest:-} &&
-      $channel_set == "omarchy-$omarchy_channel-${omarchy_db:0:12}" &&
+      $channel_set == "collie-$omarchy_channel-${omarchy_db:0:12}" &&
       ${channel_signer:-} =~ ^[0-9A-F]{40}$ && ${channel_manifest:-} =~ $hex ]] || fail "$file is not an inputs record"
   else
     [[ -z ${channel_signer:-}${channel_manifest:-} &&
@@ -400,7 +400,7 @@ case $mode in
     fi
     omarchy_channel=$channel
     # shellcheck disable=SC2059
-    [[ -n $omarchy_server ]] || printf -v omarchy_server "$DEFAULT_OMARCHY_SERVER" "$(sed -n 's/^OMARCHY_MIRROR=//p' <<<"$contract")"
+    [[ -n $omarchy_server ]] || printf -v omarchy_server "$DEFAULT_OMARCHY_SERVER" "$(sed -n 's/^COLLIE_MIRROR=//p' <<<"$contract")"
     if [[ -z $alarm_server && $channel == rc ]]; then
       alarm_server=$RC_ALARM_SERVER
     elif [[ -z $alarm_server && $channel == stable ]]; then

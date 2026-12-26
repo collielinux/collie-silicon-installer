@@ -210,7 +210,7 @@ for archive in "$work"/channel/edge/packages/*.pkg.tar.*; do
   printf 'signature\n' >"$work/cache/pkg/${archive##*/}.sig"
 done
 channel_record() {
-  record | awk -v set="omarchy-edge-${channel_db:0:12}" -v db="$channel_db" -v manifest="$(hex 8)" '
+  record | awk -v set="collie-edge-${channel_db:0:12}" -v db="$channel_db" -v manifest="$(hex 8)" '
     /^candidate_set=/ { print "channel_set=" set; print "channel_signer=40DFB630FF42BCFFB047046CF0134EE680CAC571";
       print "channel_manifest_sha256=" manifest; next }
     /^candidate_/ { next }
@@ -224,8 +224,8 @@ pass "a canonical channel record checks"
 refuse "a channel record that also names a candidate set" \
   awk '{ print } /^resolved_at=/ { print "candidate_set=apple-test-fixture" }' "$work/channel-inputs"
 refuse "a channel set named for another database" \
-  sed "s/^channel_set=.*/channel_set=omarchy-edge-$(hex 0 | cut -c1-12)/" "$work/channel-inputs"
-refuse "a channel set named for another channel" sed 's/^channel_set=omarchy-edge-/channel_set=omarchy-rc-/' "$work/channel-inputs"
+  sed "s/^channel_set=.*/channel_set=collie-edge-$(hex 0 | cut -c1-12)/" "$work/channel-inputs"
+refuse "a channel set named for another channel" sed 's/^channel_set=collie-edge-/channel_set=collie-rc-/' "$work/channel-inputs"
 refuse "a lowercase channel signer" \
   sed 's/^channel_signer=.*/channel_signer=40dfb630ff42bcffb047046cf0134ee680cac571/' "$work/channel-inputs"
 refuse "a channel record without its manifest digest" sed '/^channel_manifest_sha256=/d' "$work/channel-inputs"
@@ -296,7 +296,7 @@ for archive in "$work"/aurora/edge/packages/*.pkg.tar.*; do
   cp "$archive" "$work/cache/pkg/"
   printf 'signature\n' >"$work/cache/pkg/${archive##*/}.sig"
 done
-sed -e "s/channel_set=.*/channel_set=omarchy-edge-${aurora_db:0:12}/" \
+sed -e "s/channel_set=.*/channel_set=collie-edge-${aurora_db:0:12}/" \
   -e "s/omarchy_db_sha256=.*/omarchy_db_sha256=$aurora_db/" "$work/channel-inputs" >"$work/aurora-fetch-inputs"
 mkdir "$work/aurora-packages"
 "$BASH" "$inputs" packages "$work/aurora-fetch-inputs" "$work/aurora-packages" --cache "$work/cache" || fail "Aurora packages fetch"

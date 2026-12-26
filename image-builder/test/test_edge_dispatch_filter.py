@@ -53,24 +53,24 @@ def template(order) -> bytes:
 
 
 def make_edge(directory: Path, order=EDGE_ORDER, template_text=None) -> tuple[Path, Path, Path]:
-    """An edge snapshot whose omarchy-settings-dev ships TEMPLATE_TEXT (default: one naming ORDER) as
+    """An edge snapshot whose collie-settings-dev ships TEMPLATE_TEXT (default: one naming ORDER) as
     its pacman-edge.conf. The fixture runtime's lists: base hyprland, aarch64 zram-generator, Apple
-    omarchy-mac and omarchy-mac-boot, x86_64-only obs-studio. omarchy-dev depends on walker>=2, walker
-    on elephant and libthing>=3, omarchy-mac-boot on omarchy (which omarchy-dev provides), elephant on
-    the virtual vulkan-driver; omarchy-mac provides limine-snapper-sync, which the builder still
+    collie-mac and collie-mac-boot, x86_64-only obs-studio. collie-desktop-dev depends on walker>=2, walker
+    on elephant and libthing>=3, collie-mac-boot on collie (which collie-desktop-dev provides), elephant on
+    the virtual vulkan-driver; collie-mac provides limine-snapper-sync, which the builder still
     installs as a target. Returns the database, the runtime archive and the settings archive."""
     extra = [("walker", "2.17.2-1"), ("elephant", "2.0-1"), ("zram-generator", "1.2-1"), ("libthing", "2.0-1"),
              ("hyprland", "0.56.2-5"), ("obs-studio", "32.2.2-1"), ("claude-code", "2.1.296-1"),
-             ("omarchy", "4.0.4-2"), ("limine-snapper-sync", "1.32.1-2"), ("nvidia-utils", "615.71.09-1")]
+             ("collie-desktop", "4.0.4-2"), ("limine-snapper-sync", "1.32.1-2"), ("nvidia-utils", "615.71.09-1")]
     contents = fixtures.channel_contents()
     if template_text is not False:
-        contents["omarchy-settings"][edge_filter.TEMPLATE.format(channel="edge")] = (
+        contents["collie-settings"][edge_filter.TEMPLATE.format(channel="edge")] = (
             template_text if template_text is not None else template(order))
 
     def edit(name, text):
-        if name == "omarchy-mac":
+        if name == "collie-mac":
             return text + "%PROVIDES%\nlimine-snapper-sync\n\n"
-        return text.replace("%DEPENDS%\n", "%DEPENDS%\nwalker>=2\n") if name == "omarchy-dev" else text
+        return text.replace("%DEPENDS%\n", "%DEPENDS%\nwalker>=2\n") if name == "collie-desktop-dev" else text
 
     database, _ = fixtures.make_channel(directory, None, contents=contents, extra=extra, unsigned=SET_NAMES,
                                         entry_edit=edit)
@@ -82,11 +82,11 @@ def make_edge(directory: Path, order=EDGE_ORDER, template_text=None) -> tuple[Pa
         desc.write_text(desc.read_text() + addition + "\n")
     subprocess.run(["bsdtar", "-czf", str(database), "-C", str(entries), *sorted(e.name for e in entries.iterdir())],
                    check=True)
-    runtime_version = fixtures.CHANNEL_VERSIONS["omarchy"]
-    settings_version = fixtures.CHANNEL_VERSIONS["omarchy-settings"]
+    runtime_version = fixtures.CHANNEL_VERSIONS["collie-desktop"]
+    settings_version = fixtures.CHANNEL_VERSIONS["collie-settings"]
     packages = directory / "packages"
-    return (database, packages / f"omarchy-dev-{runtime_version}-aarch64.pkg.tar.xz",
-            packages / f"omarchy-settings-dev-{settings_version}-aarch64.pkg.tar.xz")
+    return (database, packages / f"collie-desktop-dev-{runtime_version}-aarch64.pkg.tar.xz",
+            packages / f"collie-settings-dev-{settings_version}-aarch64.pkg.tar.xz")
 
 
 class EdgeDispatchFilterTest(unittest.TestCase):
@@ -98,7 +98,7 @@ class EdgeDispatchFilterTest(unittest.TestCase):
         cls.database, cls.runtime, cls.settings = make_edge(cls.base / "edge")
         cls.last = make_edge(cls.base / "edge-last", LAST_ORDER)
         # Arch Linux ARM's extra carries hyprland, a vulkan-driver of its own, a walker too old for
-        # omarchy-dev, a libthing new enough for walker and a provider of zram-generator.
+        # collie-desktop-dev, a libthing new enough for walker and a provider of zram-generator.
         cls.repos = cls.base / "repos"
         cls.repos.mkdir()
         write_repo(cls.repos / "extra.db", {"hyprland": {}, "mesa": {"provides": ["vulkan-driver"]},
@@ -126,8 +126,8 @@ class EdgeDispatchFilterTest(unittest.TestCase):
     def test_a_channel_set_package_is_relevant(self):
         # The unified image's set: the runtime and every Aurora boot and support package.
         for name in ("linux-aurora", "aura", "m1n1-aurora", "uboot-aurora", "aurora-audio", "alsa-ucm-conf-aurora", "speakerguardd",
-                     "omarchy-aurora-firmware", "mesa-aurora", "vulkan-aurora", "aurora-bless", "omarchy-dev",
-                     "omarchy-settings-dev", "omarchy-mac", "omarchy-mac-boot"):
+                     "omarchy-aurora-firmware", "mesa-aurora", "vulkan-aurora", "aurora-bless", "collie-desktop-dev",
+                     "collie-settings-dev", "collie-mac", "collie-mac-boot"):
             decision = self.decide(name, "claude-code")
             self.assertTrue(decision["relevant"], name)
             self.assertEqual(decision["matched"], [name])
@@ -155,13 +155,13 @@ class EdgeDispatchFilterTest(unittest.TestCase):
         self.assertFalse(self.decide()["relevant"], "an empty publish")
 
     def test_a_package_the_runtime_already_provides_is_not(self):
-        self.assertFalse(self.decide("omarchy")["relevant"], "omarchy-dev provides omarchy")
+        self.assertFalse(self.decide("collie-desktop")["relevant"], "collie-desktop-dev provides collie")
 
     def test_the_runtime_template_orders_the_repositories(self):
         self.assertEqual(self.decide()["repository_order"], list(EDGE_ORDER))
         self.assertEqual(self.decide(edge=self.last)["repository_order"], list(LAST_ORDER))
 
-    def test_a_package_both_omarchy_and_alarm_carry_is_omarchys_on_edge(self):
+    def test_a_package_both_collie_and_alarm_carry_is_collies_on_edge(self):
         decision = self.decide("hyprland", "nvidia-utils")
         self.assertEqual(decision["matched"], ["hyprland", "nvidia-utils"],
                          "[omarchy] comes first: its hyprland, and its vulkan-driver provider")
@@ -172,7 +172,7 @@ class EdgeDispatchFilterTest(unittest.TestCase):
         self.assertEqual(extra["mesa"]["PROVIDES"], ["vulkan-driver"])
         self.assertEqual(extra["libthing"]["VERSION"], ["3.0-1"])
 
-    def test_with_omarchy_last_an_earlier_repository_wins(self):
+    def test_with_collie_last_an_earlier_repository_wins(self):
         self.assertFalse(self.decide("hyprland", edge=self.last)["relevant"], "extra's hyprland")
         self.assertFalse(self.decide("nvidia-utils", edge=self.last)["relevant"], "extra's mesa provides first")
 
@@ -198,11 +198,11 @@ class EdgeDispatchFilterTest(unittest.TestCase):
 
     def test_the_template_is_the_one_build_mac_image_reads(self):
         builder = (ROOT / "bin/build-mac-image").read_text()
-        self.assertIn("template=usr/share/omarchy/default/pacman/aarch64-apple/pacman-$(field omarchy_channel).conf",
+        self.assertIn("template=usr/share/collie/default/pacman/aarch64-apple/pacman-$(field omarchy_channel).conf",
                       builder)
-        self.assertIn("archive=$candidates/$(candidate_archive omarchy-settings)", builder)
+        self.assertIn("archive=$candidates/$(candidate_archive collie-settings)", builder)
         self.assertEqual(edge_filter.TEMPLATE,
-                         "usr/share/omarchy/default/pacman/aarch64-apple/pacman-{channel}.conf")
+                         "usr/share/collie/default/pacman/aarch64-apple/pacman-{channel}.conf")
         self.assertIn("repository_order=(" + " ".join(EDGE_ORDER) + ")", builder)
 
     def test_without_the_other_repositories_it_over_matches(self):
@@ -218,12 +218,12 @@ class EdgeDispatchFilterTest(unittest.TestCase):
 
     def test_versions_decide_which_repository_a_dependency_comes_from(self):
         decision = self.decide("walker", edge=self.last)
-        self.assertEqual(decision["matched"], ["walker"], "extra's walker 1.0 does not meet omarchy-dev's walker>=2")
+        self.assertEqual(decision["matched"], ["walker"], "extra's walker 1.0 does not meet collie-desktop-dev's walker>=2")
         self.assertFalse(self.decide("libthing")["relevant"],
-                         "omarchy comes first, but its libthing 2.0 does not meet walker's libthing>=3")
-        self.assertEqual(self.decide("libthing", edge=self.last)["matched"], [], "nor with omarchy last")
+                         "collie comes first, but its libthing 2.0 does not meet walker's libthing>=3")
+        self.assertEqual(self.decide("libthing", edge=self.last)["matched"], [], "nor with collie last")
         self.assertEqual(self.decide("zram-generator")["matched"], ["zram-generator"],
-                         "a literal name in omarchy wins over an earlier repository's provider")
+                         "a literal name in collie wins over an earlier repository's provider")
         self.assertEqual(self.decide("limine-snapper-sync")["matched"], ["limine-snapper-sync"],
                          "a target is installed even when a chosen package provides its name")
 
@@ -233,12 +233,12 @@ class EdgeDispatchFilterTest(unittest.TestCase):
                     "GROUPS": list(groups)}
         early = {"lib": entry("1.0-1"), "virt-old": entry("1-1", provides=["virt=1.0"]),
                  "tool": entry("1-1", provides=["thing"])}
-        omarchy = {"app": entry("1-1", depends=["lib>=2", "virt>=2", "unversioned-virt"]),
+        collie = {"app": entry("1-1", depends=["lib>=2", "virt>=2", "unversioned-virt"]),
                    "lib": entry("2.1-1"), "virt-new": entry("1-1", provides=["virt=2.5"]),
                    "plain": entry("1-1", provides=["unversioned-virt"]),
                    "member-a": entry("1-1", groups=["grp"]), "member-b": entry("1-1", groups=["grp"]),
                    "thing": entry("1-1")}
-        chosen = edge_filter.resolve([("extra", early), ("omarchy", omarchy)], [], ["app", "grp", "thing"])
+        chosen = edge_filter.resolve([("extra", early), ("omarchy", collie)], [], ["app", "grp", "thing"])
         from_omarchy = sorted(n for r, n in chosen if r == "omarchy")
         self.assertEqual(from_omarchy, ["app", "lib", "member-a", "member-b", "plain", "thing", "virt-new"])
         self.assertNotIn(("extra", "lib"), chosen)
@@ -247,9 +247,9 @@ class EdgeDispatchFilterTest(unittest.TestCase):
     def test_a_package_does_not_meet_dependencies_inside_its_own_subtree(self):
         def entry(provides=(), depends=()):
             return {"VERSION": ["1-1"], "PROVIDES": list(provides), "DEPENDS": list(depends), "GROUPS": []}
-        omarchy = {"app": entry(depends=["x"]), "provider": entry(provides=["v"])}
+        collie = {"app": entry(depends=["x"]), "provider": entry(provides=["v"])}
         extra = {"x": entry(provides=["v"], depends=["y"]), "y": entry(depends=["v"])}
-        chosen = edge_filter.resolve([("omarchy", omarchy), ("extra", extra)], [], ["app"])
+        chosen = edge_filter.resolve([("omarchy", collie), ("extra", extra)], [], ["app"])
         self.assertIn(("omarchy", "provider"), chosen, "x is not in the transaction yet when y needs v")
 
     def test_vercmp_orders_versions_as_pacman_does(self):
@@ -287,7 +287,7 @@ class EdgeDispatchFilterTest(unittest.TestCase):
             edge_filter.decide(self.database, self.runtime, self.settings, broken, self.repos)
 
     def test_a_runtime_archive_the_database_does_not_list_is_refused(self):
-        for runtime, settings, name in ((True, False, "omarchy-dev"), (False, True, "omarchy-settings-dev")):
+        for runtime, settings, name in ((True, False, "collie-desktop-dev"), (False, True, "collie-settings-dev")):
             other = self.base / f"tampered-{name}.pkg.tar.xz"
             other.write_bytes((self.runtime if runtime else self.settings).read_bytes() + b"tampered")
             with self.subTest(name), self.assertRaisesRegex(ValueError, f"not the {name} archive"):
@@ -306,8 +306,8 @@ class EdgeDispatchFilterTest(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(), [
-            f"omarchy {self.runtime.name} {fixtures.candidate_set.digest(self.runtime)}",
-            f"omarchy-settings {self.settings.name} {fixtures.candidate_set.digest(self.settings)}"])
+            f"collie-desktop {self.runtime.name} {fixtures.candidate_set.digest(self.runtime)}",
+            f"collie-settings {self.settings.name} {fixtures.candidate_set.digest(self.settings)}"])
         result = subprocess.run([sys.executable, str(FILTER), "decide", "--db", str(self.database), "--runtime",
                                  str(self.runtime), "--settings", str(self.settings), "--payload",
                                  str(self.payload("walker")), "--repos", str(self.repos)], capture_output=True, text=True)

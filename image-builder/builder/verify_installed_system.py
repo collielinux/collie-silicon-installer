@@ -7,7 +7,7 @@ first use:
 
 - a build-only repository or file:// server left in pacman.conf broke them too;
 - a SigLevel with TrustAll lets pacman install packages signed by keys nobody
-  trusts, which the unsigned [omarchy-aarch64] fork repository relied on;
+  trusts, which the unsigned [collie-aarch64] fork repository relied on;
 - speakersafetyd left disabled keeps the built-in speakers silent;
 - without alsa-ucm-conf-asahi and asahi-audio the default sink is
   stereo-fallback, not the model's DSP convolver;
@@ -31,21 +31,21 @@ import re
 import sys
 from pathlib import Path
 
-# [aur] is not required: ALARM's [aur] carries none of Omarchy's packages, and
+# [aur] is not required: ALARM's [aur] carries none of Collie's packages, and
 # the runtime's templates may leave it out.
 REQUIRED_PACMAN_SECTIONS = ("core", "extra", "alarm", "omarchy")
 # Repositories an image must never be left pointing at: the mx-mac fork's
 # channels, the builder's own candidate repository and asahi-alarm, whose
 # packages omarchy-pkgs now builds.
-FORBIDDEN_PACMAN_SECTIONS = ("omarchy-aurora", "omarchy-aarch64", "omarchy-candidates", "asahi-alarm")
+FORBIDDEN_PACMAN_SECTIONS = ("collie-aurora", "collie-aarch64", "collie-candidates", "asahi-alarm")
 REQUIRED_PACKAGES = (
     "linux-aurora",
     "m1n1-aurora",
     "uboot-asahi",
-    "omarchy",
-    "omarchy-settings",
-    "omarchy-mac",
-    "omarchy-mac-boot",
+    "collie-desktop",
+    "collie-settings",
+    "collie-mac",
+    "collie-mac-boot",
     "limine",
     "limine-mkinitcpio-hook",
     "limine-snapper-sync",
@@ -62,7 +62,7 @@ REQUIRED_PACKAGES = (
 )
 REQUIRED_MULTI_USER_UNITS = (
     "NetworkManager.service",
-    "omarchy-vendor-firmware.service",
+    "collie-vendor-firmware.service",
 )
 
 
@@ -180,7 +180,7 @@ BLUETOOTH_STEP = "install/hardware/bluetooth.sh"
 
 def deferred_steps(root: Path) -> list[str]:
     """The hardware steps an image queued for the Mac's first boot (omacom/omarchy-mac#528)."""
-    queue = root / "var/lib/omarchy/image/deferred-steps"
+    queue = root / "var/lib/collie/image/deferred-steps"
     if queue.is_symlink() or not queue.is_file():
         return []
     return queue.read_text(errors="replace").splitlines()
@@ -215,14 +215,14 @@ def check_enabled_units(verification: Verification, root: Path) -> None:
         else "bluetooth.service is not enabled",
     )
 
-    firmware_unit = system / "omarchy-vendor-firmware.service"
+    firmware_unit = system / "collie-vendor-firmware.service"
     firmware_text = firmware_unit.read_text(errors="replace") if firmware_unit.is_file() else ""
     verification.record(
         "unit-vendor-firmware-content",
         "/boot/efi/vendorfw/firmware.tar" in firmware_text,
         "vendor firmware unit extracts the ESP firmware archive"
         if "/boot/efi/vendorfw/firmware.tar" in firmware_text
-        else "omarchy-vendor-firmware.service is missing or does not reference vendorfw",
+        else "collie-vendor-firmware.service is missing or does not reference vendorfw",
     )
 
 
@@ -279,7 +279,7 @@ def installed_provides(root: Path) -> dict[str, set[str]]:
 
 def check_packages(verification: Verification, root: Path, runtime_packages: frozenset[str] = frozenset()) -> None:
     """RUNTIME_PACKAGES are the image's runtime named apart from their role (a
-    channel image's omarchy-dev provides omarchy): they fill the roles they
+    channel image's collie-desktop-dev provides collie): they fill the roles they
     provide and are not stray development packages. No other package fills a
     required name by providing it."""
     packages = installed_provides(root)
@@ -294,8 +294,8 @@ def check_packages(verification: Verification, root: Path, runtime_packages: fro
         f"all {len(REQUIRED_PACKAGES)} required packages installed" if not missing
         else "missing packages: " + ", ".join(missing),
     )
-    legacy = sorted(({"linux-asahi", "omarchy-apple-boot", "omarchy-first-boot", "omarchy-dev",
-                      "omarchy-settings-dev", "asahi-alarm-keyring"} - runtime_packages) & installed)
+    legacy = sorted(({"linux-asahi", "collie-apple-boot", "collie-first-boot", "collie-desktop-dev",
+                      "collie-settings-dev", "asahi-alarm-keyring"} - runtime_packages) & installed)
     verification.record("packages-no-legacy", not legacy,
                         "no legacy or development package" if not legacy else "installed: " + ", ".join(legacy))
     versions = []
@@ -315,12 +315,12 @@ def check_packages(verification: Verification, root: Path, runtime_packages: fro
 
 
 def check_identity(verification: Verification, root: Path) -> None:
-    version_file = root / "usr/share/omarchy/version"
+    version_file = root / "usr/share/collie/version"
     version = version_file.read_text(errors="replace").strip() if version_file.is_file() else ""
     verification.record(
-        "omarchy-version",
-        version.startswith("4."),
-        f"Omarchy version {version}" if version else "version file is missing",
+        "collie-version",
+        re.match(r"\d+\.\d+\.\d+", version) is not None,
+        f"Collie version {version}" if version else "version file is missing",
     )
 
 

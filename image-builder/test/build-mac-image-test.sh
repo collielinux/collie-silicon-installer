@@ -45,28 +45,28 @@ field() {
 # ── repositories ───────────────────────────────────────────────────────────
 render_config /repos /cache >"$scratch/pacman.conf"
 sections=$(sed -n 's/^\[\(.*\)\]$/\1/p' "$scratch/pacman.conf" | paste -sd' ' -)
-[[ $sections == "options omarchy-candidates omarchy core extra alarm aur omarchy-aarch64" ]] ||
+[[ $sections == "options collie-candidates omarchy core extra alarm aur collie-aarch64" ]] ||
   fail "the candidate set is first, then the channel templates' order: $sections"
 pass "the candidate set comes first, then [omarchy] and Arch Linux ARM"
 
 files=$(grep -c '^Server = file://' "$scratch/pacman.conf")
-((files == 2)) && grep -Fxq 'Server = file:///repos/omarchy-candidates' "$scratch/pacman.conf" &&
-  grep -Fxq 'Server = file:///repos/omarchy-aarch64' "$scratch/pacman.conf" ||
+((files == 2)) && grep -Fxq 'Server = file:///repos/collie-candidates' "$scratch/pacman.conf" &&
+  grep -Fxq 'Server = file:///repos/collie-aarch64' "$scratch/pacman.conf" ||
   fail "only the candidate set and the empty fork repository are served from disk"
 grep -Fxq 'Server = https://pkgs.omarchy.org/edge/$arch' "$scratch/pacman.conf" &&
   grep -Fxq 'Server = https://ca.us.mirror.archlinuxarm.org/$arch/$repo' "$scratch/pacman.conf" ||
   fail "the remote servers are the record's"
-pass "only the set and the empty [omarchy-aarch64] come from disk; the rest from the record's servers"
+pass "only the set and the empty [collie-aarch64] come from disk; the rest from the record's servers"
 
 # ── package set ────────────────────────────────────────────────────────────
 candidates=$scratch/candidates
 mkdir -p "$candidates"
 cat >"$candidates/import.json" <<'EOF'
 {"packages": [
-  {"name": "omarchy", "version": "4.0.0-1", "filename": "omarchy-4.0.0-1-aarch64.pkg.tar.xz", "group": "runtime"},
-  {"name": "omarchy-settings", "version": "4.0.0-1", "filename": "s.pkg.tar.xz", "group": "runtime"},
-  {"name": "omarchy-mac", "version": "0.1.0-1", "filename": "m.pkg.tar.xz", "group": "runtime"},
-  {"name": "omarchy-mac-boot", "version": "20260921-10", "filename": "b.pkg.tar.xz", "group": "runtime"},
+  {"name": "collie-desktop", "version": "4.0.0-1", "filename": "collie-desktop-4.0.0-1-aarch64.pkg.tar.xz", "group": "runtime"},
+  {"name": "collie-settings", "version": "4.0.0-1", "filename": "s.pkg.tar.xz", "group": "runtime"},
+  {"name": "collie-mac", "version": "0.1.0-1", "filename": "m.pkg.tar.xz", "group": "runtime"},
+  {"name": "collie-mac-boot", "version": "20260921-10", "filename": "b.pkg.tar.xz", "group": "runtime"},
   {"name": "linux-aurora", "version": "7.0-1", "filename": "k.pkg.tar.zst", "group": "boot"},
   {"name": "m1n1-aurora", "version": "1.6.1.aurora20-3", "filename": "n.pkg.tar.zst", "group": "boot"},
   {"name": "uboot-aurora", "version": "2026.07-1", "filename": "u.pkg.tar.zst", "group": "boot"},
@@ -79,28 +79,28 @@ cat >"$candidates/import.json" <<'EOF'
   {"name": "aurora-bless", "version": "0.4-1", "filename": "bless.pkg.tar.zst", "group": "support"}
 ]}
 EOF
-[[ $(qualified uboot-aurora limine gum | paste -sd' ' -) == "omarchy-candidates/uboot-aurora limine gum" ]] ||
+[[ $(qualified uboot-aurora limine gum | paste -sd' ' -) == "collie-candidates/uboot-aurora limine gum" ]] ||
   fail "set packages are installed by their repository-qualified name"
 pass "a plain uboot-aurora request cannot resolve to another repository: set packages are qualified"
 
-# What omarchy-pkg-defaults composes before the Apple list: base, then aarch64 when the runtime ships it.
-mkdir -p "$scratch/runtime/usr/share/omarchy/install"
-printf '# Base\nhyprland\nzram-generator\n' >"$scratch/runtime/usr/share/omarchy/install/omarchy-base.packages"
-printf 'omarchy-mac\n' >"$scratch/runtime/usr/share/omarchy/install/omarchy-apple-silicon.packages"
-(cd "$scratch/runtime" && bsdtar -cJf "$candidates/omarchy-4.0.0-1-aarch64.pkg.tar.xz" usr)
+# What collie-pkg-defaults composes before the Apple list: base, then aarch64 when the runtime ships it.
+mkdir -p "$scratch/runtime/usr/share/collie/install"
+printf '# Base\nhyprland\nzram-generator\n' >"$scratch/runtime/usr/share/collie/install/collie-base.packages"
+printf 'collie-mac\n' >"$scratch/runtime/usr/share/collie/install/collie-apple-silicon.packages"
+(cd "$scratch/runtime" && bsdtar -cJf "$candidates/collie-desktop-4.0.0-1-aarch64.pkg.tar.xz" usr)
 [[ $(runtime_lists | paste -sd' ' -) == "hyprland zram-generator" ]] ||
   fail "a runtime without an aarch64 list composes the base list alone"
-printf '# aarch64\nzram-generator\n' >"$scratch/runtime/usr/share/omarchy/install/omarchy-aarch64.packages"
-(cd "$scratch/runtime" && bsdtar -cJf "$candidates/omarchy-4.0.0-1-aarch64.pkg.tar.xz" usr)
+printf '# aarch64\nzram-generator\n' >"$scratch/runtime/usr/share/collie/install/collie-aarch64.packages"
+(cd "$scratch/runtime" && bsdtar -cJf "$candidates/collie-desktop-4.0.0-1-aarch64.pkg.tar.xz" usr)
 [[ $(runtime_lists | paste -sd' ' -) == "hyprland zram-generator zram-generator" ]] ||
   fail "the aarch64 additions follow the base list"
-pass "the runtime's base list, then its aarch64 additions, as omarchy-pkg-defaults composes them"
+pass "the runtime's base list, then its aarch64 additions, as collie-pkg-defaults composes them"
 
 # The Apple list by the platform's name (omacom/omarchy e1b0e5e9b), else an older runtime's; never a
 # link, which bsdtar reads as empty.
-install_dir=$scratch/runtime/usr/share/omarchy/install
+install_dir=$scratch/runtime/usr/share/collie/install
 apple_layout() {
-  rm -f "$install_dir"/omarchy-apple*.packages "$install_dir"/omarchy-aarch64-apple.packages
+  rm -f "$install_dir"/collie-apple*.packages "$install_dir"/collie-aarch64-apple.packages
   while (($#)); do
     if [[ $2 == @* ]]; then
       ln -s "${2#@}" "$install_dir/$1"
@@ -109,28 +109,28 @@ apple_layout() {
     fi
     shift 2
   done
-  (cd "$scratch/runtime" && bsdtar -cJf "$candidates/omarchy-4.0.0-1-aarch64.pkg.tar.xz" usr)
+  (cd "$scratch/runtime" && bsdtar -cJf "$candidates/collie-desktop-4.0.0-1-aarch64.pkg.tar.xz" usr)
 }
 chosen_apple() {
   (fail() { builder_fail "$@"; }; read_apple_list && echo "${apple_names[*]}")
 }
-apple_layout omarchy-aarch64-apple.packages 'omarchy-mac omarchy-mac-boot'
-[[ $(chosen_apple) == "omarchy-mac omarchy-mac-boot" ]] || fail "an e1b0e5e9b runtime's omarchy-aarch64-apple.packages is the Apple list"
-apple_layout omarchy-apple-silicon.packages 'omarchy-mac wf-recorder'
-[[ $(chosen_apple) == "omarchy-mac wf-recorder" ]] || fail "a 5397950a2 runtime's omarchy-apple-silicon.packages is the Apple list"
-apple_layout omarchy-apple.packages omarchy-mac
-[[ $(chosen_apple) == omarchy-mac ]] || fail "an older runtime's omarchy-apple.packages is the Apple list"
-apple_layout omarchy-aarch64-apple.packages 'omarchy-mac omarchy-mac-boot' omarchy-apple-silicon.packages 'omarchy-mac wf-recorder'
-[[ $(chosen_apple) == "omarchy-mac omarchy-mac-boot" ]] || fail "the platform's name wins over apple-silicon"
-apple_layout omarchy-aarch64-apple.packages @omarchy-apple-silicon.packages omarchy-apple-silicon.packages 'omarchy-mac wf-recorder'
-[[ $(chosen_apple) == "omarchy-mac wf-recorder" ]] || fail "a link by the platform's name is passed over for the list it names"
-apple_layout omarchy-apple-silicon.packages 'omarchy-mac wf-recorder' omarchy-apple.packages omarchy-mac
-[[ $(chosen_apple) == "omarchy-mac wf-recorder" ]] || fail "apple-silicon wins over the oldest name when a runtime ships both"
-apple_layout omarchy-apple-silicon.packages 'omarchy-mac wf-recorder' omarchy-apple.packages @omarchy-apple-silicon.packages
-[[ $(chosen_apple) == "omarchy-mac wf-recorder" ]] || fail "a compatibility link beside the list changes nothing"
-apple_layout omarchy-apple.packages omarchy-mac omarchy-apple-silicon.packages @omarchy-apple.packages
-[[ $(chosen_apple) == omarchy-mac ]] || fail "a link by upstream's name is passed over for the list it names"
-pass "the Apple list is omarchy-aarch64-apple.packages, else omarchy-apple-silicon.packages, else omarchy-apple.packages, never a link"
+apple_layout collie-aarch64-apple.packages 'collie-mac collie-mac-boot'
+[[ $(chosen_apple) == "collie-mac collie-mac-boot" ]] || fail "an e1b0e5e9b runtime's collie-aarch64-apple.packages is the Apple list"
+apple_layout collie-apple-silicon.packages 'collie-mac wf-recorder'
+[[ $(chosen_apple) == "collie-mac wf-recorder" ]] || fail "a 5397950a2 runtime's collie-apple-silicon.packages is the Apple list"
+apple_layout collie-apple.packages collie-mac
+[[ $(chosen_apple) == collie-mac ]] || fail "an older runtime's collie-apple.packages is the Apple list"
+apple_layout collie-aarch64-apple.packages 'collie-mac collie-mac-boot' collie-apple-silicon.packages 'collie-mac wf-recorder'
+[[ $(chosen_apple) == "collie-mac collie-mac-boot" ]] || fail "the platform's name wins over apple-silicon"
+apple_layout collie-aarch64-apple.packages @collie-apple-silicon.packages collie-apple-silicon.packages 'collie-mac wf-recorder'
+[[ $(chosen_apple) == "collie-mac wf-recorder" ]] || fail "a link by the platform's name is passed over for the list it names"
+apple_layout collie-apple-silicon.packages 'collie-mac wf-recorder' collie-apple.packages collie-mac
+[[ $(chosen_apple) == "collie-mac wf-recorder" ]] || fail "apple-silicon wins over the oldest name when a runtime ships both"
+apple_layout collie-apple-silicon.packages 'collie-mac wf-recorder' collie-apple.packages @collie-apple-silicon.packages
+[[ $(chosen_apple) == "collie-mac wf-recorder" ]] || fail "a compatibility link beside the list changes nothing"
+apple_layout collie-apple.packages collie-mac collie-apple-silicon.packages @collie-apple.packages
+[[ $(chosen_apple) == collie-mac ]] || fail "a link by upstream's name is passed over for the list it names"
+pass "the Apple list is collie-aarch64-apple.packages, else collie-apple-silicon.packages, else collie-apple.packages, never a link"
 refused_apple() {
   local output
   if output=$(chosen_apple 2>&1); then
@@ -139,14 +139,14 @@ refused_apple() {
   [[ $output == "build-mac-image: $1" ]] || fail "$2 is refused with: $1 (got: $output)"
 }
 apple_layout
-refused_apple "the runtime ships no Apple package list (omarchy-aarch64-apple.packages, omarchy-apple-silicon.packages or omarchy-apple.packages)" \
+refused_apple "the runtime ships no Apple package list (collie-aarch64-apple.packages, collie-apple-silicon.packages or collie-apple.packages)" \
   "a runtime with no Apple list"
-apple_layout omarchy-aarch64-apple.packages @omarchy-apple.packages omarchy-apple.packages @omarchy-apple-silicon.packages
-refused_apple "the runtime ships no Apple package list (omarchy-aarch64-apple.packages, omarchy-apple-silicon.packages or omarchy-apple.packages)" \
+apple_layout collie-aarch64-apple.packages @collie-apple.packages collie-apple.packages @collie-apple-silicon.packages
+refused_apple "the runtime ships no Apple package list (collie-aarch64-apple.packages, collie-apple-silicon.packages or collie-apple.packages)" \
   "a runtime whose only Apple list is a link"
-apple_layout omarchy-apple-silicon.packages ''
-refused_apple "the runtime's omarchy-apple-silicon.packages names no package" "a runtime whose Apple list names nothing"
-rm -f "$candidates/omarchy-4.0.0-1-aarch64.pkg.tar.xz"
+apple_layout collie-apple-silicon.packages ''
+refused_apple "the runtime's collie-apple-silicon.packages names no package" "a runtime whose Apple list names nothing"
+rm -f "$candidates/collie-desktop-4.0.0-1-aarch64.pkg.tar.xz"
 pass "a runtime with no Apple list, only a link to one, or an empty one stops the build before anything installs"
 grep -A3 '^  prepare_repositories$' "$here/bin/build-mac-image" | grep -Fxq '  read_apple_list' ||
   fail "the build reads the Apple list before it creates the images"
@@ -166,19 +166,19 @@ installed_config() {
   (fail() { builder_fail "$@"; }; write_installed_config) || return
   printf '%s %s\n' "$(sed -n 2p "$target/etc/pacman.conf")" "$(sed -n 2p "$target/etc/pacman.d/mirrorlist")"
 }
-templates=usr/share/omarchy/default/pacman
+templates=usr/share/collie/default/pacman
 e1b0e5e9b=("$templates"/aarch64/{pacman-edge.conf,mirrorlist-edge} "$templates"/aarch64-apple/{pacman-edge.conf,mirrorlist-edge})
 r5397950a2=("$templates"/aarch64/{pacman-edge.conf,mirrorlist-edge} "$templates"/apple-silicon/{pacman-edge.conf,mirrorlist-edge})
 [[ $(installed_config "${e1b0e5e9b[@]}") == "# $templates/aarch64-apple/pacman-edge.conf # $templates/aarch64-apple/mirrorlist-edge" ]] ||
   fail "an e1b0e5e9b runtime installs its aarch64-apple template and mirror list"
-[[ $(installed_config "${e1b0e5e9b[@]}" usr/share/omarchy-mac/pacman/pacman-edge.conf) == \
+[[ $(installed_config "${e1b0e5e9b[@]}" usr/share/collie-mac/pacman/pacman-edge.conf) == \
   "# $templates/aarch64-apple/pacman-edge.conf # $templates/aarch64-apple/mirrorlist-edge" ]] ||
-  fail "the runtime's aarch64-apple template wins over omarchy-mac's"
+  fail "the runtime's aarch64-apple template wins over collie-mac's"
 [[ $(installed_config "${r5397950a2[@]}") == "# $templates/apple-silicon/pacman-edge.conf # $templates/aarch64/mirrorlist-edge" ]] ||
   fail "a 5397950a2 runtime installs its apple-silicon template with its aarch64 mirror list"
-[[ $(installed_config "${r5397950a2[@]}" usr/share/omarchy-mac/pacman/pacman-edge.conf) == \
-  "# usr/share/omarchy-mac/pacman/pacman-edge.conf # $templates/aarch64/mirrorlist-edge" ]] ||
-  fail "omarchy-mac's template wins over a 5397950a2 runtime's apple-silicon one"
+[[ $(installed_config "${r5397950a2[@]}" usr/share/collie-mac/pacman/pacman-edge.conf) == \
+  "# usr/share/collie-mac/pacman/pacman-edge.conf # $templates/aarch64/mirrorlist-edge" ]] ||
+  fail "collie-mac's template wins over a 5397950a2 runtime's apple-silicon one"
 [[ $(installed_config "$templates"/aarch64/pacman-edge.conf "$templates"/mirrorlist-aarch64) == \
   "# $templates/aarch64/pacman-edge.conf # $templates/mirrorlist-aarch64" ]] ||
   fail "an older runtime installs its aarch64 template and single mirror list"
@@ -191,14 +191,14 @@ fi
 [[ $output == "build-mac-image: the image ships no Apple Silicon pacman configuration for edge" ]] ||
   fail "a runtime with no template is refused with its reason (got: $output)"
 unset target
-pass "the installed pacman.conf is the runtime's aarch64-apple template with its mirror list, else omarchy-mac's, apple-silicon or aarch64 with the aarch64 list"
+pass "the installed pacman.conf is the runtime's aarch64-apple template with its mirror list, else collie-mac's, apple-silicon or aarch64 with the aarch64 list"
 
 runtime_list() {
   case $1 in
     base) printf 'hyprland\nobs-studio\n' ;;
   esac
 }
-apple_names=(omarchy-mac omarchy-mac-boot)
+apple_names=(collie-mac collie-mac-boot)
 resolution=good
 target_pacman() {
   local name
@@ -210,11 +210,11 @@ target_pacman() {
     return
   fi
   printf '%s\n' "$@" >"$scratch/requested"
-  for name in omarchy omarchy-settings omarchy-mac omarchy-mac-boot linux-aurora m1n1-aurora uboot-aurora aurora-audio alsa-ucm-conf-aurora speakerguardd omarchy-aurora-firmware mesa-aurora vulkan-aurora aurora-bless; do
+  for name in collie-desktop collie-settings collie-mac collie-mac-boot linux-aurora m1n1-aurora uboot-aurora aurora-audio alsa-ucm-conf-aurora speakerguardd omarchy-aurora-firmware mesa-aurora vulkan-aurora aurora-bless; do
     if [[ $resolution == stolen && $name == uboot-aurora ]]; then
       echo "omarchy uboot-aurora 2026.07.aurora1-1"
     else
-      echo "omarchy-candidates $name 1-1"
+      echo "collie-candidates $name 1-1"
     fi
   done
   [[ $resolution != refused ]] || echo "extra linux-asahi 6.16-1"
@@ -237,13 +237,13 @@ pass "Neo images reject incomplete support packages before transactions"
 (fail() { builder_fail "$@"; }; precheck_transaction; printf '%s\n' "${base_names[@]}" >"$scratch/base"; printf '%s\n' "${unavailable[@]}" >"$scratch/missing") >/dev/null
 [[ $(<"$scratch/base") == hyprland && $(<"$scratch/missing") == obs-studio ]] ||
   fail "base names the pinned repositories lack are left out and recorded"
-for name in omarchy omarchy-settings omarchy-mac omarchy-mac-boot linux-aurora m1n1-aurora uboot-aurora aurora-audio alsa-ucm-conf-aurora speakerguardd omarchy-aurora-firmware mesa-aurora vulkan-aurora aurora-bless; do
-  grep -Fxq "omarchy-candidates/$name" "$scratch/requested" || fail "the pre-check resolves $name by its qualified name"
+for name in collie-desktop collie-settings collie-mac collie-mac-boot linux-aurora m1n1-aurora uboot-aurora aurora-audio alsa-ucm-conf-aurora speakerguardd omarchy-aurora-firmware mesa-aurora vulkan-aurora aurora-bless; do
+  grep -Fxq "collie-candidates/$name" "$scratch/requested" || fail "the pre-check resolves $name by its qualified name"
   ! grep -Fxq "$name" "$scratch/requested" || fail "the pre-check also asks for a plain $name"
 done
 grep -Fxq hyprland "$scratch/requested" && ! grep -Fxq obs-studio "$scratch/requested" ||
   fail "the pre-check resolves the base names the repositories carry, and only those"
-grep -Fxq omarchy-candidates/alsa-ucm-conf-aurora "$scratch/requested" && grep -Fxq omarchy-candidates/aurora-audio "$scratch/requested" ||
+grep -Fxq collie-candidates/alsa-ucm-conf-aurora "$scratch/requested" && grep -Fxq collie-candidates/aurora-audio "$scratch/requested" ||
   fail "the pre-check resolves the speaker stack's profiles and DSP chain"
 pass "the pre-check passes a set that resolves from itself and records base names the repositories lack"
 runtime_list() {
@@ -277,9 +277,9 @@ mkdir -p "$target"
 mount_api() { :; }
 unmount_api() { :; }
 chown() { :; }
-pacman() { printf 'omarchy 4.0.0-1\nomarchy-settings 4.0.0-1\nomarchy-mac 0.1.0-1\nomarchy-mac-boot 20260921-10\nlinux-aurora 7.0-1\nm1n1-aurora 1.6.1.aurora20-3\nuboot-aurora 2026.07-1\naurora-audio 4.1.aurora2-1\nalsa-ucm-conf-aurora 10.aurora2-1\nspeakerguardd 0.1.0.aurora2-1\nomarchy-aurora-firmware 20261014-2\nmesa-aurora 26.3-1\nvulkan-aurora 26.3-1\naurora-bless 0.4-1\n'; }
+pacman() { printf 'collie-desktop 4.0.0-1\ncollie-settings 4.0.0-1\ncollie-mac 0.1.0-1\ncollie-mac-boot 20260921-10\nlinux-aurora 7.0-1\nm1n1-aurora 1.6.1.aurora20-3\nuboot-aurora 2026.07-1\naurora-audio 4.1.aurora2-1\nalsa-ucm-conf-aurora 10.aurora2-1\nspeakerguardd 0.1.0.aurora2-1\nomarchy-aurora-firmware 20261014-2\nmesa-aurora 26.3-1\nvulkan-aurora 26.3-1\naurora-bless 0.4-1\n'; }
 target_pacman() {
-  [[ -e $target/var/lib/omarchy/image/target ]] && manifest=yes || manifest=no
+  [[ -e $target/var/lib/collie/image/target ]] && manifest=yes || manifest=no
   printf '%s manifest=%s\n' "$*" "$manifest" >>"$scratch/transactions"
 }
 : >"$scratch/transactions"
@@ -288,17 +288,17 @@ base_names=(hyprland)
 unset -f chown pacman
 mapfile -t transactions <"$scratch/transactions"
 ((${#transactions[@]} == 3)) || fail "three transactions: ${transactions[*]}"
-[[ ${transactions[0]} == *" omarchy-candidates/omarchy-settings manifest=no" && ${transactions[0]} != *linux-aurora* ]] ||
-  fail "the first transaction is the base and omarchy-settings alone, before the manifest: ${transactions[0]}"
+[[ ${transactions[0]} == *" collie-candidates/collie-settings manifest=no" && ${transactions[0]} != *linux-aurora* ]] ||
+  fail "the first transaction is the base and collie-settings alone, before the manifest: ${transactions[0]}"
 # This fixture is a Neo set: its reviewed Mesa installs with the runtime.
-[[ ${transactions[1]} == "-S omarchy-candidates/omarchy hyprland omarchy-candidates/mesa-aurora omarchy-candidates/vulkan-aurora manifest=yes" ]] ||
+[[ ${transactions[1]} == "-S collie-candidates/collie-desktop hyprland collie-candidates/mesa-aurora collie-candidates/vulkan-aurora manifest=yes" ]] ||
   fail "the runtime comes next, after the manifest: ${transactions[1]}"
-for name in omarchy-mac omarchy-mac-boot linux-aurora m1n1-aurora uboot-aurora; do
-  [[ " ${transactions[2]} " == *" omarchy-candidates/$name "* ]] || fail "the Apple set installs $name by its qualified name"
+for name in collie-mac collie-mac-boot linux-aurora m1n1-aurora uboot-aurora; do
+  [[ " ${transactions[2]} " == *" collie-candidates/$name "* ]] || fail "the Apple set installs $name by its qualified name"
 done
-[[ " ${transactions[2]} " == *" omarchy-candidates/alsa-ucm-conf-aurora omarchy-candidates/aurora-audio "* ]] ||
+[[ " ${transactions[2]} " == *" collie-candidates/alsa-ucm-conf-aurora collie-candidates/aurora-audio "* ]] ||
   fail "the Apple set installs canonical Aurora profiles and audio: ${transactions[2]}"
-pass "omarchy-settings installs alone, then the manifest, the runtime and the Apple set, set packages by qualified name"
+pass "collie-settings installs alone, then the manifest, the runtime and the Apple set, set packages by qualified name"
 pass "the Apple set carries the speaker stack's model profiles and DSP chain"
 
 expected_target="format=1
@@ -308,13 +308,13 @@ candidate_source_commit=$source_commit
 builder_commit=$builder_commit
 builder_tree_clean=false
 image_profile=test"
-[[ $(<"$target/var/lib/omarchy/image/target") == "$expected_target" ]] ||
+[[ $(<"$target/var/lib/collie/image/target") == "$expected_target" ]] ||
   fail "the image-target manifest names the platform, then the set, the builder and the profile" \
-    "$(<"$target/var/lib/omarchy/image/target")"
-[[ $(stat -c %a "$target/var/lib/omarchy/image/target" 2>/dev/null || stat -f %Lp "$target/var/lib/omarchy/image/target") == 644 ]] ||
+    "$(<"$target/var/lib/collie/image/target")"
+[[ $(stat -c %a "$target/var/lib/collie/image/target" 2>/dev/null || stat -f %Lp "$target/var/lib/collie/image/target") == 644 ]] ||
   fail "the image-target manifest is mode 0644"
-[[ ! -e $target/var/lib/omarchy/image-target ]] || fail "only the one manifest path is written"
-pass "the image-target manifest names apple-silicon, mode 0644, at /var/lib/omarchy/image/target"
+[[ ! -e $target/var/lib/collie/image-target ]] || fail "only the one manifest path is written"
+pass "the image-target manifest names apple-silicon, mode 0644, at /var/lib/collie/image/target"
 pass "the image-target manifest records the candidate set, its source commit, the builder commit and tree state, and the test profile"
 
 image_profile_of() {
@@ -342,18 +342,18 @@ done
 pass "the image-target manifest is not written without the builder commit and tree state"
 
 # ── build identity ─────────────────────────────────────────────────────────
-printf 'omarchy|4.0.0-1|omarchy-candidates|omarchy-4.0.0-1-aarch64.pkg.tar.xz|%s\nglibc|2.43-1|core|glibc-2.43-1-aarch64.pkg.tar.xz|%s\n' \
+printf 'collie-desktop|4.0.0-1|collie-candidates|collie-desktop-4.0.0-1-aarch64.pkg.tar.xz|%s\nglibc|2.43-1|core|glibc-2.43-1-aarch64.pkg.tar.xz|%s\n' \
   "$(printf '3%.0s' {1..64})" "$(printf '5%.0s' {1..64})" >"$scratch/packages"
 digest=$(package_set_sha256)
 [[ $digest =~ ^[0-9a-f]{64}$ ]] || fail "the package set digest is 64 hex digits: $digest"
-before=$(<"$target/var/lib/omarchy/image/target")
+before=$(<"$target/var/lib/collie/image/target")
 (fail() { builder_fail "$@"; }; write_build_identity; printf '%s\n' "$built" >"$scratch/built")
 recorded_built=$(<"$scratch/built")
 [[ $recorded_built =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] ||
   fail "the build time is UTC, YYYY-MM-DDTHH:MM:SSZ: $recorded_built"
-[[ $(<"$target/var/lib/omarchy/image/target") == "$before"$'\n'"package_set_sha256=$digest"$'\n'"built=$recorded_built" ]] ||
-  fail "the build identity follows the manifest's other lines, unchanged" "$(<"$target/var/lib/omarchy/image/target")"
-[[ $(stat -c %a "$target/var/lib/omarchy/image/target" 2>/dev/null || stat -f %Lp "$target/var/lib/omarchy/image/target") == 644 ]] ||
+[[ $(<"$target/var/lib/collie/image/target") == "$before"$'\n'"package_set_sha256=$digest"$'\n'"built=$recorded_built" ]] ||
+  fail "the build identity follows the manifest's other lines, unchanged" "$(<"$target/var/lib/collie/image/target")"
+[[ $(stat -c %a "$target/var/lib/collie/image/target" 2>/dev/null || stat -f %Lp "$target/var/lib/collie/image/target") == 644 ]] ||
   fail "the image-target manifest stays mode 0644"
 pass "the image-target manifest records the build's package set digest and UTC build time after its other lines"
 
@@ -362,23 +362,23 @@ if (fail() { builder_fail "$@"; }; write_build_identity) >/dev/null 2>&1; then
 fi
 pass "the build identity is written once"
 
-cp "$target/var/lib/omarchy/image/target" "$scratch/target.keep"
-printf '%s\n' "$before" >"$target/var/lib/omarchy/image/target"
+cp "$target/var/lib/collie/image/target" "$scratch/target.keep"
+printf '%s\n' "$before" >"$target/var/lib/collie/image/target"
 for bad_date in '2026-09-28 03:04:05' '2026-09-28T03:04:05+10:00' $'2026-09-28T03:04:05Z\nsecret=x' ''; do
   if (date() { printf '%s\n' "$bad_date"; }; fail() { builder_fail "$@"; }; write_build_identity) >/dev/null 2>&1; then
     fail "a malformed build time is refused: $bad_date"
   fi
-  [[ $(<"$target/var/lib/omarchy/image/target") == "$before" ]] || fail "a refused build identity leaves the manifest unchanged"
+  [[ $(<"$target/var/lib/collie/image/target") == "$before" ]] || fail "a refused build identity leaves the manifest unchanged"
 done
 if (package_set_sha256() { echo "not-a-digest"; }; fail() { builder_fail "$@"; }; write_build_identity) >/dev/null 2>&1; then
   fail "a malformed package set digest is refused"
 fi
-[[ $(<"$target/var/lib/omarchy/image/target") == "$before" ]] || fail "a refused build identity leaves the manifest unchanged"
-rm "$target/var/lib/omarchy/image/target"
+[[ $(<"$target/var/lib/collie/image/target") == "$before" ]] || fail "a refused build identity leaves the manifest unchanged"
+rm "$target/var/lib/collie/image/target"
 if (fail() { builder_fail "$@"; }; write_build_identity) >/dev/null 2>&1; then
   fail "the build identity is refused without a manifest"
 fi
-mv "$scratch/target.keep" "$target/var/lib/omarchy/image/target"
+mv "$scratch/target.keep" "$target/var/lib/collie/image/target"
 pass "the build identity is refused when malformed or when there is no manifest, and never half-written"
 
 mkdir -p "$scratch/final"
@@ -390,13 +390,13 @@ image_record() {
     "$@")
 }
 (fail() { builder_fail "$@"; }; package_set_digest="" built=""
-  [[ -e $target/var/lib/omarchy/image/target ]] || fail "the manifest is still there"
-  sed -i.bak '/^package_set_sha256=/d; /^built=/d' "$target/var/lib/omarchy/image/target"
-  rm -f "$target/var/lib/omarchy/image/target.bak"
+  [[ -e $target/var/lib/collie/image/target ]] || fail "the manifest is still there"
+  sed -i.bak '/^package_set_sha256=/d; /^built=/d' "$target/var/lib/collie/image/target"
+  rm -f "$target/var/lib/collie/image/target.bak"
   write_build_identity
   package_set_sha256() { echo recomputed; }
   image_record write_image >"$scratch/IMAGE")
-manifest_identity=$(grep -E '^(package_set_sha256|built)=' "$target/var/lib/omarchy/image/target")
+manifest_identity=$(grep -E '^(package_set_sha256|built)=' "$target/var/lib/collie/image/target")
 image_identity=$(grep -E '^(package_set_sha256|built)=' "$scratch/IMAGE")
 [[ $image_identity == "$manifest_identity" && $(grep -c '^built=' "$scratch/IMAGE") == 1 ]] ||
   fail "IMAGE records the manifest's package set digest and build time" "$image_identity" "$manifest_identity"
@@ -412,23 +412,23 @@ pass "IMAGE and PROVENANCE are not written before the build recorded its identit
 # ── first boot ─────────────────────────────────────────────────────────────
 make_first_boot() {
   rm -rf "$target"
-  mkdir -p "$target/usr/lib/omarchy/mac-first-boot"
-  cat >"$target/usr/lib/omarchy/mac-first-boot/omarchy-mac-first-boot" <<EOF
+  mkdir -p "$target/usr/lib/collie/mac-first-boot"
+  cat >"$target/usr/lib/collie/mac-first-boot/collie-mac-first-boot" <<EOF
 #!/bin/bash
-if [[ \$1 == arm ]]; then mkdir -p "\$2/var/lib/omarchy/mac-first-boot"; : >"\$2/var/lib/omarchy/mac-first-boot/pending"; fi
+if [[ \$1 == arm ]]; then mkdir -p "\$2/var/lib/collie/mac-first-boot"; : >"\$2/var/lib/collie/mac-first-boot/pending"; fi
 exit 0
 run_deferred_steps() { $1; }
 EOF
-  chmod +x "$target/usr/lib/omarchy/mac-first-boot/omarchy-mac-first-boot"
+  chmod +x "$target/usr/lib/collie/mac-first-boot/collie-mac-first-boot"
 }
 make_first_boot "cmp -s \"\$steps\" <(printf '%s\\n' 'install/hardware/apple/limine-boot.sh')"
 (fail() { builder_fail "$@"; }; arm_first_boot)
-[[ -f $target/var/lib/omarchy/mac-first-boot/pending &&
-  $(<"$target/var/lib/omarchy/mac-first-boot/deferred-steps") == install/hardware/apple/limine-boot.sh ]] ||
+[[ -f $target/var/lib/collie/mac-first-boot/pending &&
+  $(<"$target/var/lib/collie/mac-first-boot/deferred-steps") == install/hardware/apple/limine-boot.sh ]] ||
   fail "a first boot that runs the Limine leaf gets its deferred-steps contract"
-make_first_boot "/usr/bin/omarchy-provision-hardware"
+make_first_boot "/usr/bin/collie-provision-hardware"
 (fail() { builder_fail "$@"; }; arm_first_boot)
-[[ -f $target/var/lib/omarchy/mac-first-boot/pending && ! -e $target/var/lib/omarchy/mac-first-boot/deferred-steps ]] ||
+[[ -f $target/var/lib/collie/mac-first-boot/pending && ! -e $target/var/lib/collie/mac-first-boot/deferred-steps ]] ||
   fail "a first boot without that contract gets pending only"
 pass "first boot is armed by the boot package, with deferred-steps only for the contract it reads"
 
@@ -485,8 +485,8 @@ logs=$scratch/boot-logs
 findmnt() { echo /dev/loop7; }
 isolated_chroot() {
   shift
-  if [[ $1 == /usr/bin/omarchy-lifecycle-dispatch ]]; then
-    [[ $* == "/usr/bin/omarchy-lifecycle-dispatch --resolve setup-boot" ]] || return 99
+  if [[ $1 == /usr/bin/collie-lifecycle-dispatch ]]; then
+    [[ $* == "/usr/bin/collie-lifecycle-dispatch --resolve setup-boot" ]] || return 99
     [[ -z $resolve_output ]] || echo "$resolve_output"
     return "$resolve_status"
   fi
@@ -497,14 +497,14 @@ isolated_chroot() {
     return "$entry_tool_status"
   fi
   local mode=${*: -1} script
-  script=$(sed -e "s|/dev/disk/by-uuid|$boot_root/by-uuid|g" -e "s|/var/lib/omarchy/limine.enabled|$boot_root/gate|g" \
-    -e "s|/usr/bin/omarchy-lifecycle-dispatch|$boot_root/bin/omarchy-lifecycle-dispatch|g")
-  PATH=$boot_root/bin:$PATH OMARCHY_PATH=$boot_root/runtime /bin/bash -eE -s -- /dev/loop7 "$ROOT_UUID" "$mode" <<<"$script" || return
+  script=$(sed -e "s|/dev/disk/by-uuid|$boot_root/by-uuid|g" -e "s|/var/lib/collie/limine.enabled|$boot_root/gate|g" \
+    -e "s|/usr/bin/collie-lifecycle-dispatch|$boot_root/bin/collie-lifecycle-dispatch|g")
+  PATH=$boot_root/bin:$PATH COLLIE_PATH=$boot_root/runtime /bin/bash -eE -s -- /dev/loop7 "$ROOT_UUID" "$mode" <<<"$script" || return
   mkdir -p "$target/boot/efi/EFI/Linux" "$target/boot/efi/EFI/BOOT" "$target/usr/share/limine" "$target/etc"
-  echo "/Omarchy" >"$target/boot/efi/limine.conf"
+  echo "/Collie" >"$target/boot/efi/limine.conf"
   python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import fixtures
 open(sys.argv[2], "wb").write(fixtures.pe_image({".cmdline": sys.argv[3].encode() + b" \n\0"}))' \
-    "$here/test" "$target/boot/efi/EFI/Linux/omarchy_$KERNEL.efi" "$uki_cmdline"
+    "$here/test" "$target/boot/efi/EFI/Linux/collie_$KERNEL.efi" "$uki_cmdline"
   echo limine | tee "$target/usr/share/limine/BOOTAA64.EFI" >"$target/boot/efi/EFI/BOOT/BOOTAA64.EFI"
 }
 boot_layout() {
@@ -512,26 +512,26 @@ boot_layout() {
   target=$scratch/boot-target
   mkdir -p "$boot_root/bin" "$boot_root/runtime/install/hardware/apple" "$target/usr/bin" "$logs"
   : >"$boot_root/ran"
-  resolve_output=/usr/lib/omarchy/mac-boot/setup-boot resolve_status=0
+  resolve_output=/usr/lib/collie/mac-boot/setup-boot resolve_status=0
   uki_cmdline="root=UUID=$ROOT_UUID rw rootfstype=btrfs" entry_tool_status=0
   entry_tool_output=$'root=UUID='"$ROOT_UUID"$' rw rootfstype=btrfs\n'
   local part
   for part in "$@"; do
     case $part in
-      dispatcher) printf '#!/bin/bash\n' >"$target/usr/bin/omarchy-lifecycle-dispatch"; chmod +x "$target/usr/bin/omarchy-lifecycle-dispatch" ;;
-      entry) mkdir -p "$target/usr/lib/omarchy/mac-boot"; : >"$target/usr/lib/omarchy/mac-boot/setup-boot" ;;
+      dispatcher) printf '#!/bin/bash\n' >"$target/usr/bin/collie-lifecycle-dispatch"; chmod +x "$target/usr/bin/collie-lifecycle-dispatch" ;;
+      entry) mkdir -p "$target/usr/lib/collie/mac-boot"; : >"$target/usr/lib/collie/mac-boot/setup-boot" ;;
       leaves)
         for leaf in grub-console limine-boot; do
           printf 'echo "%s $([[ -e %s ]] && echo gate || echo no-gate) sudo=$(type -t sudo)" >>%s\n' \
             "$leaf" "$boot_root/gate" "$boot_root/ran" >"$boot_root/runtime/install/hardware/apple/$leaf.sh"
-          mkdir -p "$target/usr/share/omarchy/install/hardware/apple"
-          : >"$target/usr/share/omarchy/install/hardware/apple/$leaf.sh"
+          mkdir -p "$target/usr/share/collie/install/hardware/apple"
+          : >"$target/usr/share/collie/install/hardware/apple/$leaf.sh"
         done ;;
     esac
   done
   printf '#!/bin/bash\necho "$* $([[ -e %s ]] && echo gate || echo no-gate)" >>%s\n' "$boot_root/gate" "$boot_root/ran" \
-    >"$boot_root/bin/omarchy-lifecycle-dispatch"
-  chmod +x "$boot_root/bin/omarchy-lifecycle-dispatch"
+    >"$boot_root/bin/collie-lifecycle-dispatch"
+  chmod +x "$boot_root/bin/collie-lifecycle-dispatch"
 }
 # GNU sed's in-place edit, which the activation's tail uses, on BSD sed too.
 portable_sed() {
@@ -550,7 +550,7 @@ activate
   fail "setup-boot runs before the gate, then after it" "$(<"$boot_root/ran")"
 [[ $(<"$logs/limine-boot.log") == "boot setup: dispatch" && ! -e $boot_root/by-uuid/$ROOT_UUID ]] ||
   fail "the boot setup says it dispatched and removes its device link" "$(<"$logs/limine-boot.log")"
-pass "a runtime without Apple leaves (omacom/omarchy#13362) runs omarchy-mac-boot's setup-boot, before the Limine gate and after it"
+pass "a runtime without Apple leaves (omacom/omarchy#13362) runs collie-mac-boot's setup-boot, before the Limine gate and after it"
 
 boot_layout dispatcher entry leaves
 activate
@@ -567,7 +567,7 @@ for layout in "leaves" "dispatcher leaves" "entry leaves" "dispatcher entry leav
 done
 pass "without a dispatchable setup-boot (no entrypoint, no dispatcher, or one without the operation) the runtime's Apple leaves run, the gate between them"
 
-for layout in "dispatcher entry leaves:1" "dispatcher entry leaves:0:/usr/lib/omarchy/mac-boot/other" "dispatcher entry leaves:0:" \
+for layout in "dispatcher entry leaves:1" "dispatcher entry leaves:0:/usr/lib/collie/mac-boot/other" "dispatcher entry leaves:0:" \
   "dispatcher entry:2" "dispatcher" ""; do
   IFS=: read -r parts status output <<<"$layout"
   boot_layout $parts
@@ -579,13 +579,13 @@ for layout in "dispatcher entry leaves:1" "dispatcher entry leaves:0:/usr/lib/om
   fi
   [[ ! -s $boot_root/ran ]] || fail "nothing runs when the boot setup is refused ($layout)"
 done
-grep -Fq "neither omarchy-mac-boot's setup-boot operation nor the runtime's grub-console.sh" "$scratch/boot-error" ||
+grep -Fq "neither collie-mac-boot's setup-boot operation nor the runtime's grub-console.sh" "$scratch/boot-error" ||
   fail "a runtime with neither boot setup names both" "$(<"$scratch/boot-error")"
 pass "a dispatcher that fails or resolves setup-boot elsewhere stops the build, and so does a runtime with no boot setup at all"
 
 boot_layout dispatcher entry
-mkdir -p "$target/var/lib/omarchy"
-: >"$target/var/lib/omarchy/limine.enabled"
+mkdir -p "$target/var/lib/collie"
+: >"$target/var/lib/collie/limine.enabled"
 if activate 2>/dev/null; then fail "a gate set before the boot setup is refused"; fi
 pass "the Limine gate must not be set before the boot setup runs"
 
@@ -621,10 +621,10 @@ printf 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKm3ZIe3P3NW/VLwzdZ6vgFvk4OAabP02rnx
 isolated_chroot() { shift; printf '%s\n' "$*" >>"$scratch/chroot"; }
 : >"$scratch/chroot"
 (fail() { builder_fail "$@"; }; profile=release; apply_lab_access)
-[[ ! -e $target/etc/sudoers.d/omarchy-lab && ! -s $scratch/chroot ]] || fail "a release image gets no lab access"
+[[ ! -e $target/etc/sudoers.d/collie-lab && ! -s $scratch/chroot ]] || fail "a release image gets no lab access"
 (fail() { builder_fail "$@"; }; profile=lab; lab_access_dir=$scratch/lab-access; apply_lab_access
   [[ $lab_access_sha256 =~ ^[0-9a-f]{64}$ ]] || fail "the lab access digest is recorded")
-[[ $(<"$scratch/chroot") == "visudo -cf /etc/sudoers.d/omarchy-lab" ]] || fail "the lab sudoers rule is validated in the image"
+[[ $(<"$scratch/chroot") == "visudo -cf /etc/sudoers.d/collie-lab" ]] || fail "the lab sudoers rule is validated in the image"
 python3 -c 'import importlib.util, sys; s = importlib.util.spec_from_file_location("l", sys.argv[1]); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); m.check(__import__("pathlib").Path(sys.argv[2]), "the image", True)' \
   "$here/builder/lab_access.py" "$target" || fail "the builder writes exactly the lab overlay"
 unset -f isolated_chroot
@@ -657,14 +657,14 @@ fill_sync() {
   rm -rf "$sync"
   mkdir -p "$sync"
   local name
-  for name in omarchy-candidates core extra alarm aur omarchy omarchy-aarch64; do
+  for name in collie-candidates core extra alarm aur omarchy collie-aarch64; do
     printf '%s database\n' "$name" >"$sync/$name.db"
   done
   : >"$sync/db.lck"
   mkdir "$sync/.stale"
 }
 fill_sync
-pins=$(printf 'omarchy-candidates - -\n'
+pins=$(printf 'collie-candidates - -\n'
   for name in core extra alarm aur omarchy; do
     printf '%s %s https://%s.invalid\n' "$name" "$(sha256_of "$sync/$name.db")" "$name"
   done)
@@ -685,7 +685,7 @@ if (fail() { builder_fail "$@"; }; keep_installed_databases) >/dev/null 2>&1; th
   fail "a repository with no database stops the build"
 fi
 fill_sync
-printf '\n[omarchy-candidates]\nServer = file:///repos\n' >>"$target/etc/pacman.conf"
+printf '\n[collie-candidates]\nServer = file:///repos\n' >>"$target/etc/pacman.conf"
 if (fail() { builder_fail "$@"; }; keep_installed_databases) >/dev/null 2>&1; then
   fail "a repository the inputs pin no database for stops the build"
 fi
@@ -712,14 +712,14 @@ pass "the first-boot probe's pacman refuses and records every sync or refresh, a
 
 # ── channel mode ───────────────────────────────────────────────────────────
 # A channel record names its set and the channel database instead of a
-# candidate set; the set's -dev runtime fills the omarchy roles.
+# candidate set; the set's -dev runtime fills the collie-desktop roles.
 channel=$scratch/channel
 mkdir -p "$channel/candidates" "$channel/target"
 db_sha=$(printf '7%.0s' {1..64})
 cat >"$channel/inputs" <<EOF2
 format=3
 resolved_at=2026-10-14T00:00:00Z
-channel_set=omarchy-edge-${db_sha:0:12}
+channel_set=collie-edge-${db_sha:0:12}
 channel_signer=40DFB630FF42BCFFB047046CF0134EE680CAC571
 channel_manifest_sha256=$(printf '8%.0s' {1..64})
 omarchy_channel=edge
@@ -755,9 +755,9 @@ refusal=$(record=$scratch/inputs-v2 in_container) && fail "a format 2 record bui
 pass "a format 2 record checks, and the builder and its container send it to the builder that resolved it"
 cat >"$channel/candidates/import.json" <<'EOF2'
 {"kind": "channel", "candidate_only": false, "packages": [
-  {"name": "omarchy-dev", "role": "omarchy", "version": "4.0.0.r6971.g492b883-1", "filename": "d.pkg.tar.zst", "group": "runtime"},
-  {"name": "omarchy-settings-dev", "role": "omarchy-settings", "version": "4.0.0.r6971.g492b883-1", "filename": "s.pkg.tar.zst", "group": "runtime"},
-  {"name": "omarchy-mac", "role": "omarchy-mac", "version": "0.1.4-1", "filename": "m.pkg.tar.zst", "group": "runtime", "source_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+  {"name": "collie-desktop-dev", "role": "collie-desktop", "version": "4.0.0.r6971.g492b883-1", "filename": "d.pkg.tar.zst", "group": "runtime"},
+  {"name": "collie-settings-dev", "role": "collie-settings", "version": "4.0.0.r6971.g492b883-1", "filename": "s.pkg.tar.zst", "group": "runtime"},
+  {"name": "collie-mac", "role": "collie-mac", "version": "0.1.4-1", "filename": "m.pkg.tar.zst", "group": "runtime", "source_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
   {"name": "uboot-aurora", "version": "2026.07-1", "filename": "u.pkg.tar.zst", "group": "boot"}
 ]}
 EOF2
@@ -768,23 +768,23 @@ EOF2
   chown() { :; }
   [[ $(record_kind "$channel/inputs") == channel && $(record_kind "$scratch/inputs") == candidate ]] ||
     fail "a record with channel_set names a channel set, any other a candidate set"
-  [[ $(set_kind) == channel && $(set_name) == "omarchy-edge-${db_sha:0:12}" ]] || fail "the container reads the channel set's name"
-  [[ $(qualified omarchy omarchy-settings omarchy-mac uboot-aurora gum | paste -sd' ' -) == \
-    "omarchy-candidates/omarchy-dev omarchy-candidates/omarchy-settings-dev omarchy-candidates/omarchy-mac omarchy-candidates/uboot-aurora gum" ]] ||
-    fail "a runtime role installs the channel package that fills it: $(qualified omarchy omarchy-settings | paste -sd' ' -)"
-  [[ $(candidate_archive omarchy) == d.pkg.tar.zst && $(candidate_archive omarchy-dev) == d.pkg.tar.zst ]] ||
-    fail "the runtime's lists are read from the package that fills the omarchy role"
+  [[ $(set_kind) == channel && $(set_name) == "collie-edge-${db_sha:0:12}" ]] || fail "the container reads the channel set's name"
+  [[ $(qualified collie-desktop collie-settings collie-mac uboot-aurora gum | paste -sd' ' -) == \
+    "collie-candidates/collie-desktop-dev collie-candidates/collie-settings-dev collie-candidates/collie-mac collie-candidates/uboot-aurora gum" ]] ||
+    fail "a runtime role installs the channel package that fills it: $(qualified collie-desktop collie-settings | paste -sd' ' -)"
+  [[ $(candidate_archive collie-desktop) == d.pkg.tar.zst && $(candidate_archive collie-desktop-dev) == d.pkg.tar.zst ]] ||
+    fail "the runtime's lists are read from the package that fills the collie-desktop role"
   [[ $(image_profile) == release ]] || fail "a channel image is a public (release) image"
   MAC_IMAGE_BUILDER_COMMIT=$builder_commit MAC_IMAGE_BUILDER_CLEAN=true write_image_target
-  [[ $(<"$target/var/lib/omarchy/image/target") == "format=1
+  [[ $(<"$target/var/lib/collie/image/target") == "format=1
 platform=apple-silicon
-channel_set=omarchy-edge-${db_sha:0:12}
+channel_set=collie-edge-${db_sha:0:12}
 channel_db_sha256=$db_sha
 builder_commit=$builder_commit
 builder_tree_clean=true
-image_profile=release" ]] || fail "a channel image's target names the channel set and database" "$(<"$target/var/lib/omarchy/image/target")"
+image_profile=release" ]] || fail "a channel image's target names the channel set and database" "$(<"$target/var/lib/collie/image/target")"
   [[ $(sealed_body) == "format=2
-channel_set=omarchy-edge-${db_sha:0:12}
+channel_set=collie-edge-${db_sha:0:12}
 channel_db_sha256=$db_sha" ]] || fail "@factory is sealed for the channel set and database"
   [[ $(image_inputs) == "channel_set channel_signer channel_manifest_sha256 omarchy_channel omarchy_db_sha256" ]] ||
     fail "IMAGE names the channel set, signer, manifest and database"
@@ -796,7 +796,7 @@ pass "a channel record installs the -dev runtime by its roles and records a rele
 
 (
   candidates=$channel/candidates
-  [[ $(jq -r '.packages[] | select(.group == "runtime" and .source_commit != null) | .name' "$candidates/import.json") == omarchy-mac ]] ||
+  [[ $(jq -r '.packages[] | select(.group == "runtime" and .source_commit != null) | .name' "$candidates/import.json") == collie-mac ]] ||
     fail "only runtime packages with a source revision get candidate_source lines"
 )
 pass "PROVENANCE names a source commit only for runtime packages that ship one"
@@ -805,8 +805,8 @@ pass "PROVENANCE names a source commit only for runtime packages that ship one"
 # An rc record names its release tag and Mac revision: IMAGE carries them and
 # the image its install receipt. An edge image carries no receipt.
 rc=$scratch/rc
-mkdir -p "$rc/target/var/lib/omarchy"
-sed -e 's/^channel_set=omarchy-edge-/channel_set=omarchy-rc-/' -e 's/^omarchy_channel=edge$/omarchy_channel=rc/' \
+mkdir -p "$rc/target/var/lib/collie"
+sed -e 's/^channel_set=collie-edge-/channel_set=collie-rc-/' -e 's/^omarchy_channel=edge$/omarchy_channel=rc/' \
   -e 's|pkgs.omarchy.org/edge/|pkgs.omarchy.org/rc/|' -e 's|^omarchy_db_sha256=.*|&\nrelease_tag=v4.5.0-rc2\nmac_revision=1|' \
   -e 's|^alarm_server=.*|alarm_server=https://arm-rc-mirror.omarchy.org/$arch/$repo|' "$channel/inputs" >"$rc/inputs"
 "$BASH" "$here/bin/mac-image-inputs" check "$rc/inputs" >/dev/null || fail "the rc fixture is a canonical record"
@@ -823,29 +823,29 @@ sed -e 's/^channel_set=omarchy-edge-/channel_set=omarchy-rc-/' -e 's/^omarchy_ch
   fi
   package_set_digest=$(printf 'a%.0s' {1..64}) built=2026-10-28T09:10:11Z
   write_install_receipt
-  [[ $(<"$target/var/lib/omarchy/install-receipt") == "format=1
-image=omarchy-mac-4.5.0-rc2-r1-2026.10.14-aaaaaaaaaaaa
+  [[ $(<"$target/var/lib/collie/install-receipt") == "format=1
+image=collie-mac-4.5.0-rc2-r1-2026.10.14-aaaaaaaaaaaa
 release_tag=v4.5.0-rc2
 mac_revision=1
 lane=rc
 catalog_channel=rc
-omarchy_mirror=rc
-omarchy_runtime_package=omarchy
-omarchy_settings_package=omarchy-settings
-omarchy_image_ref=v4.5.0-rc2
+collie_mirror=rc
+collie_runtime_package=collie-desktop
+collie_settings_package=collie-settings
+collie_image_ref=v4.5.0-rc2
 package_set_sha256=$package_set_digest
-built=$built" ]] || fail "the rc receipt names the image, release, lane, contract and build" "$(<"$target/var/lib/omarchy/install-receipt")"
-  [[ $(stat -c %a "$target/var/lib/omarchy/install-receipt" 2>/dev/null || stat -f %Lp "$target/var/lib/omarchy/install-receipt") == 644 ]] ||
+built=$built" ]] || fail "the rc receipt names the image, release, lane, contract and build" "$(<"$target/var/lib/collie/install-receipt")"
+  [[ $(stat -c %a "$target/var/lib/collie/install-receipt" 2>/dev/null || stat -f %Lp "$target/var/lib/collie/install-receipt") == 644 ]] ||
     fail "the receipt is mode 644"
 )
 (
   target=$rc/edge-target
-  mkdir -p "$target/var/lib/omarchy"
+  mkdir -p "$target/var/lib/collie"
   field() { sed -n "s/^$1=//p" "$channel/inputs"; }
   fail() { builder_fail "$@"; }
   package_set_digest=$(printf 'a%.0s' {1..64}) built=2026-10-28T09:10:11Z
   write_install_receipt
-  [[ ! -e $target/var/lib/omarchy/install-receipt ]] || fail "an edge image carries no install receipt"
+  [[ ! -e $target/var/lib/collie/install-receipt ]] || fail "an edge image carries no install receipt"
   [[ $(image_inputs) == "channel_set channel_signer channel_manifest_sha256 omarchy_channel omarchy_db_sha256" ]] ||
     fail "an edge IMAGE names no release"
 )
@@ -876,7 +876,7 @@ pass "a channel record without the native Recovery app is refused, dry runs incl
 
 # ── repository order ───────────────────────────────────────────────────────
 # A channel image searches the repositories in the order of the Apple template
-# its runtime settings package ships (omarchy-settings-dev on edge), which
+# its runtime settings package ships (collie-settings-dev on edge), which
 # becomes the installed /etc/pacman.conf: [omarchy] first.
 # (A test above replaced repositories; take the builder's back.)
 # shellcheck source=/dev/null
@@ -884,9 +884,9 @@ source <(sed -n '/^repositories() {/,/^}/p' "$here/bin/build-mac-image")
 runtime_template() {
   local tree=$scratch/runtime-tree
   rm -rf "$tree"
-  mkdir -p "$tree/usr/share/omarchy/default/pacman/aarch64-apple"
-  [[ -z $1 ]] || printf '%s' "$1" >"$tree/usr/share/omarchy/default/pacman/aarch64-apple/pacman-edge.conf"
-  touch "$tree/usr/share/omarchy/.keep"
+  mkdir -p "$tree/usr/share/collie/default/pacman/aarch64-apple"
+  [[ -z $1 ]] || printf '%s' "$1" >"$tree/usr/share/collie/default/pacman/aarch64-apple/pacman-edge.conf"
+  touch "$tree/usr/share/collie/.keep"
   bsdtar -cf "$channel/candidates/s.pkg.tar.zst" -C "$tree" usr
 }
 RUNTIME_TEMPLATE='[options]
@@ -910,7 +910,7 @@ runtime_template "$RUNTIME_TEMPLATE"
   fail() { builder_fail "$@"; }
   read_repository_order
   sections=$(render_config /repos /cache | sed -n 's/^\[\(.*\)\]$/\1/p' | paste -sd' ' -)
-  [[ $sections == "options omarchy-candidates omarchy core extra alarm aur omarchy-aarch64" ]] ||
+  [[ $sections == "options collie-candidates omarchy core extra alarm aur collie-aarch64" ]] ||
     fail "a channel image searches its runtime's Apple template's order: $sections"
   [[ $(repositories | sed -n 2p) == "omarchy $db_sha https://pkgs.omarchy.org/edge/\$arch" ]] ||
     fail "[omarchy] keeps the record's database and server"
@@ -941,46 +941,46 @@ template_archive() { # template_archive <set dir> <archive> <path:sections>...: 
 }
 order_set=$scratch/candidate-order
 mkdir -p "$order_set/historical" "$order_set/current" "$order_set/both" "$order_set/none" "$order_set/asahi"
-printf '{"packages":[{"name":"omarchy-mac","filename":"omarchy-mac.pkg"}]}\n' >"$order_set/historical/import.json"
-template_archive "$order_set/historical" omarchy-mac.pkg "usr/share/omarchy-mac/pacman/pacman-edge.conf:options core extra alarm omarchy"
+printf '{"packages":[{"name":"collie-mac","filename":"collie-mac.pkg"}]}\n' >"$order_set/historical/import.json"
+template_archive "$order_set/historical" collie-mac.pkg "usr/share/collie-mac/pacman/pacman-edge.conf:options core extra alarm omarchy"
 [[ $(candidate_order "$order_set/historical") == "core extra alarm omarchy aur" ]] ||
   fail "an [omarchy]-last runtime template builds [omarchy] last: $(candidate_order "$order_set/historical")"
-printf '{"packages":[{"name":"omarchy-settings","filename":"settings.pkg"}]}\n' >"$order_set/current/import.json"
+printf '{"packages":[{"name":"collie-settings","filename":"settings.pkg"}]}\n' >"$order_set/current/import.json"
 template_archive "$order_set/current" settings.pkg \
-  "usr/share/omarchy/default/pacman/aarch64-apple/pacman-edge.conf:options omarchy omarchy-aarch64 core extra alarm aur"
+  "usr/share/collie/default/pacman/aarch64-apple/pacman-edge.conf:options omarchy collie-aarch64 core extra alarm aur"
 [[ $(candidate_order "$order_set/current") == "omarchy core extra alarm aur" ]] ||
   fail "an [omarchy]-first template builds [omarchy] first, ignoring unpinned names: $(candidate_order "$order_set/current")"
-printf '{"packages":[{"name":"omarchy","filename":"omarchy.pkg"},{"name":"omarchy-settings","filename":"settings.pkg"}]}\n' >"$order_set/both/import.json"
-template_archive "$order_set/both" omarchy.pkg "usr/share/omarchy/default/pacman/apple-silicon/pacman-edge.conf:asahi-alarm core extra alarm aur omarchy"
-template_archive "$order_set/both" settings.pkg "usr/share/omarchy/default/pacman/aarch64-apple/pacman-edge.conf:omarchy core extra alarm aur"
+printf '{"packages":[{"name":"collie-desktop","filename":"collie.pkg"},{"name":"collie-settings","filename":"settings.pkg"}]}\n' >"$order_set/both/import.json"
+template_archive "$order_set/both" collie.pkg "usr/share/collie/default/pacman/apple-silicon/pacman-edge.conf:asahi-alarm core extra alarm aur omarchy"
+template_archive "$order_set/both" settings.pkg "usr/share/collie/default/pacman/aarch64-apple/pacman-edge.conf:omarchy core extra alarm aur"
 [[ $(candidate_order "$order_set/both") == "omarchy core extra alarm aur" ]] ||
   fail "the aarch64-apple template wins over the legacy apple-silicon one, as write_installed_config's lookup: $(candidate_order "$order_set/both")"
-printf '{"packages":[{"name":"omarchy","filename":"omarchy.pkg"}]}\n' >"$order_set/none/import.json"
-template_archive "$order_set/none" omarchy.pkg "usr/share/omarchy/default/pacman/aarch64-apple/pacman-stable.conf:aur omarchy"
+printf '{"packages":[{"name":"collie-desktop","filename":"collie.pkg"}]}\n' >"$order_set/none/import.json"
+template_archive "$order_set/none" collie.pkg "usr/share/collie/default/pacman/aarch64-apple/pacman-stable.conf:aur omarchy"
 [[ $(candidate_order "$order_set/none") == "omarchy core extra alarm aur" ]] ||
   fail "a set with no template for its channel keeps the pinned order: $(candidate_order "$order_set/none")"
-printf '{"packages":[{"name":"omarchy-settings","filename":"settings.pkg"}]}\n' >"$order_set/asahi/import.json"
+printf '{"packages":[{"name":"collie-settings","filename":"settings.pkg"}]}\n' >"$order_set/asahi/import.json"
 template_archive "$order_set/asahi" settings.pkg \
-  "usr/share/omarchy/default/pacman/aarch64-apple/pacman-edge.conf:options omarchy asahi-alarm core extra alarm aur"
+  "usr/share/collie/default/pacman/aarch64-apple/pacman-edge.conf:options omarchy asahi-alarm core extra alarm aur"
 refusal=$(candidate_order "$order_set/asahi" 2>&1) && fail "a candidate set whose template names [asahi-alarm] builds: $refusal"
 [[ $refusal == *"pacman-edge.conf names [asahi-alarm], which no inputs record pins any more"* ]] ||
   fail "a candidate set whose template names [asahi-alarm] is refused by name: $refusal"
 mkdir -p "$order_set/asahi-drop"
-printf '{"packages":[{"name":"omarchy-settings","filename":"settings.pkg"},{"name":"omarchy-mac","filename":"omarchy-mac.pkg"}]}\n' >"$order_set/asahi-drop/import.json"
+printf '{"packages":[{"name":"collie-settings","filename":"settings.pkg"},{"name":"collie-mac","filename":"collie-mac.pkg"}]}\n' >"$order_set/asahi-drop/import.json"
 cp "$order_set/asahi/settings.pkg" "$order_set/asahi-drop/settings.pkg"
 mkdir -p "$order_set/asahi-drop/tree-mac/usr/bin"
-printf '#!/bin/bash\n' >"$order_set/asahi-drop/tree-mac/usr/bin/omarchy-mac-drop-asahi-alarm"
-chmod 0755 "$order_set/asahi-drop/tree-mac/usr/bin/omarchy-mac-drop-asahi-alarm"
-bsdtar -czf "$order_set/asahi-drop/omarchy-mac.pkg" -C "$order_set/asahi-drop/tree-mac" usr/bin/omarchy-mac-drop-asahi-alarm
+printf '#!/bin/bash\n' >"$order_set/asahi-drop/tree-mac/usr/bin/collie-mac-drop-asahi-alarm"
+chmod 0755 "$order_set/asahi-drop/tree-mac/usr/bin/collie-mac-drop-asahi-alarm"
+bsdtar -czf "$order_set/asahi-drop/collie-mac.pkg" -C "$order_set/asahi-drop/tree-mac" usr/bin/collie-mac-drop-asahi-alarm
 [[ $(candidate_order "$order_set/asahi-drop") == "omarchy core extra alarm aur" ]] ||
-  fail "a candidate set whose omarchy-mac ships omarchy-mac-drop-asahi-alarm strips [asahi-alarm]: $(candidate_order "$order_set/asahi-drop")"
-chmod 0644 "$order_set/asahi-drop/tree-mac/usr/bin/omarchy-mac-drop-asahi-alarm"
-bsdtar -czf "$order_set/asahi-drop/omarchy-mac.pkg" -C "$order_set/asahi-drop/tree-mac" usr/bin/omarchy-mac-drop-asahi-alarm
+  fail "a candidate set whose collie-mac ships collie-mac-drop-asahi-alarm strips [asahi-alarm]: $(candidate_order "$order_set/asahi-drop")"
+chmod 0644 "$order_set/asahi-drop/tree-mac/usr/bin/collie-mac-drop-asahi-alarm"
+bsdtar -czf "$order_set/asahi-drop/collie-mac.pkg" -C "$order_set/asahi-drop/tree-mac" usr/bin/collie-mac-drop-asahi-alarm
 refusal=$(candidate_order "$order_set/asahi-drop" 2>&1) &&
-  fail "a non-executable omarchy-mac-drop-asahi-alarm must not strip [asahi-alarm]: $refusal"
+  fail "a non-executable collie-mac-drop-asahi-alarm must not strip [asahi-alarm]: $refusal"
 [[ $refusal == *"pacman-edge.conf names [asahi-alarm]"* ]] ||
   fail "a non-executable drop helper refuses [asahi-alarm] by name: $refusal"
-pass "a candidate set builds with its runtime's installed template order, legacy paths included, else the pinned order; [asahi-alarm] is refused unless omarchy-mac carries its drop helper"
+pass "a candidate set builds with its runtime's installed template order, legacy paths included, else the pinned order; [asahi-alarm] is refused unless collie-mac carries its drop helper"
 
 # The Apple tools are always the aurora builds: a runtime list naming asahi-alarm's names gets them.
 [[ $(candidates=$order_set/none; qualified asahi-scripts asahi-fwextract aurora-scripts | paste -sd' ' -) == "aurora-scripts aurora-fwextract aurora-scripts" ]] ||
@@ -996,7 +996,7 @@ runtime_template "$(sed '/^\[aur\]/,$d' <<<"$RUNTIME_TEMPLATE")"
   [[ ${repository_order[*]} == "omarchy core extra alarm" ]] ||
     fail "a template without [aur] gives its own order: ${repository_order[*]}"
   sections=$(render_config /repos /cache | sed -n 's/^\[\(.*\)\]$/\1/p' | paste -sd' ' -)
-  [[ $sections == "options omarchy-candidates omarchy core extra alarm omarchy-aarch64" ]] ||
+  [[ $sections == "options collie-candidates omarchy core extra alarm collie-aarch64" ]] ||
     fail "a channel image whose template leaves out [aur] searches no [aur]: $sections"
 )
 runtime_template "$RUNTIME_TEMPLATE"
@@ -1012,27 +1012,27 @@ runtime_template "$(sed '/^\[extra\]/,+1d' <<<"$RUNTIME_TEMPLATE")"
 refused_order "names the repositories omarchy core alarm aur, not the pinned" "a template missing a pinned repository"
 runtime_template "$(sed -e '/^\[extra\]/,+1d' -e '/^\[aur\]/,$d' <<<"$RUNTIME_TEMPLATE")"
 refused_order "names the repositories omarchy core alarm, not the pinned" "a template missing [aur] and a pinned repository"
-runtime_template "$RUNTIME_TEMPLATE"$'[omarchy-aarch64]\nServer = https://example.invalid\n'
+runtime_template "$RUNTIME_TEMPLATE"$'[collie-aarch64]\nServer = https://example.invalid\n'
 refused_order "not the pinned" "a template with a repository the record does not pin"
 runtime_template "$RUNTIME_TEMPLATE"$'[asahi-alarm]\nServer = https://github.com/asahi-alarm/asahi-alarm/releases/download/aarch64\n'
 refused_order "names the repositories omarchy core extra alarm aur asahi-alarm, not the pinned" "a template that still names [asahi-alarm]"
-# When the set's omarchy-mac ships omarchy-mac-drop-asahi-alarm (0.2.8+), the retired
+# When the set's collie-mac ships collie-mac-drop-asahi-alarm (0.2.8+), the retired
 # [asahi-alarm] stanza is stripped from both the build's repository order and /etc/pacman.conf.
 drop_tree=$scratch/drop-asahi-mac
 mkdir -p "$drop_tree/usr/bin"
-printf '#!/bin/bash\n' >"$drop_tree/usr/bin/omarchy-mac-drop-asahi-alarm"
-chmod 0644 "$drop_tree/usr/bin/omarchy-mac-drop-asahi-alarm"
-bsdtar -czf "$channel/candidates/m.pkg.tar.zst" -C "$drop_tree" usr/bin/omarchy-mac-drop-asahi-alarm
+printf '#!/bin/bash\n' >"$drop_tree/usr/bin/collie-mac-drop-asahi-alarm"
+chmod 0644 "$drop_tree/usr/bin/collie-mac-drop-asahi-alarm"
+bsdtar -czf "$channel/candidates/m.pkg.tar.zst" -C "$drop_tree" usr/bin/collie-mac-drop-asahi-alarm
 refused_order "names the repositories omarchy core extra alarm aur asahi-alarm, not the pinned" "a non-executable drop helper"
-chmod 0755 "$drop_tree/usr/bin/omarchy-mac-drop-asahi-alarm"
-bsdtar -czf "$channel/candidates/m.pkg.tar.zst" -C "$drop_tree" usr/bin/omarchy-mac-drop-asahi-alarm
+chmod 0755 "$drop_tree/usr/bin/collie-mac-drop-asahi-alarm"
+bsdtar -czf "$channel/candidates/m.pkg.tar.zst" -C "$drop_tree" usr/bin/collie-mac-drop-asahi-alarm
 (
   candidates=$channel/candidates
   field() { sed -n "s/^$1=//p" "$channel/inputs"; }
   fail() { builder_fail "$@"; }
   read_repository_order
   [[ ${repository_order[*]} == "omarchy core extra alarm aur" ]] ||
-    fail "a set whose omarchy-mac drops asahi-alarm strips [asahi-alarm] from its order: ${repository_order[*]}"
+    fail "a set whose collie-mac drops asahi-alarm strips [asahi-alarm] from its order: ${repository_order[*]}"
 )
 (
   candidates=$channel/candidates
@@ -1040,14 +1040,14 @@ bsdtar -czf "$channel/candidates/m.pkg.tar.zst" -C "$drop_tree" usr/bin/omarchy-
   target=$scratch/drop-asahi-target
   work=$scratch/drop-asahi-work
   rm -rf "$target" "$work"
-  mkdir -p "$target/usr/share/omarchy/default/pacman/aarch64-apple" "$target/usr/bin" "$target/etc" "$work"
+  mkdir -p "$target/usr/share/collie/default/pacman/aarch64-apple" "$target/usr/bin" "$target/etc" "$work"
   printf '%s\n[asahi-alarm]\nServer = https://github.com/asahi-alarm/asahi-alarm/releases/download/aarch64\n\n[core]\nInclude = /etc/pacman.d/mirrorlist\n' \
     $'[options]\nArchitecture = auto\n\n[omarchy]\nServer = https://pkgs.omarchy.org/rc/$arch' \
-    >"$target/usr/share/omarchy/default/pacman/aarch64-apple/pacman-edge.conf"
+    >"$target/usr/share/collie/default/pacman/aarch64-apple/pacman-edge.conf"
   printf 'Server = https://arm-rc-mirror.omarchy.org/$arch/$repo\n' \
-    >"$target/usr/share/omarchy/default/pacman/aarch64-apple/mirrorlist-edge"
-  printf '#!/bin/bash\n' >"$target/usr/bin/omarchy-mac-drop-asahi-alarm"
-  chmod 0755 "$target/usr/bin/omarchy-mac-drop-asahi-alarm"
+    >"$target/usr/share/collie/default/pacman/aarch64-apple/mirrorlist-edge"
+  printf '#!/bin/bash\n' >"$target/usr/bin/collie-mac-drop-asahi-alarm"
+  chmod 0755 "$target/usr/bin/collie-mac-drop-asahi-alarm"
   field() { sed -n "s/^$1=//p" "$inputs_file"; }
   fail() { builder_fail "$@"; }
   write_installed_config
@@ -1055,11 +1055,11 @@ bsdtar -czf "$channel/candidates/m.pkg.tar.zst" -C "$drop_tree" usr/bin/omarchy-
     fail "write_installed_config left [asahi-alarm] in /etc/pacman.conf"
   grep -q '^\[omarchy\]$' "$target/etc/pacman.conf" && grep -q '^\[core\]$' "$target/etc/pacman.conf" ||
     fail "write_installed_config dropped surrounding sections from /etc/pacman.conf"
-  chmod 0644 "$target/usr/bin/omarchy-mac-drop-asahi-alarm"
+  chmod 0644 "$target/usr/bin/collie-mac-drop-asahi-alarm"
   write_installed_config
   grep -q '^\[asahi-alarm\]$' "$target/etc/pacman.conf" ||
     fail "write_installed_config stripped [asahi-alarm] when the installed drop helper is not executable"
-  rm -f "$target/usr/bin/omarchy-mac-drop-asahi-alarm"
+  rm -f "$target/usr/bin/collie-mac-drop-asahi-alarm"
   write_installed_config
   grep -q '^\[asahi-alarm\]$' "$target/etc/pacman.conf" ||
     fail "write_installed_config stripped [asahi-alarm] without the installed drop helper"
@@ -1068,7 +1068,7 @@ rm -f "$channel/candidates/m.pkg.tar.zst"
 runtime_template ""
 refused_order "the runtime ships no Apple pacman template for the channel" "a runtime without the template"
 runtime_template "$RUNTIME_TEMPLATE"
-pass "a runtime template that names other repositories than the pinned ones, or none, stops the build; retired [asahi-alarm] is stripped when omarchy-mac carries its drop helper"
+pass "a runtime template that names other repositories than the pinned ones, or none, stops the build; retired [asahi-alarm] is stripped when collie-mac carries its drop helper"
 
 # The resolution itself, where pacman exists (CI runs it in an Arch Linux
 # container): a package both [omarchy] and Arch Linux ARM carry comes from
@@ -1084,7 +1084,7 @@ if command -v pacman >/dev/null 2>&1; then
   mkdir -p "$scratch/dbpath/sync"
   sync_db omarchy 0.52.0-1
   sync_db extra 0.51.1-2
-  for repository in omarchy-candidates core alarm aur omarchy-aarch64; do
+  for repository in collie-candidates core alarm aur collie-aarch64; do
     bsdtar -czf "$scratch/dbpath/sync/$repository.db" --files-from /dev/null
   done
   resolved() {
@@ -1129,10 +1129,10 @@ if command -v pacman >/dev/null 2>&1; then
     done
     (cd "$tree" && bsdtar -czf "$scratch/boot-dbpath/sync/$repository.db" -- *)
   }
-  boot_db omarchy-candidates \
+  boot_db collie-candidates \
     'm1n1-aurora|1.6.1.aurora20-3|%DEPENDS%\nasahi-scripts>=20260127.1\nuboot-asahi\n\n%PROVIDES%\nm1n1=1.6.1.aurora20\nm1n1-neo=1.6.1.aurora20\n\n%CONFLICTS%\nm1n1\naura\nm1n1-neo\n\n%REPLACES%\naura\nm1n1-neo\n\n' \
     'uboot-aurora|2026.07.aurora2-1|%PROVIDES%\nuboot-asahi=2026.07.aurora2\n\n%CONFLICTS%\nuboot-asahi\nuboot-asahi-j700\n\n' \
-    'omarchy-mac-boot|20261023-1|%DEPENDS%\nasahi-scripts\nm1n1\nuboot-asahi\n\n'
+    'collie-mac-boot|20261023-1|%DEPENDS%\nasahi-scripts\nm1n1\nuboot-asahi\n\n'
   boot_db omarchy \
     'aura|0.1.0.r20261023-1|%PROVIDES%\nm1n1=1.6.1.aurora19\nm1n1-aurora=1.6.1.aurora19\nm1n1-neo=1.6.1.aurora19\n\n%CONFLICTS%\nm1n1\nm1n1-aurora\nm1n1-neo\n\n' \
     'm1n1-neo|1.6.1.aurora16-1|%PROVIDES%\nm1n1=1.6.1.aurora16\n\n%CONFLICTS%\nm1n1\n\n' \
@@ -1140,33 +1140,33 @@ if command -v pacman >/dev/null 2>&1; then
     'aurora-fwextract|0.9.2-1|%DEPENDS%\naurora-scripts\n\n%PROVIDES%\nasahi-fwextract=0.9.2\n\n'
   {
     printf '[options]\nArchitecture = aarch64\nSigLevel = Never\n'
-    for repository in omarchy-candidates omarchy; do
+    for repository in collie-candidates omarchy; do
       printf '[%s]\nServer = file:///nonexistent/%s\n' "$repository" "$repository"
     done
   } >"$scratch/boot.conf"
   boot_resolved() {
     pacman --config "$scratch/boot.conf" --dbpath "$scratch/boot-dbpath" --noconfirm -Sp --print-format '%r %n' "$@" 2>&1 | sort
   }
-  boot_set=(omarchy-candidates/m1n1-aurora omarchy-candidates/uboot-aurora omarchy-candidates/omarchy-mac-boot aurora-scripts)
-  expected=$'omarchy aurora-scripts\nomarchy-candidates m1n1-aurora\nomarchy-candidates omarchy-mac-boot\nomarchy-candidates uboot-aurora'
+  boot_set=(collie-candidates/m1n1-aurora collie-candidates/uboot-aurora collie-candidates/collie-mac-boot aurora-scripts)
+  expected=$'collie-candidates collie-mac-boot\ncollie-candidates m1n1-aurora\ncollie-candidates uboot-aurora\nomarchy aurora-scripts'
   [[ $(boot_resolved "${boot_set[@]}") == "$expected" ]] ||
     fail "the boot transaction resolves to m1n1-aurora, uboot-aurora, aurora-scripts and nothing they replace: $(boot_resolved "${boot_set[@]}")"
   # No pinned repository carries the stock uboot-asahi: m1n1-aurora alone takes uboot-aurora.
-  grep -Fxq 'omarchy-candidates uboot-aurora' <<<"$(boot_resolved omarchy-candidates/m1n1-aurora)" ||
-    fail "m1n1-aurora alone pulls uboot-aurora: $(boot_resolved omarchy-candidates/m1n1-aurora)"
+  grep -Fxq 'collie-candidates uboot-aurora' <<<"$(boot_resolved collie-candidates/m1n1-aurora)" ||
+    fail "m1n1-aurora alone pulls uboot-aurora: $(boot_resolved collie-candidates/m1n1-aurora)"
   pass "pacman resolves the boot set to m1n1-aurora, uboot-aurora and aurora-scripts, never aura, m1n1-neo, m1n1, uboot-asahi or asahi-scripts"
-  # Edge (omacom/omarchy-pkgs#3025): [omarchy-candidates] holds aura, never m1n1-aurora, the Stage 1 source.
+  # Edge (omacom/omarchy-pkgs#3025): [collie-candidates] holds aura, never m1n1-aurora, the Stage 1 source.
   rm -rf "$scratch/boot-dbpath" "$scratch"/boot-db-*
-  boot_db omarchy-candidates \
+  boot_db collie-candidates \
     'aura|1.0.0b18.r20261203-2|%DEPENDS%\naurora-scripts>=20260127.1\nuboot-aurora\n\n%PROVIDES%\nm1n1=1.6.1.aurora23\nm1n1-aurora=1.6.1.aurora23\nm1n1-neo=1.6.1.aurora23\n\n%CONFLICTS%\nm1n1\nm1n1-aurora\nm1n1-neo\nlinux-aurora<7.3.0\n\n%REPLACES%\nm1n1-aurora\nm1n1-neo\n\n' \
     'linux-aurora|7.3.0.aurora0testedgeC-1|' \
     'uboot-aurora|2026.07.aurora6-1|%PROVIDES%\nuboot-asahi=2026.07.aurora6\n\n%CONFLICTS%\nuboot-asahi\nuboot-asahi-j700\n\n' \
-    'omarchy-mac-boot|20261023-1|%DEPENDS%\nasahi-scripts\nm1n1\nuboot-asahi\n\n'
+    'collie-mac-boot|20261023-1|%DEPENDS%\nasahi-scripts\nm1n1\nuboot-asahi\n\n'
   boot_db omarchy \
     'm1n1-aurora|1.6.1.aurora23-4|%PROVIDES%\nm1n1=1.6.1.aurora23\nm1n1-neo=1.6.1.aurora23\n\n%CONFLICTS%\nm1n1\naura\nm1n1-neo\n\n%REPLACES%\nm1n1-neo\n\n' \
     'aurora-scripts|20260127.1-1|%PROVIDES%\nasahi-scripts=20260127.1\n\n'
-  expected=$'omarchy aurora-scripts\nomarchy-candidates aura\nomarchy-candidates linux-aurora\nomarchy-candidates omarchy-mac-boot\nomarchy-candidates uboot-aurora'
-  resolved=$(boot_resolved omarchy-candidates/aura omarchy-candidates/linux-aurora omarchy-candidates/uboot-aurora omarchy-candidates/omarchy-mac-boot)
+  expected=$'collie-candidates aura\ncollie-candidates collie-mac-boot\ncollie-candidates linux-aurora\ncollie-candidates uboot-aurora\nomarchy aurora-scripts'
+  resolved=$(boot_resolved collie-candidates/aura collie-candidates/linux-aurora collie-candidates/uboot-aurora collie-candidates/collie-mac-boot)
   [[ $resolved == "$expected" ]] || fail "the edge boot transaction resolves to aura with the 7.3 kernel, never m1n1-aurora: $resolved"
   pass "pacman resolves the edge boot set to aura, the 7.3 kernel and uboot-aurora, never m1n1-aurora or m1n1"
 elif [[ ${IMAGE_BUILDER_REQUIRE_PACMAN:-} == 1 ]]; then
@@ -1285,11 +1285,11 @@ pass "a monitor-free aura image (marker or version) on linux-aurora 7.3 or later
   candidates=$scratch/runtime-inputs
   mkdir -p "$candidates"
   printf '%s\n' '{"packages":[{"name":"mesa-aurora"},{"name":"vulkan-aurora"},{"name":"aurora-bless"}]}' >"$candidates/import.json"
-  [[ $(qualified mesa vulkan-asahi asahi-bless | paste -sd' ' -) == "omarchy-candidates/mesa-aurora omarchy-candidates/vulkan-aurora omarchy-candidates/aurora-bless" ]] || exit 1
+  [[ $(qualified mesa vulkan-asahi asahi-bless | paste -sd' ' -) == "collie-candidates/mesa-aurora collie-candidates/vulkan-aurora collie-candidates/aurora-bless" ]] || exit 1
   runtime_lists() { printf '%s\n' mesa; }
-  target_pacman() { [[ $* == "-Sp --print-format x omarchy-candidates/mesa-aurora" ]]; }
+  target_pacman() { [[ $* == "-Sp --print-format x collie-candidates/mesa-aurora" ]]; }
   available_base
-  [[ ${base_names[*]} == "omarchy-candidates/mesa-aurora" ]]
+  [[ ${base_names[*]} == "collie-candidates/mesa-aurora" ]]
 ) || fail "a base package request bypasses the reviewed Mesa archive"
 pass "base and Apple runtime requests use the reviewed Mesa, Vulkan and bless packages"
 
@@ -1298,13 +1298,13 @@ pass "base and Apple runtime requests use the reviewed Mesa, Vulkan and bless pa
 (
   candidates=$scratch/runtime-mesa
   mkdir -p "$candidates"
-  printf '%s\n' '{"packages":[{"name":"omarchy-dev","role":"omarchy"},{"name":"mesa-aurora"},{"name":"vulkan-aurora"}]}' >"$candidates/import.json"
+  printf '%s\n' '{"packages":[{"name":"collie-desktop-dev","role":"collie-desktop"},{"name":"mesa-aurora"},{"name":"vulkan-aurora"}]}' >"$candidates/import.json"
   mount_api() { :; }
   unmount_api() { :; }
   target_pacman() { printf '%s\n' "$*" >"$scratch/runtime-transaction"; }
   base_names=(hyprland)
   install_runtime
-  [[ $(<"$scratch/runtime-transaction") == "-S omarchy-candidates/omarchy-dev hyprland omarchy-candidates/mesa-aurora omarchy-candidates/vulkan-aurora" ]]
+  [[ $(<"$scratch/runtime-transaction") == "-S collie-candidates/collie-desktop-dev hyprland collie-candidates/mesa-aurora collie-candidates/vulkan-aurora" ]]
 ) || fail "the runtime transaction does not carry the reviewed Mesa"
 pass "the runtime installs the reviewed Mesa and Vulkan"
 

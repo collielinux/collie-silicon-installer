@@ -3,7 +3,7 @@
 
 omarchy-pkgs' edge publish sends a repository dispatch (edge-mac-changed)
 naming the aarch64 packages it just published into edge's omarchy.db. This
-compares them with the Omarchy packages the image would install, derived the
+compares them with the Collie packages the image would install, derived the
 way the builder derives its set rather than from a list kept here:
 
   - the channel set: the trust policy's channel runtime and boot packages, as
@@ -11,16 +11,16 @@ way the builder derives its set rather than from a list kept here:
   - the builder's own package arrays in bin/build-mac-image (BOOTSTRAP,
     PLATFORM_PACKAGES, APPLE_AUDIO);
   - the runtime's base, aarch64 and Apple package lists, read from the edge
-    runtime archive itself (omarchy-dev on edge), as the builder reads them;
+    runtime archive itself (collie-desktop-dev on edge), as the builder reads them;
   - what those pull in through dependencies, resolved like the builder's
     pacman: the set first, then the repositories in the order the runtime's
     Apple pacman template for the channel names them (build-mac-image's
     read_repository_order: default/pacman/aarch64-apple/pacman-edge.conf in
-    the omarchy-settings role's archive, [omarchy] first on edge), versions
+    the collie-settings role's archive, [omarchy] first on edge), versions
     compared as pacman's vercmp does. A name an earlier repository carries at
     a version that meets the dependency comes from there, a dependency an
-    included package already meets adds nothing (omarchy-dev provides
-    omarchy), and a virtual dependency takes the providers of the first
+    included package already meets adds nothing (collie-desktop-dev provides
+    collie), and a virtual dependency takes the providers of the first
     repository that has any.
 
 Without the other repositories' databases (--repos), every dependency is
@@ -31,7 +31,7 @@ anything.
 
   edge-dispatch-filter runtime --db FILE
       prints "<role> <filename> <sha256>" for the runtime archives to download:
-      the omarchy role (its package lists) and the omarchy-settings role (its
+      the collie role (its package lists) and the collie-settings role (its
       pacman template)
   edge-dispatch-filter fetch-repos DIR
       downloads core.db, extra.db, alarm.db and aur.db from
@@ -53,14 +53,14 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILDER_ARRAYS = ('BOOTSTRAP', 'PLATFORM_PACKAGES', 'APPLE_AUDIO')
-APPLE_LISTS = ('omarchy-aarch64-apple', 'omarchy-apple-silicon', 'omarchy-apple')
-LISTS = 'usr/share/omarchy/install/'
-# The repositories the inputs pin besides omarchy, and build-mac-image's
+APPLE_LISTS = ('collie-aarch64-apple', 'collie-apple-silicon', 'collie-apple')
+LISTS = 'usr/share/collie/install/'
+# The repositories the inputs pin besides collie, and build-mac-image's
 # repository_order for a candidate set ([omarchy] first).
 OTHER_REPOS = ('core', 'extra', 'alarm', 'aur')
 PINNED_ORDER = ('omarchy',) + OTHER_REPOS
-# read_repository_order's template, in the archive filling the omarchy-settings role.
-TEMPLATE = 'usr/share/omarchy/default/pacman/aarch64-apple/pacman-{channel}.conf'
+# read_repository_order's template, in the archive filling the collie-settings role.
+TEMPLATE = 'usr/share/collie/default/pacman/aarch64-apple/pacman-{channel}.conf'
 SECTION = re.compile(r'^[ \t\r\f\v]*\[([^]]*)\][ \t\r\f\v]*$', re.MULTILINE)
 NAME = re.compile(r'[A-Za-z0-9@._+-]+')
 HEX64 = re.compile(r'[0-9a-f]{64}')
@@ -161,9 +161,9 @@ def list_names(text):
 
 def runtime_lists(archive):
     """The runtime's base, aarch64 and Apple list names, as build-mac-image reads them."""
-    base = member(archive, LISTS + 'omarchy-base.packages')
-    require(base is not None, 'the runtime ships no omarchy-base.packages')
-    names = list_names(base) + list_names(member(archive, LISTS + 'omarchy-aarch64.packages') or '')
+    base = member(archive, LISTS + 'collie-base.packages')
+    require(base is not None, 'the runtime ships no collie-base.packages')
+    names = list_names(base) + list_names(member(archive, LISTS + 'collie-aarch64.packages') or '')
     for apple in APPLE_LISTS:
         text = member(archive, LISTS + f'{apple}.packages')
         if text is not None:
@@ -249,14 +249,14 @@ def provisions(name, entry):
 
 def resolve(repositories, chosen_first, targets):
     """(repository, name) pairs pacman installs for TARGETS beside the set CHOSEN_FIRST (names in the
-    omarchy repository), searching REPOSITORIES [(name, entries)] in order, the way libalpm's
+    collie repository), searching REPOSITORIES [(name, entries)] in order, the way libalpm's
     resolvedeps does: every target is resolved first (a literal name from the first repository
     that has it, else a provider, else the group of that name) and is preferred over any search;
     then each target's dependencies, depth first and in order, skip what an installed or preferred
     package already meets at the right version and otherwise take a literal name that meets it from
     the first repository that has one, else the providers that do from the first repository with
     any (all of them: pacman keeps one, so this can only over-match)."""
-    omarchy = dict(repositories)['omarchy']
+    collie = dict(repositories)['omarchy']
     indexes = []
     for _, entries in repositories:
         index = {}
@@ -286,7 +286,7 @@ def resolve(repositories, chosen_first, targets):
                     found.append((repository, member, entry))
         return found
 
-    preferred = [('omarchy', name, omarchy[name]) for name in chosen_first]
+    preferred = [('omarchy', name, collie[name]) for name in chosen_first]
     for target in targets:
         name, operator, version = parse_dependency(target)
         if name and not any(n == name for _, n, _ in preferred):
@@ -343,7 +343,7 @@ def read_payload(path):
 
 
 def role_entry(entries, channel, role):
-    """The edge database entry that fills runtime ROLE (omarchy-dev for omarchy on edge)."""
+    """The edge database entry that fills runtime ROLE (collie-desktop-dev for collie on edge)."""
     name = channel['runtime_packages'][role]
     entry = entries.get(name)
     require(entry is not None, f'the edge database does not list the runtime {name}')
@@ -374,9 +374,9 @@ def decide(database, runtime, settings, payload_path, repos=None, builder=ROOT /
     payload = read_payload(payload_path)
     policy, channel = channel_set.load_policy(trust)
     entries = channel_set.read_database(database)
-    entry = role_entry(entries, channel, 'omarchy')
+    entry = role_entry(entries, channel, 'collie-desktop')
     check_archive(runtime, entry)
-    check_archive(settings, role_entry(entries, channel, 'omarchy-settings'))
+    check_archive(settings, role_entry(entries, channel, 'collie-settings'))
     chosen = [e['NAME'][0] for _, _, e in channel_set.resolve(entries, policy, channel)]
     order = repository_order(settings)
     repositories = [(r, entries if r == 'omarchy' else read_repo(repos / f'{r}.db')) for r in order] \
@@ -423,7 +423,7 @@ def main(argv=None):
         if args.command == 'runtime':
             _, channel = channel_set.load_policy()
             entries = channel_set.read_database(args.db)
-            for role in ('omarchy', 'omarchy-settings'):
+            for role in ('collie-desktop', 'collie-settings'):
                 entry = role_entry(entries, channel, role)
                 print(role, entry['FILENAME'][0], entry['SHA256SUM'][0])
         elif args.command == 'fetch-repos':

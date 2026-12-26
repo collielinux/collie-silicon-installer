@@ -1,16 +1,16 @@
 #!/bin/bash
-# Tests for builder/omarchy-esp-generator. Runs as a normal user on any Linux
-# with systemd's tools: bash test/omarchy-esp-generator-test.sh
+# Tests for builder/collie-esp-generator. Runs as a normal user on any Linux
+# with systemd's tools: bash test/collie-esp-generator-test.sh
 set -euo pipefail
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-generator=$here/../builder/omarchy-esp-generator
+generator=$here/../builder/collie-esp-generator
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 failures=0
 n=0
 # As root the generator reads the live device tree and ignores the fixtures.
 if [[ $(id -u) == 0 ]]; then
-  echo "SKIP omarchy-esp-generator: run this test as a normal user" >&2
+  echo "SKIP collie-esp-generator: run this test as a normal user" >&2
   exit 0
 fi
 
@@ -30,7 +30,7 @@ run() {
     printf '%b' "$bytes" >"$node"
   fi
   # A normal user can't write /dev/kmsg, so the log lines land in stderr.
-  OMARCHY_ESP_PARTUUID_FILE=$node OMARCHY_SYSFS_BLOCK=$dir/sys/block OMARCHY_DEV_DIR=$dir/dev \
+  COLLIE_ESP_PARTUUID_FILE=$node COLLIE_SYSFS_BLOCK=$dir/sys/block COLLIE_DEV_DIR=$dir/dev \
     sh "$generator" "$dir/normal" "$dir/early" "$dir/late" 2>"$dir/log" ||
     { rc=$?; fail "$name: generator exited $rc"; cat "$dir/log" >&2; }
 }
@@ -262,4 +262,4 @@ if ((failures)); then
   echo "$failures failure(s)" >&2
   exit 1
 fi
-echo "PASS omarchy-esp-generator: device-tree ESP at /boot/efi and the partition after it at /boot, with fstab's options and fsck; fstab applies otherwise"
+echo "PASS collie-esp-generator: device-tree ESP at /boot/efi and the partition after it at /boot, with fstab's options and fsck; fstab applies otherwise"

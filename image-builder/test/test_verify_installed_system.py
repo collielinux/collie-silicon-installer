@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The installed system's pacman.conf names every repository Omarchy's packages come from;
+"""The installed system's pacman.conf names every repository Collie's packages come from;
 [aur], which carries none of them, may be left out, and [asahi-alarm] is gone."""
 from pathlib import Path
 import sys

@@ -23,8 +23,8 @@ import fixtures  # noqa: E402
 
 ROOT = fixtures.ROOT
 ENGINE = ROOT.parent / "Engine"
-NAME = "omarchy-2026.10.14-aarch64-apple-silicon-mac-edge-os-package.zip"
-LAB_NAME = "omarchy-2026.10.14-aarch64-apple-silicon-mac-edge-lab-os-package.zip"
+NAME = "collie-2026.10.14-aarch64-apple-silicon-mac-edge-os-package.zip"
+LAB_NAME = "collie-2026.10.14-aarch64-apple-silicon-mac-edge-lab-os-package.zip"
 
 _loader = importlib.machinery.SourceFileLoader("mac_image_check", str(ROOT / "bin/mac-image-check"))
 check = importlib.util.module_from_spec(importlib.util.spec_from_loader("mac_image_check", _loader))
@@ -184,7 +184,7 @@ class UnifiedFirmwareTest(unittest.TestCase):
         # Proves the locked Python engine reading an image whose supported_fw
         # includes 27.2 still selects legacy firmware for all 47 edge models
         # with app_minimum <= 2.4.2, using the real IPSW table parsed from
-        # Engine/patches/0001-omarchy-engine-runtime.patch.
+        # Engine/patches/0001-collie-engine-runtime.patch.
         supported_with_272 = ["13.5", "14.8.3", "26.5.1", "26.6.2", "27.2"]
         metadata = {"os_list": [{"omarchy_target": omarchy_asahi.TARGET,
                                  "supported_fw": supported_with_272}]}

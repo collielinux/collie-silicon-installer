@@ -148,7 +148,7 @@ class InspectionTest(unittest.TestCase):
 
     def uki_with_initramfs_modules(self, *modules):
         """The image's UKI with an initramfs carrying MODULES as packaged .ko files."""
-        uki = self.root / "boot/efi/EFI/Linux/omarchy_linux-aurora.efi"
+        uki = self.root / "boot/efi/EFI/Linux/collie_linux-aurora.efi"
         sections = dict(inspection.limine.pe_sections(uki))
         extra = fixtures.initramfs({f"usr/lib/modules/{fixtures.RELEASE}/kernel/drivers/{m}.ko": b"ko" for m in modules})
         sections[".initrd"] = sections[".initrd"] + extra
@@ -160,7 +160,7 @@ class InspectionTest(unittest.TestCase):
         dropin.write_text("MODULES+=(phy-apple-t6040-usb2 mux-apple-display-crossbar atc-t6050-dp phy-apple-atc phy-apple-dptx)\n")
 
     def test_an_image_without_the_display_gate_dropin_holds_no_modules(self):
-        # Today's lanes: the kernel ships some gate modules, but omarchy-mac-boot has no drop-in yet.
+        # Today's lanes: the kernel ships some gate modules, but collie-mac-boot has no drop-in yet.
         candidates = inspection.Candidates(self.candidates)
         candidates._listings[inspection.KERNEL] = candidates.listing(inspection.KERNEL) + [
             f"usr/lib/modules/{fixtures.RELEASE}/kernel/drivers/phy/apple/phy-apple-dptx.ko.zst"]
@@ -298,16 +298,16 @@ class InspectionTest(unittest.TestCase):
         self.assertFails("installed-boot-payloads", "u-boot-nodtb.bin")
 
     def test_a_set_file_rewritten_during_the_build(self):
-        for rel in ("usr/lib/omarchy/initcpio/omarchy-mac-encrypt", "usr/share/libalpm/scripts/limine-apple-gate",
-                    "usr/share/omarchy/default/limine/limine.conf"):
+        for rel in ("usr/lib/collie/initcpio/collie-mac-encrypt", "usr/share/libalpm/scripts/limine-apple-gate",
+                    "usr/share/collie/default/limine/limine.conf"):
             with self.subTest(rel):
                 self.setUp()
                 (self.root / rel).write_bytes(b"#!/bin/bash\nexit 0\n")
                 self.assertFails("candidate-files", re.escape(rel))
 
     def test_a_set_file_with_another_mode(self):
-        (self.root / "usr/lib/omarchy/initcpio/omarchy-mac-encrypt").chmod(0o644)
-        self.assertFails("candidate-files", "omarchy-mac-encrypt.*mode")
+        (self.root / "usr/lib/collie/initcpio/collie-mac-encrypt").chmod(0o644)
+        self.assertFails("candidate-files", "collie-mac-encrypt.*mode")
 
     def test_a_set_link_retargeted_or_replaced(self):
         cases = (("retargeted", lambda link: (link.unlink(), link.symlink_to("elsewhere"))),
@@ -323,7 +323,7 @@ class InspectionTest(unittest.TestCase):
         self.assertEqual(self.inspect()["checks"]["m1n1-stage2"]["result"], "passed")
 
     def test_a_set_file_missing(self):
-        (self.root / "usr/share/omarchy-mac/source-revision").unlink()
+        (self.root / "usr/share/collie-mac/source-revision").unlink()
         self.assertFails("candidate-files", "source-revision")
 
     def test_limine_loader_is_not_its_packages(self):
@@ -352,7 +352,7 @@ class InspectionTest(unittest.TestCase):
         cases = {
             "loader": (lambda: (esp / "EFI/BOOT/BOOTAA64.EFI").write_bytes(fixtures.pe_image({".text": b"GRUB"})),
                        "ESP loader"),
-            "menu": (lambda: (esp / "limine.conf").write_text("interface_branding: Omarchy Bootloader\n"),
+            "menu": (lambda: (esp / "limine.conf").write_text("interface_branding: Collie Bootloader\n"),
                      "menu does not boot"),
             "hash": (lambda: (esp / "limine.conf").write_text(re.sub(r"#[0-9a-f]{128}", "#" + "0" * 128,
                                                                          (esp / "limine.conf").read_text())),
@@ -375,7 +375,7 @@ class InspectionTest(unittest.TestCase):
         fixtures.write(self.root, "etc/default/limine", 'ESP_PATH="/boot/efi"\n' + defaults)
         for rel, text in (drop_ins or {}).items():
             fixtures.write(self.root, rel, text)
-        path = self.root / "boot/efi/EFI/Linux/omarchy_linux-aurora.efi"
+        path = self.root / "boot/efi/EFI/Linux/collie_linux-aurora.efi"
         sections = limine.pe_sections(path)
         sections[".cmdline"] = uki.encode() + b" \n\0"
         data = fixtures.pe_image(sections)
@@ -515,14 +515,14 @@ class InspectionTest(unittest.TestCase):
                 self.limine_cmdline(extend, f"{base} b=2 a=1", two, menu_cmdline=base)
 
     def test_limine_menu_command_line_is_the_form_limine_entry_tool_writes(self):
-        """Omarchy's drop-in leads its values with a space and repeats words:
+        """Collie's drop-in leads its values with a space and repeats words:
         limine-entry-tool --get-cmdline keeps double spaces and repeats;
         mkinitcpio's `tr -s '\\n' ' '` squeezes runs of ASCII spaces in the
         UKI's .cmdline while keeping repeats; --add-uki writes the menu's
         cmdline: without repeated words or extra spaces."""
         limine = inspection.limine
         base = self.inspect()["uki"]["cmdline"]
-        drop_in = {"etc/limine-entry-tool.d/omarchy-defaults.conf":
+        drop_in = {"etc/limine-entry-tool.d/collie-defaults.conf":
                    'TARGET_OS_NAME="Omarchy"\n\n'
                    'KERNEL_CMDLINE[default]+=" quiet splash loglevel=0 systemd.show_status=false"\n\n'
                    '# Unpack synchronously.\nKERNEL_CMDLINE[default]+=" initramfs_async=0"\n'}
@@ -536,7 +536,7 @@ class InspectionTest(unittest.TestCase):
                 sections = self.limine_cmdline(defaults, embedded, drop_in, menu_cmdline=menu)
                 self.assertEqual(sections[".cmdline"], embedded.encode() + b" \n\0")
                 self.assertEqual(limine.composed_cmdline(self.root, "linux-aurora"), raw)
-                limine.check_built_cmdline(self.root / "boot/efi/EFI/Linux/omarchy_linux-aurora.efi", raw)
+                limine.check_built_cmdline(self.root / "boot/efi/EFI/Linux/collie_linux-aurora.efi", raw)
                 self.assertEqual(self.inspect()["checks"]["limine-uki"]["result"], "passed")
         for name, bad_uki in (("unsqueezed spaces in UKI", raw), ("deduplicated words in UKI", cleaned)):
             with self.subTest(name):
@@ -556,7 +556,7 @@ class InspectionTest(unittest.TestCase):
             sections = self.limine_cmdline(defaults, base, empty_drop_in, menu_cmdline=base)
             self.assertEqual(limine.composed_cmdline(self.root, "linux-aurora"), f"{base} ")
             self.assertEqual(sections[".cmdline"], base.encode() + b" \n\0")
-            limine.check_built_cmdline(self.root / "boot/efi/EFI/Linux/omarchy_linux-aurora.efi", f"{base} ")
+            limine.check_built_cmdline(self.root / "boot/efi/EFI/Linux/collie_linux-aurora.efi", f"{base} ")
             self.assertEqual(self.inspect()["checks"]["limine-uki"]["result"], "passed")
         with self.subTest("a repeated root, which the menu's form would hide"):
             self.setUp()
@@ -570,7 +570,7 @@ class InspectionTest(unittest.TestCase):
 
     def test_built_command_line_is_limine_entry_tools(self):
         limine = inspection.limine
-        uki = self.root / "boot/efi/EFI/Linux/omarchy_linux-aurora.efi"
+        uki = self.root / "boot/efi/EFI/Linux/collie_linux-aurora.efi"
         line = limine.pe_sections(uki)[".cmdline"][:-3].decode()
         limine.check_built_cmdline(uki, line)
         limine.check_built_cmdline(uki, line.replace(" ", "  ", 2) + "   ")
@@ -607,20 +607,20 @@ class InspectionTest(unittest.TestCase):
 
     def test_embedded_initramfs_without_the_boot_packages_hooks(self):
         limine = inspection.limine
-        members = {name: b"x" for name in limine.INITRD_FILES if "omarchy-mac-encrypt" not in name}
+        members = {name: b"x" for name in limine.INITRD_FILES if "collie-mac-encrypt" not in name}
         members.update(limine.INITRD_LINKS)
-        uki = self.root / "boot/efi/EFI/Linux/omarchy_linux-aurora.efi"
+        uki = self.root / "boot/efi/EFI/Linux/collie_linux-aurora.efi"
         sections = limine.pe_sections(uki)
         sections[".initrd"] = fixtures.initramfs(members)
         data = fixtures.pe_image(sections)
         uki.write_bytes(data)
         menu = self.root / "boot/efi/limine.conf"
         menu.write_text(menu.read_text().split("#")[0] + "#" + hashlib.blake2b(data).hexdigest() + "\n")
-        self.assertFails("embedded-initramfs", "omarchy-mac-encrypt")
+        self.assertFails("embedded-initramfs", "collie-mac-encrypt")
 
     def test_embedded_initramfs_accepts_published_boot_package_without_extra_root_gate(self):
         limine = inspection.limine
-        extra_gate = "usr/lib/systemd/system/sysroot.mount.d/10-omarchy-mac-encrypt-required.conf"
+        extra_gate = "usr/lib/systemd/system/sysroot.mount.d/10-collie-mac-encrypt-required.conf"
         members = limine.initramfs_files(fixtures.good_initramfs(),
                                         set(limine.INITRD_FILES) | {extra_gate})
         members.update(limine.INITRD_LINKS)
@@ -634,7 +634,7 @@ class InspectionTest(unittest.TestCase):
         """Rebuilds the UKI with another initramfs or command line, keeping the menu's hash and
         /etc/default/limine in step so only the splash is wrong."""
         limine = inspection.limine
-        uki = self.root / "boot/efi/EFI/Linux/omarchy_linux-aurora.efi"
+        uki = self.root / "boot/efi/EFI/Linux/collie_linux-aurora.efi"
         sections = limine.pe_sections(uki)
         if initrd is not None:
             sections[".initrd"] = initrd
@@ -653,7 +653,7 @@ class InspectionTest(unittest.TestCase):
         wrong_arch = bytearray(base["usr/bin/btrfs"])
         wrong_arch[18:20] = (62).to_bytes(2, "little")
         cases = (
-            b'#!/bin/sh\nexec /run/omarchy-native-fs/bin/btrfs "$@"\n',
+            b'#!/bin/sh\nexec /run/collie-native-fs/bin/btrfs "$@"\n',
             bytes(wrong_arch),
             b"\x7fELF\x02\x01\x01",
         )
@@ -712,10 +712,10 @@ class InspectionTest(unittest.TestCase):
 
     def test_snapshots_created_on_first_boot(self):
         (self.root / ".snapshots").rmdir()
-        fixtures.write(self.root, "var/lib/omarchy/image/deferred-steps", "install/hardware/apple/snapshots-subvolume.sh\n")
-        fixtures.write(self.root, "usr/bin/omarchy-provision-hardware", "#!/bin/bash\n", 0o755)
-        (self.root / "etc/systemd/system/multi-user.target.wants/omarchy-provision-hardware.service").symlink_to(
-            "/etc/systemd/system/omarchy-provision-hardware.service")
+        fixtures.write(self.root, "var/lib/collie/image/deferred-steps", "install/hardware/apple/snapshots-subvolume.sh\n")
+        fixtures.write(self.root, "usr/bin/collie-provision-hardware", "#!/bin/bash\n", 0o755)
+        (self.root / "etc/systemd/system/multi-user.target.wants/collie-provision-hardware.service").symlink_to(
+            "/etc/systemd/system/collie-provision-hardware.service")
         report = self.inspect()
         self.assertEqual(report["checks"]["snapshots"]["result"], "passed", report["checks"]["snapshots"])
         self.assertIn("snapshots-subvolume.sh", report["checks"]["snapshots"]["detail"])
@@ -745,7 +745,7 @@ class InspectionTest(unittest.TestCase):
     def test_bluetooth_enabled_by_a_deferred_hardware_step(self):
         (self.root / "etc/systemd/system/dbus-org.bluez.service").unlink()
         report = self.assertFails("installed-system", "unit-enabled-bluetooth")
-        queue = self.root / "var/lib/omarchy/image/deferred-steps"
+        queue = self.root / "var/lib/collie/image/deferred-steps"
         queue.write_text("install/hardware/apple/audio.sh\ninstall/hardware/bluetooth.sh\n")
         report = self.inspect()
         self.assertEqual(report["checks"]["installed-system"]["result"], "passed", report["checks"]["installed-system"])
@@ -753,33 +753,33 @@ class InspectionTest(unittest.TestCase):
                       report["installed_system"]["unit-enabled-bluetooth"]["detail"])
 
     def test_apple_package_list_by_either_name(self):
-        install = self.root / "usr/share/omarchy/install"
+        install = self.root / "usr/share/collie/install"
         report = self.inspect()
         self.assertEqual(report["checks"]["apple-packages"]["result"], "passed", report["checks"]["apple-packages"])
-        self.assertEqual(report["apple_package_list"], "omarchy-apple-silicon.packages")
-        # omarchy-mac's compatibility link beside upstream's name.
-        (install / "omarchy-apple.packages").symlink_to("omarchy-apple-silicon.packages")
-        self.assertEqual(self.inspect()["apple_package_list"], "omarchy-apple-silicon.packages")
+        self.assertEqual(report["apple_package_list"], "collie-apple-silicon.packages")
+        # collie-mac's compatibility link beside upstream's name.
+        (install / "collie-apple.packages").symlink_to("collie-apple-silicon.packages")
+        self.assertEqual(self.inspect()["apple_package_list"], "collie-apple-silicon.packages")
         # An older runtime's name alone.
-        (install / "omarchy-apple.packages").unlink()
-        (install / "omarchy-apple-silicon.packages").rename(install / "omarchy-apple.packages")
+        (install / "collie-apple.packages").unlink()
+        (install / "collie-apple-silicon.packages").rename(install / "collie-apple.packages")
         report = self.inspect()
         self.assertEqual(report["checks"]["apple-packages"]["result"], "passed", report["checks"]["apple-packages"])
-        self.assertEqual(report["apple_package_list"], "omarchy-apple.packages")
-        self.assertIn("omarchy-apple.packages", report["checks"]["apple-packages"]["detail"])
+        self.assertEqual(report["apple_package_list"], "collie-apple.packages")
+        self.assertIn("collie-apple.packages", report["checks"]["apple-packages"]["detail"])
         # The platform's name (omacom/omarchy e1b0e5e9b) alone.
-        (install / "omarchy-apple.packages").rename(install / "omarchy-aarch64-apple.packages")
+        (install / "collie-apple.packages").rename(install / "collie-aarch64-apple.packages")
         report = self.inspect()
         self.assertEqual(report["checks"]["apple-packages"]["result"], "passed", report["checks"]["apple-packages"])
-        self.assertEqual(report["apple_package_list"], "omarchy-aarch64-apple.packages")
+        self.assertEqual(report["apple_package_list"], "collie-aarch64-apple.packages")
         # A link by the platform's name is passed over for the list it names.
-        (install / "omarchy-aarch64-apple.packages").rename(install / "omarchy-apple-silicon.packages")
-        (install / "omarchy-aarch64-apple.packages").symlink_to("omarchy-apple-silicon.packages")
-        self.assertEqual(self.inspect()["apple_package_list"], "omarchy-apple-silicon.packages")
+        (install / "collie-aarch64-apple.packages").rename(install / "collie-apple-silicon.packages")
+        (install / "collie-aarch64-apple.packages").symlink_to("collie-apple-silicon.packages")
+        self.assertEqual(self.inspect()["apple_package_list"], "collie-apple-silicon.packages")
 
     def test_apple_package_list_takes_the_lanes_tool_names(self):
-        install = self.root / "usr/share/omarchy/install"
-        (install / "omarchy-apple-silicon.packages").write_text("omarchy-mac\naurora-scripts\n")
+        install = self.root / "usr/share/collie/install"
+        (install / "collie-apple-silicon.packages").write_text("collie-mac\naurora-scripts\n")
         self.assertFails("apple-packages", "names packages that are not installed: aurora-scripts$")
         # A lane without the imports installs asahi-alarm's name for it.
         entry = self.root / "var/lib/pacman/local/asahi-scripts-1-1"
@@ -789,23 +789,23 @@ class InspectionTest(unittest.TestCase):
         self.assertEqual(report["checks"]["apple-packages"]["result"], "passed", report["checks"]["apple-packages"])
 
     def test_apple_package_list_prefers_upstreams_name(self):
-        install = self.root / "usr/share/omarchy/install"
-        (install / "omarchy-apple.packages").write_text("omarchy-mac\nnot-installed\n")
+        install = self.root / "usr/share/collie/install"
+        (install / "collie-apple.packages").write_text("collie-mac\nnot-installed\n")
         report = self.inspect()
         self.assertEqual(report["checks"]["apple-packages"]["result"], "passed", report["checks"]["apple-packages"])
-        (install / "omarchy-apple-silicon.packages").write_text("# Apple\nomarchy-mac\n  # indented\nwf-recorder\n")
-        self.assertFails("apple-packages", "omarchy-apple-silicon.packages names packages that are not installed: wf-recorder$")
+        (install / "collie-apple-silicon.packages").write_text("# Apple\ncollie-mac\n  # indented\nwf-recorder\n")
+        self.assertFails("apple-packages", "collie-apple-silicon.packages names packages that are not installed: wf-recorder$")
         # The platform's name wins over apple-silicon's.
-        (install / "omarchy-aarch64-apple.packages").write_text("omarchy-mac\n")
+        (install / "collie-aarch64-apple.packages").write_text("collie-mac\n")
         report = self.inspect()
         self.assertEqual(report["checks"]["apple-packages"]["result"], "passed", report["checks"]["apple-packages"])
-        self.assertEqual(report["apple_package_list"], "omarchy-aarch64-apple.packages")
-        (install / "omarchy-aarch64-apple.packages").write_text("omarchy-mac\nnot-installed\n")
-        self.assertFails("apple-packages", "omarchy-aarch64-apple.packages names packages that are not installed: not-installed$")
+        self.assertEqual(report["apple_package_list"], "collie-aarch64-apple.packages")
+        (install / "collie-aarch64-apple.packages").write_text("collie-mac\nnot-installed\n")
+        self.assertFails("apple-packages", "collie-aarch64-apple.packages names packages that are not installed: not-installed$")
 
     def test_apple_package_list_accepts_only_exact_aurora_replacements(self):
-        install = self.root / "usr/share/omarchy/install"
-        (install / "omarchy-aarch64-apple.packages").write_text("omarchy-mac\nasahi-bless\n")
+        install = self.root / "usr/share/collie/install"
+        (install / "collie-aarch64-apple.packages").write_text("collie-mac\nasahi-bless\n")
         local = self.root / "var/lib/pacman/local"
         for installed in (*local.glob("asahi-bless-*"), *local.glob("aurora-bless-*")):
             shutil.rmtree(installed)
@@ -821,14 +821,14 @@ class InspectionTest(unittest.TestCase):
         self.assertFails("apple-packages", "names packages that are not installed: asahi-bless$")
 
     def test_apple_package_list_missing(self):
-        install = self.root / "usr/share/omarchy/install"
-        (install / "omarchy-apple-silicon.packages").unlink()
+        install = self.root / "usr/share/collie/install"
+        (install / "collie-apple-silicon.packages").unlink()
         self.assertFails("apple-packages", "the image ships no Apple package list")
-        (install / "omarchy-apple.packages").symlink_to("omarchy-apple-silicon.packages")
+        (install / "collie-apple.packages").symlink_to("collie-apple-silicon.packages")
         self.assertFails("apple-packages", "the image ships no Apple package list")
-        (install / "omarchy-apple.packages").unlink()
-        (install / "omarchy-apple-silicon.packages").write_text("# Apple\n\n")
-        self.assertFails("apple-packages", "omarchy-apple-silicon.packages names no package")
+        (install / "collie-apple.packages").unlink()
+        (install / "collie-apple-silicon.packages").write_text("# Apple\n\n")
+        self.assertFails("apple-packages", "collie-apple-silicon.packages names no package")
 
     def test_installed_version_below_the_minimum(self):
         local = self.root / "var/lib/pacman/local"
@@ -840,8 +840,8 @@ class InspectionTest(unittest.TestCase):
     def test_runtime_sources_are_the_installed_revisions(self):
         report = self.inspect()
         self.assertEqual(report["runtime_sources"], {name: fixtures.SOURCE for name in
-                                                     ("omarchy", "omarchy-mac", "omarchy-mac-boot", "omarchy-settings")})
-        (self.root / "usr/share/omarchy-mac/source-revision").write_text("d" * 40 + "\n")
+                                                     ("collie-desktop", "collie-mac", "collie-mac-boot", "collie-settings")})
+        (self.root / "usr/share/collie-mac/source-revision").write_text("d" * 40 + "\n")
         self.assertFails("runtime-sources", "does not name")
 
     def test_refused_package_installed(self):
@@ -898,7 +898,7 @@ class InspectionTest(unittest.TestCase):
         ):
             with self.subTest(name):
                 self.setUp()
-                change(self.root / "var/lib/omarchy/image/target")
+                change(self.root / "var/lib/collie/image/target")
                 self.assertFails("image-target", pattern)
 
     def test_image_target_records_the_images_provenance(self):
@@ -914,7 +914,7 @@ class InspectionTest(unittest.TestCase):
     def test_an_image_built_before_the_build_identity_passes(self):
         legacy = fixtures.image_target(self.summary).split("package_set_sha256=")[0]
         for tree in (self.root, self.factory):
-            (tree / "var/lib/omarchy/image/target").write_text(legacy)
+            (tree / "var/lib/collie/image/target").write_text(legacy)
         report = self.inspect()
         self.assertEqual(report["checks"]["image-target"]["result"], "passed", report["checks"]["image-target"])
         self.assertEqual(report["checks"]["factory"]["result"], "passed", report["checks"]["factory"])
@@ -923,15 +923,15 @@ class InspectionTest(unittest.TestCase):
         self.assertNotIn("built", report["image_target"])
 
     def test_image_target_keeps_the_runtimes_reading_rules(self):
-        target = self.root / "var/lib/omarchy/image/target"
+        target = self.root / "var/lib/collie/image/target"
         target.write_text("# comment\n" + target.read_text() + "later_key=ignored\n")
-        (self.factory / "var/lib/omarchy/image/target").write_bytes(target.read_bytes())
+        (self.factory / "var/lib/collie/image/target").write_bytes(target.read_bytes())
         self.assertEqual(self.inspect()["checks"]["image-target"]["result"], "passed")
 
     def test_image_target_profile_follows_the_build(self):
-        target = self.root / "var/lib/omarchy/image/target"
+        target = self.root / "var/lib/collie/image/target"
         target.write_text(target.read_text().replace("=test", "=lab"))
-        (self.factory / "var/lib/omarchy/image/target").write_bytes(target.read_bytes())
+        (self.factory / "var/lib/collie/image/target").write_bytes(target.read_bytes())
         report = inspection.inspect(self.root, self.candidates, "edge", self.factory, trust=self.signer.trust,
                                     profile="lab")
         self.assertEqual(report["checks"]["image-target"]["result"], "passed", report["checks"]["image-target"])
@@ -940,15 +940,15 @@ class InspectionTest(unittest.TestCase):
 
     def test_factory(self):
         for name, change in (
-            ("fresh-image state", lambda f: fixtures.write(f, "var/lib/omarchy/mac-first-boot/pending", b"")),
-            ("owner state", lambda f: fixtures.write(f, "var/lib/omarchy/provisioning/pending", b"")),
-            ("another set", lambda f: fixtures.write(f, "var/lib/omarchy/factory-sealed", "format=2\ncandidate_set=x\n")),
-            ("no image target", lambda f: (f / "var/lib/omarchy/image/target").unlink()),
-            ("another image target", lambda f: fixtures.write(f, "var/lib/omarchy/image/target",
+            ("fresh-image state", lambda f: fixtures.write(f, "var/lib/collie/mac-first-boot/pending", b"")),
+            ("owner state", lambda f: fixtures.write(f, "var/lib/collie/provisioning/pending", b"")),
+            ("another set", lambda f: fixtures.write(f, "var/lib/collie/factory-sealed", "format=2\ncandidate_set=x\n")),
+            ("no image target", lambda f: (f / "var/lib/collie/image/target").unlink()),
+            ("another image target", lambda f: fixtures.write(f, "var/lib/collie/image/target",
                                                               fixtures.image_target(self.summary, "lab"))),
-            ("another build's identity", lambda f: fixtures.write(f, "var/lib/omarchy/image/target",
+            ("another build's identity", lambda f: fixtures.write(f, "var/lib/collie/image/target",
                 fixtures.image_target(self.summary).replace(fixtures.BUILT, "2026-09-29T00:00:00Z"))),
-            ("no build identity", lambda f: fixtures.write(f, "var/lib/omarchy/image/target",
+            ("no build identity", lambda f: fixtures.write(f, "var/lib/collie/image/target",
                 fixtures.image_target(self.summary).split("package_set_sha256=")[0])),
             ("a keyring", lambda f: (f / "etc/pacman.d/gnupg").mkdir(parents=True)),
         ):
@@ -959,11 +959,11 @@ class InspectionTest(unittest.TestCase):
 
     def test_first_boot_contract(self):
         for rel, change, pattern in (
-            ("var/lib/omarchy/mac-first-boot/deferred-steps", lambda p: p.write_text("install/hardware/all.sh\n"),
+            ("var/lib/collie/mac-first-boot/deferred-steps", lambda p: p.write_text("install/hardware/all.sh\n"),
              "contract"),
-            ("var/lib/omarchy/mac-first-boot/pending", lambda p: p.unlink(), "first boot"),
-            ("var/lib/omarchy/limine.enabled", lambda p: p.unlink(), "Limine gate"),
-            ("var/lib/omarchy/image/deferred-steps", lambda p: p.write_text("install/hardware/apple/audio.sh\n"),
+            ("var/lib/collie/mac-first-boot/pending", lambda p: p.unlink(), "first boot"),
+            ("var/lib/collie/limine.enabled", lambda p: p.unlink(), "Limine gate"),
+            ("var/lib/collie/image/deferred-steps", lambda p: p.write_text("install/hardware/apple/audio.sh\n"),
              "never runs"),
         ):
             with self.subTest(rel):
@@ -972,13 +972,13 @@ class InspectionTest(unittest.TestCase):
                 self.assertFails("first-boot", pattern)
 
     def test_first_boot_never_adds_the_unsigned_repository(self):
-        fixtures.write(self.root, "var/lib/omarchy/image/deferred-steps",
+        fixtures.write(self.root, "var/lib/collie/image/deferred-steps",
                        "install/hardware/vulkan.sh\ninstall/hardware/apple/pacman.sh\ninstall/hardware/apple/audio.sh\n")
-        fixtures.write(self.root, "usr/bin/omarchy-provision-hardware", "#!/bin/bash\n", 0o755)
-        (self.root / "etc/systemd/system/multi-user.target.wants/omarchy-provision-hardware.service").symlink_to(
-            "/etc/systemd/system/omarchy-provision-hardware.service")
-        self.assertFails("first-boot", "unsigned \\[omarchy-aarch64\\]")
-        fixtures.write(self.root, "var/lib/omarchy/image/deferred-steps",
+        fixtures.write(self.root, "usr/bin/collie-provision-hardware", "#!/bin/bash\n", 0o755)
+        (self.root / "etc/systemd/system/multi-user.target.wants/collie-provision-hardware.service").symlink_to(
+            "/etc/systemd/system/collie-provision-hardware.service")
+        self.assertFails("first-boot", "unsigned \\[collie-aarch64\\]")
+        fixtures.write(self.root, "var/lib/collie/image/deferred-steps",
                        "install/hardware/vulkan.sh\ninstall/hardware/apple/audio.sh\n")
         report = self.inspect()
         self.assertEqual(report["checks"]["first-boot"]["result"], "passed", report["checks"]["first-boot"])
@@ -987,7 +987,7 @@ class InspectionTest(unittest.TestCase):
         conf = self.root / "etc/pacman.conf"
         good = conf.read_text()
         for name, extra, check in (
-                ("fork repository", "\n[omarchy-aarch64]\nServer = https://github.com/omarchy-mac/"
+                ("fork repository", "\n[collie-aarch64]\nServer = https://github.com/collie-mac/"
                  "omarchy-pkgs-aarch64/releases/download/edge\n", "pacman-no-fork-or-build-repositories"),
                 ("TrustAll", "\n[extra-trust]\nSigLevel = Optional TrustAll\nServer = https://example.invalid\n",
                  "pacman-no-trust-all")):
@@ -1001,11 +1001,11 @@ class InspectionTest(unittest.TestCase):
                          report["installed_system"]["pacman-no-trust-all"])
 
     def test_pacman_config_is_the_runtimes(self):
-        (self.root / "etc/pacman.conf").write_text("[omarchy-candidates]\nServer = file:///work/repos\n")
+        (self.root / "etc/pacman.conf").write_text("[collie-candidates]\nServer = file:///work/repos\n")
         self.assertFails("pacman-config", "pacman.conf")
 
     def test_pacman_config_follows_the_runtimes_apple_silicon_template(self):
-        templates = self.root / "usr/share/omarchy/default/pacman"
+        templates = self.root / "usr/share/collie/default/pacman"
         apple = "[options]\nArchitecture = auto\n\n[omarchy]\nServer = https://pkgs.omarchy.org/edge/$arch\n"
         apple += "".join(f"\n[{r}]\nInclude = /etc/pacman.d/mirrorlist\n" for r in ("core", "extra", "alarm", "aur"))
         (templates / "apple-silicon").mkdir()
@@ -1017,28 +1017,28 @@ class InspectionTest(unittest.TestCase):
         self.assertEqual(report["checks"]["pacman-config"]["result"], "passed", report["checks"]["pacman-config"])
         self.assertIn("apple-silicon edge pacman.conf", report["checks"]["pacman-config"]["detail"])
 
-    def test_pacman_config_prefers_omarchy_macs_template(self):
-        runtime = self.root / "usr/share/omarchy/default/pacman"
+    def test_pacman_config_prefers_collie_macs_template(self):
+        runtime = self.root / "usr/share/collie/default/pacman"
         apple = "[options]\nArchitecture = auto\n\n[omarchy]\nServer = https://pkgs.omarchy.org/edge/$arch\n"
         apple += "".join(f"\n[{r}]\nInclude = /etc/pacman.d/mirrorlist\n" for r in ("core", "extra", "alarm", "aur"))
         (runtime / "apple-silicon").mkdir()
         (runtime / "apple-silicon/pacman-edge.conf").write_text(apple)
-        package = self.root / "usr/share/omarchy-mac/pacman"
+        package = self.root / "usr/share/collie-mac/pacman"
         package.mkdir(parents=True)
-        (package / "pacman-edge.conf").write_text(apple + "\n# omarchy-mac\n")
+        (package / "pacman-edge.conf").write_text(apple + "\n# collie-mac\n")
         pinned = fixtures.test_image_pin.pinned(self.summary)
         (self.root / "etc/pacman.conf").write_bytes(fixtures.test_image_pin.render(apple.encode(), pinned))
-        self.assertFails("pacman-config", "omarchy-mac's apple-silicon edge configuration")
-        (self.root / "etc/pacman.conf").write_bytes(fixtures.test_image_pin.render((apple + "\n# omarchy-mac\n").encode(), pinned))
+        self.assertFails("pacman-config", "collie-mac's apple-silicon edge configuration")
+        (self.root / "etc/pacman.conf").write_bytes(fixtures.test_image_pin.render((apple + "\n# collie-mac\n").encode(), pinned))
         report = self.inspect()
         self.assertEqual(report["checks"]["pacman-config"]["result"], "passed", report["checks"]["pacman-config"])
-        self.assertIn("omarchy-mac's apple-silicon edge pacman.conf", report["checks"]["pacman-config"]["detail"])
+        self.assertIn("collie-mac's apple-silicon edge pacman.conf", report["checks"]["pacman-config"]["detail"])
 
     def test_pacman_config_follows_the_runtimes_aarch64_apple_templates(self):
-        runtime = self.root / "usr/share/omarchy/default/pacman"
+        runtime = self.root / "usr/share/collie/default/pacman"
         apple = "[options]\nArchitecture = auto\n\n[omarchy]\nServer = https://pkgs.omarchy.org/edge/$arch\n"
         apple += "".join(f"\n[{r}]\nInclude = /etc/pacman.d/mirrorlist\n" for r in ("core", "extra", "alarm", "aur"))
-        for directory in (runtime / "apple-silicon", self.root / "usr/share/omarchy-mac/pacman"):
+        for directory in (runtime / "apple-silicon", self.root / "usr/share/collie-mac/pacman"):
             directory.mkdir(parents=True)
             (directory / "pacman-edge.conf").write_text(apple + f"\n# {directory.name}\n")
         (runtime / "aarch64-apple").mkdir()
@@ -1061,11 +1061,11 @@ class InspectionTest(unittest.TestCase):
         self.assertEqual(report["checks"]["pacman-config"]["result"], "passed", report["checks"]["pacman-config"])
 
     def test_pacman_config_needs_a_template(self):
-        (self.root / "usr/share/omarchy/default/pacman/aarch64/pacman-edge.conf").unlink()
+        (self.root / "usr/share/collie/default/pacman/aarch64/pacman-edge.conf").unlink()
         self.assertFails("pacman-config", "the image ships no Apple Silicon pacman configuration for edge")
 
     def test_pacman_config_takes_a_single_aarch64_mirror_list(self):
-        runtime = self.root / "usr/share/omarchy/default/pacman"
+        runtime = self.root / "usr/share/collie/default/pacman"
         mirrors = (runtime / "aarch64/mirrorlist-edge").read_text()
         (runtime / "aarch64/mirrorlist-edge").unlink()
         (runtime / "mirrorlist-aarch64").write_text(mirrors + "# one list for every channel\n")
@@ -1083,11 +1083,11 @@ class InspectionTest(unittest.TestCase):
     def test_test_image_keeps_the_sets_runtime(self):
         conf = (self.root / "etc/pacman.conf").read_text()
         self.assertIn("[options]\n" + fixtures.test_image_pin.MARK + "\n", conf)
-        self.assertIn("\nIgnorePkg = omarchy omarchy-mac omarchy-mac-boot omarchy-settings\n", conf)
-        self.assertRegex(self.inspect()["checks"]["pacman-config"]["detail"], "IgnorePkg = omarchy ")
-        template = self.root / "usr/share/omarchy/default/pacman/aarch64/pacman-edge.conf"
+        self.assertIn("\nIgnorePkg = collie-desktop collie-mac collie-mac-boot collie-settings\n", conf)
+        self.assertRegex(self.inspect()["checks"]["pacman-config"]["detail"], "IgnorePkg = collie-desktop ")
+        template = self.root / "usr/share/collie/default/pacman/aarch64/pacman-edge.conf"
         for name, text in (("unpinned", template.read_text()),
-                           ("another pin", conf.replace("IgnorePkg = omarchy ", "IgnorePkg = "))):
+                           ("another pin", conf.replace("IgnorePkg = collie-desktop ", "IgnorePkg = "))):
             with self.subTest(name):
                 (self.root / "etc/pacman.conf").write_text(text)
                 self.assertFails("pacman-config", "with the test image's pin")
@@ -1133,9 +1133,9 @@ class RuntimeLayoutInspectionTest(unittest.TestCase):
     """Images built from each runtime layout the builder takes (fixtures.RUNTIME_LAYOUTS)."""
 
     EXPECTED = {
-        "e1b0e5e9b": ("omarchy-aarch64-apple.packages",
+        "e1b0e5e9b": ("collie-aarch64-apple.packages",
                       "the runtime's aarch64-apple edge pacman.conf and the runtime's aarch64-apple mirror list"),
-        "5397950a2": ("omarchy-apple-silicon.packages",
+        "5397950a2": ("collie-apple-silicon.packages",
                       "the runtime's apple-silicon edge pacman.conf and the runtime's aarch64 mirror list"),
     }
 
@@ -1163,7 +1163,7 @@ class RuntimeLayoutInspectionTest(unittest.TestCase):
                         self.assertEqual(report["apple_package_list"], apple_list)
                         self.assertIn(pacman, report["checks"]["pacman-config"]["detail"])
                         # The plain aarch64 template is not what the image installs.
-                        template = root / "usr/share/omarchy/default/pacman/aarch64/pacman-edge.conf"
+                        template = root / "usr/share/collie/default/pacman/aarch64/pacman-edge.conf"
                         (root / "etc/pacman.conf").write_bytes(
                             fixtures.test_image_pin.render(template.read_bytes(), fixtures.test_image_pin.pinned(summary)))
                         report = inspection.inspect(root, candidates, "edge", factory, trust=signer.trust)
@@ -1183,7 +1183,7 @@ class ChannelImageInspectionTest(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.base = Path(cls.tmp.name)
         cls.candidate = fixtures.Signer(cls.base / "candidate")
-        cls.channel = fixtures.Signer(cls.base / "channel", "Omarchy fixture <pkgs@example.invalid>")
+        cls.channel = fixtures.Signer(cls.base / "channel", "Collie fixture <pkgs@example.invalid>")
         cls.trust = fixtures.channel_trust(cls.base, cls.candidate, cls.channel)
         database, sha256 = fixtures.make_channel(cls.base / "edge", cls.channel)
         channel_set = fixtures.load("channel_set", "builder/channel_set.py")
@@ -1227,16 +1227,16 @@ class ChannelImageInspectionTest(unittest.TestCase):
         self.assertEqual(report["image_target"]["image_profile"], "release")
         self.assertEqual(report["image_target"]["channel_db_sha256"], self.summary["database_sha256"])
         self.assertNotIn("candidate_set", report["image_target"])
-        self.assertEqual(report["runtime_sources"], {"omarchy-mac": fixtures.SOURCE, "omarchy-mac-boot": fixtures.SOURCE})
+        self.assertEqual(report["runtime_sources"], {"collie-mac": fixtures.SOURCE, "collie-mac-boot": fixtures.SOURCE})
         self.assertNotIn("test image pin", report["checks"]["pacman-config"]["detail"])
-        self.assertEqual(report["installed_versions"]["omarchy-dev"], fixtures.CHANNEL_VERSIONS["omarchy"])
+        self.assertEqual(report["installed_versions"]["collie-desktop-dev"], fixtures.CHANNEL_VERSIONS["collie-desktop"])
         # An edge image admits the edge-only Macs as well.
         self.assertEqual(len(report["supported_models"]), len(fixtures.MODELS))
         self.assertFalse({"lane-channel", "install-receipt"} & set(report["checks"]), "edge inspects as it always has")
         self.assertNotIn("install_receipt", report)
 
     def test_the_image_target_must_name_the_channel_set_as_a_public_image(self):
-        target = self.root / "var/lib/omarchy/image/target"
+        target = self.root / "var/lib/collie/image/target"
         for text, pattern in ((fixtures.image_target(self.summary, "test"), "does not record the release profile"),
                               (fixtures.image_target(self.summary).replace(self.summary["database_sha256"], "0" * 64),
                                "records another channel set"),
@@ -1248,21 +1248,21 @@ class ChannelImageInspectionTest(unittest.TestCase):
 
     def test_a_test_image_pin_fails_a_channel_image(self):
         conf = self.root / "etc/pacman.conf"
-        conf.write_bytes(fixtures.test_image_pin.render(conf.read_bytes(), ["omarchy", "omarchy-settings"]))
+        conf.write_bytes(fixtures.test_image_pin.render(conf.read_bytes(), ["collie-desktop", "collie-settings"]))
         self.assertFails("pacman-config", "configuration$")
 
     def test_the_dev_runtime_must_provide_its_roles(self):
-        desc = next((self.root / "var/lib/pacman/local").glob("omarchy-dev-*/desc"))
-        desc.write_text(desc.read_text().replace("%PROVIDES%\nomarchy\n", ""))
+        desc = next((self.root / "var/lib/pacman/local").glob("collie-desktop-dev-*/desc"))
+        desc.write_text(desc.read_text().replace("%PROVIDES%\ncollie-desktop\n", ""))
         self.assertFails("installed-system", "packages-required-present")
 
     def test_the_factory_must_be_sealed_for_the_channel_set(self):
-        fixtures.write(self.factory, "var/lib/omarchy/factory-sealed", "format=2\ncandidate_set=x\ncandidate_source_commit=y\n")
+        fixtures.write(self.factory, "var/lib/collie/factory-sealed", "format=2\ncandidate_set=x\ncandidate_source_commit=y\n")
         self.assertFails("factory", "records another channel set")
 
     def test_desktop_pkgrel_difference_passes_and_records_both_versions(self):
         work = Path(tempfile.mkdtemp(dir=self.base))
-        versions = {"omarchy": "4.6.0.r9507.g2346d40-2", "omarchy-settings": "4.6.0.r9507.g2346d40-1"}
+        versions = {"collie-desktop": "4.6.0.r9507.g2346d40-2", "collie-settings": "4.6.0.r9507.g2346d40-1"}
         database, sha256 = fixtures.make_channel(work / "edge", self.channel, lane="edge", versions=versions)
         channel_set = fixtures.load("channel_set", "builder/channel_set.py")
         pkgrel_set = work / "set"
@@ -1275,7 +1275,7 @@ class ChannelImageInspectionTest(unittest.TestCase):
         report = inspection.inspect(root, pkgrel_set, "edge", factory, trust=self.trust)
         failed = {name: check for name, check in report["checks"].items() if check["result"] != "passed"}
         self.assertEqual(report["result"], "passed", failed)
-        self.assertIn("omarchy-dev 4.6.0.r9507.g2346d40-2 / omarchy-settings-dev 4.6.0.r9507.g2346d40-1",
+        self.assertIn("collie-desktop-dev 4.6.0.r9507.g2346d40-2 / collie-settings-dev 4.6.0.r9507.g2346d40-1",
                       report["checks"]["runtime-sources"]["detail"])
 
         candidates = inspection.Candidates(pkgrel_set)
@@ -1286,7 +1286,7 @@ class ChannelImageInspectionTest(unittest.TestCase):
             ("4.6.0.r9507.g2346d40-bogus", "invalid package version"),
         ):
             with self.subTest(bad_version=bad_version):
-                candidates.packages["omarchy-settings-dev"]["version"] = bad_version
+                candidates.packages["collie-settings-dev"]["version"] = bad_version
                 with self.assertRaisesRegex(inspection.InspectionError, pattern):
                     inspection.check_channel_runtime_sources(root, candidates, {})
 
@@ -1342,7 +1342,7 @@ class StableChannelImageInspectionTest(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.base = Path(cls.tmp.name)
         cls.candidate = fixtures.Signer(cls.base / "candidate")
-        cls.channel = fixtures.Signer(cls.base / "channel", "Omarchy fixture <pkgs@example.invalid>")
+        cls.channel = fixtures.Signer(cls.base / "channel", "Collie fixture <pkgs@example.invalid>")
         cls.trust = fixtures.channel_trust(cls.base, cls.candidate, cls.channel)
         database, sha256 = fixtures.make_channel(cls.base / "stable", cls.channel, lane="stable")
         channel_set = fixtures.load("channel_set", "builder/channel_set.py")
@@ -1378,15 +1378,15 @@ class StableChannelImageInspectionTest(unittest.TestCase):
         failed = {name: check for name, check in report["checks"].items() if check["result"] != "passed"}
         self.assertEqual(report["result"], "passed", failed)
         self.assertEqual(report["channel"], "stable")
-        self.assertEqual(report["installed_versions"]["omarchy"], "4.5.0-1")
+        self.assertEqual(report["installed_versions"]["collie-desktop"], "4.5.0-1")
         receipt = report["install_receipt"]
-        self.assertEqual((receipt["release_tag"], receipt["lane"], receipt["catalog_channel"], receipt["omarchy_image_ref"]),
+        self.assertEqual((receipt["release_tag"], receipt["lane"], receipt["catalog_channel"], receipt["collie_image_ref"]),
                          ("v4.5.0", "stable", "stable", "v4.5.0"))
-        self.assertEqual(receipt["image"], f"omarchy-mac-4.5.0-r1-2026.09.28-{fixtures.PACKAGE_SET_SHA256[:12]}")
+        self.assertEqual(receipt["image"], f"collie-mac-4.5.0-r1-2026.09.28-{fixtures.PACKAGE_SET_SHA256[:12]}")
 
     def test_a_receipt_with_an_rc_lane_name_is_refused_on_the_stable_lane(self):
-        path = self.root / "var/lib/omarchy/install-receipt"
-        path.write_text(path.read_text().replace("image=omarchy-mac-4.5.0-r1-", "image=omarchy-mac-4.5.0-rc-r1-"))
+        path = self.root / "var/lib/collie/install-receipt"
+        path.write_text(path.read_text().replace("image=collie-mac-4.5.0-r1-", "image=collie-mac-4.5.0-rc-r1-"))
         report = self.inspect()
         self.assertEqual(report["result"], "failed")
         self.assertIn("names another image", report["checks"]["install-receipt"]["detail"])
@@ -1416,7 +1416,7 @@ class RcChannelImageInspectionTest(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.base = Path(cls.tmp.name)
         cls.candidate = fixtures.Signer(cls.base / "candidate")
-        cls.channel = fixtures.Signer(cls.base / "channel", "Omarchy fixture <pkgs@example.invalid>")
+        cls.channel = fixtures.Signer(cls.base / "channel", "Collie fixture <pkgs@example.invalid>")
         cls.trust = fixtures.channel_trust(cls.base, cls.candidate, cls.channel)
         database, sha256 = fixtures.make_channel(cls.base / "rc", cls.channel, lane="rc")
         channel_set = fixtures.load("channel_set", "builder/channel_set.py")
@@ -1458,29 +1458,29 @@ class RcChannelImageInspectionTest(unittest.TestCase):
             text = "".join(f"{key}={value}\n" if line.startswith(f"{key}=") else f"{line}\n"
                            for line in text.splitlines())
         for root in (self.root, self.factory):
-            fixtures.write(root, "var/lib/omarchy/install-receipt", text)
+            fixtures.write(root, "var/lib/collie/install-receipt", text)
 
     def test_an_rc_image_passes_with_its_receipt(self):
         report = self.inspect()
         failed = {name: check for name, check in report["checks"].items() if check["result"] != "passed"}
         self.assertEqual(report["result"], "passed", failed)
         self.assertEqual(report["channel"], "rc")
-        self.assertEqual(report["installed_versions"]["omarchy"], "4.5.0rc2-1")
-        self.assertNotIn("omarchy-dev", report["installed_versions"])
+        self.assertEqual(report["installed_versions"]["collie-desktop"], "4.5.0rc2-1")
+        self.assertNotIn("collie-desktop-dev", report["installed_versions"])
         receipt = report["install_receipt"]
         self.assertEqual((receipt["release_tag"], receipt["mac_revision"], receipt["lane"], receipt["catalog_channel"]),
                          ("v4.5.0-rc2", "1", "rc", "rc"))
-        self.assertEqual((receipt["omarchy_mirror"], receipt["omarchy_runtime_package"],
-                          receipt["omarchy_settings_package"], receipt["omarchy_image_ref"]),
-                         ("rc", "omarchy", "omarchy-settings", "v4.5.0-rc2"))
-        self.assertEqual(receipt["image"], f"omarchy-mac-4.5.0-rc2-r1-2026.09.28-{fixtures.PACKAGE_SET_SHA256[:12]}")
+        self.assertEqual((receipt["collie_mirror"], receipt["collie_runtime_package"],
+                          receipt["collie_settings_package"], receipt["collie_image_ref"]),
+                         ("rc", "collie-desktop", "collie-settings", "v4.5.0-rc2"))
+        self.assertEqual(receipt["image"], f"collie-mac-4.5.0-rc2-r1-2026.09.28-{fixtures.PACKAGE_SET_SHA256[:12]}")
         self.assertIn("rc", report["checks"]["lane-channel"]["detail"])
 
     def test_the_receipt_is_required_and_root_owned(self):
-        (self.root / "var/lib/omarchy/install-receipt").unlink()
+        (self.root / "var/lib/collie/install-receipt").unlink()
         self.assertFails("install-receipt", "carries no install receipt")
         self.receipt()
-        (self.root / "var/lib/omarchy/install-receipt").chmod(0o666)
+        (self.root / "var/lib/collie/install-receipt").chmod(0o666)
         self.assertFails("install-receipt", "is not mode 644")
 
     def test_the_receipt_must_name_this_lane_its_contract_and_its_build(self):
@@ -1488,53 +1488,53 @@ class RcChannelImageInspectionTest(unittest.TestCase):
                                  ({"catalog_channel": "stable"}, "is not for the rc lane"),
                                  ({"release_tag": "v4.5.0-rc3"}, "does not name the rc lane's install contract"),
                                  ({"release_tag": "v4.5"}, "v4.5 is not an rc release tag"),
-                                 ({"omarchy_runtime_package": "omarchy-dev"}, "does not name the rc lane's install contract"),
-                                 ({"omarchy_image_ref": "rc"}, "does not name the rc lane's install contract"),
+                                 ({"collie_runtime_package": "collie-desktop-dev"}, "does not name the rc lane's install contract"),
+                                 ({"collie_image_ref": "rc"}, "does not name the rc lane's install contract"),
                                  ({"mac_revision": "0"}, "names no Mac revision"),
                                  ({"package_set_sha256": "0" * 64}, "package_set_sha256 is not the image target's"),
-                                 ({"image": "omarchy-mac-4.5.0-rc2-r2-2026.09.28-" + fixtures.PACKAGE_SET_SHA256[:12]},
+                                 ({"image": "collie-mac-4.5.0-rc2-r2-2026.09.28-" + fixtures.PACKAGE_SET_SHA256[:12]},
                                   "names another image"),
                                  ({"format": "2"}, "is not format 1")):
             with self.subTest(changes=changes):
                 self.receipt(**changes)
                 self.assertFails("install-receipt", pattern)
         self.receipt()
-        fixtures.write(self.root, "var/lib/omarchy/install-receipt", fixtures.install_receipt() + "extra=1\n")
+        fixtures.write(self.root, "var/lib/collie/install-receipt", fixtures.install_receipt() + "extra=1\n")
         self.assertFails("install-receipt", "is not format 1")
 
     def test_a_final_tag_on_the_rc_lane_names_its_image_with_a_bare_rc(self):
-        final = {"release_tag": "v4.5.0", "omarchy_image_ref": "v4.5.0"}
-        self.receipt(**final, image="omarchy-mac-4.5.0-rc-r1-2026.09.28-" + fixtures.PACKAGE_SET_SHA256[:12])
+        final = {"release_tag": "v4.5.0", "collie_image_ref": "v4.5.0"}
+        self.receipt(**final, image="collie-mac-4.5.0-rc-r1-2026.09.28-" + fixtures.PACKAGE_SET_SHA256[:12])
         self.assertEqual(self.inspect()["checks"]["install-receipt"]["result"], "passed")
-        self.receipt(**final, image="omarchy-mac-4.5.0-r1-2026.09.28-" + fixtures.PACKAGE_SET_SHA256[:12])
+        self.receipt(**final, image="collie-mac-4.5.0-r1-2026.09.28-" + fixtures.PACKAGE_SET_SHA256[:12])
         self.assertFails("install-receipt", "names another image")
 
     def test_the_factory_keeps_the_images_receipt(self):
-        fixtures.write(self.factory, "var/lib/omarchy/install-receipt", fixtures.install_receipt(revision="2"))
+        fixtures.write(self.factory, "var/lib/collie/install-receipt", fixtures.install_receipt(revision="2"))
         self.assertFails("install-receipt", "@factory's install receipt is not the image's")
 
     def test_nothing_comes_from_edge(self):
         for path in (self.root / "etc/pacman.conf",
-                     self.root / "usr/share/omarchy/default/pacman/aarch64-apple/pacman-rc.conf"):
+                     self.root / "usr/share/collie/default/pacman/aarch64-apple/pacman-rc.conf"):
             path.write_text(path.read_text().replace("pkgs.omarchy.org/rc/", "pkgs.omarchy.org/edge/"))
         self.assertFails("lane-channel", "/etc/pacman.conf names edge: https://pkgs.omarchy.org/edge/")
 
     def test_an_edge_mirror_is_refused(self):
         for path in (self.root / "etc/pacman.d/mirrorlist",
-                     self.root / "usr/share/omarchy/default/pacman/aarch64-apple/mirrorlist-rc"):
+                     self.root / "usr/share/collie/default/pacman/aarch64-apple/mirrorlist-rc"):
             path.write_text("Server = https://arm-mirror.omarchy.org/$arch/$repo\n")
         self.assertFails("lane-channel", "/etc/pacman.d/mirrorlist names edge")
 
     def test_the_runtime_must_ship_the_apple_rc_configuration(self):
-        # Like omarchy-settings 4.5.0rc2: Apple templates for edge only, the plain aarch64 ones for rc.
-        apple = self.root / "usr/share/omarchy/default/pacman/aarch64-apple"
+        # Like collie-settings 4.5.0rc2: Apple templates for edge only, the plain aarch64 ones for rc.
+        apple = self.root / "usr/share/collie/default/pacman/aarch64-apple"
         (apple / "pacman-rc.conf").unlink()
         (apple / "mirrorlist-rc").unlink()
         self.assertFails("lane-channel", "the runtime ships no Apple rc pacman configuration")
 
     def test_edges_runtime_installed_on_rc_is_refused(self):
-        fixtures.local_package(self.root, "omarchy-dev", "4.0.0.r7195.g3ac4365-1", [], ("omarchy",))
-        self.assertFails("lane-channel", "the rc image installs edge's omarchy-dev")
+        fixtures.local_package(self.root, "collie-desktop-dev", "4.0.0.r7195.g3ac4365-1", [], ("collie-desktop",))
+        self.assertFails("lane-channel", "the rc image installs edge's collie-desktop-dev")
         self.assertFails("installed-system", "packages-no-legacy")
 
     def test_rc_boots_aura_behind_m1n1_auroras_neo_stage1(self):
@@ -1544,10 +1544,10 @@ class RcChannelImageInspectionTest(unittest.TestCase):
         self.assertIn("Stage 2 from aura, the MacBook Neo's raw Stage 1 from m1n1-aurora",
                       report["checks"]["boot-loader"]["detail"])
 
-    def test_retired_asahi_alarm_is_stripped_only_when_omarchy_mac_carries_the_drop_helper(self):
-        # Without usr/bin/omarchy-mac-drop-asahi-alarm in the set's omarchy-mac, a template
+    def test_retired_asahi_alarm_is_stripped_only_when_collie_mac_carries_the_drop_helper(self):
+        # Without usr/bin/collie-mac-drop-asahi-alarm in the set's collie-mac, a template
         # still naming [asahi-alarm] cannot pass with [asahi-alarm] stripped from /etc/pacman.conf.
-        template = self.root / "usr/share/omarchy/default/pacman/aarch64-apple/pacman-rc.conf"
+        template = self.root / "usr/share/collie/default/pacman/aarch64-apple/pacman-rc.conf"
         clean = template.read_text()
         with_asahi = clean.replace(
             "[core]\n",
@@ -1556,22 +1556,22 @@ class RcChannelImageInspectionTest(unittest.TestCase):
         template.write_text(with_asahi)
         self.assertFails("pacman-config", "aarch64-apple rc configuration$")
 
-        # Even planting an untracked helper file in the root is refused unless omarchy-mac's
+        # Even planting an untracked helper file in the root is refused unless collie-mac's
         # authenticated archive carries it.
-        fixtures.write(self.root, "usr/bin/omarchy-mac-drop-asahi-alarm", "#!/bin/bash\n", 0o755)
+        fixtures.write(self.root, "usr/bin/collie-mac-drop-asahi-alarm", "#!/bin/bash\n", 0o755)
         self.assertFails("pacman-config", "aarch64-apple rc configuration$")
 
-        # With omarchy-mac carrying an executable usr/bin/omarchy-mac-drop-asahi-alarm,
+        # With collie-mac carrying an executable usr/bin/collie-mac-drop-asahi-alarm,
         # /etc/pacman.conf must match the 4.6.0-rc2 template with [asahi-alarm] stripped.
         work = Path(tempfile.mkdtemp(dir=self.base))
         contents = fixtures.channel_contents()
-        contents["omarchy-mac"]["usr/bin/omarchy-mac-drop-asahi-alarm"] = b"#!/bin/bash\n"
-        contents["omarchy-settings"]["usr/share/omarchy/default/pacman/aarch64-apple/pacman-rc.conf"] = (
+        contents["collie-mac"]["usr/bin/collie-mac-drop-asahi-alarm"] = b"#!/bin/bash\n"
+        contents["collie-settings"]["usr/share/collie/default/pacman/aarch64-apple/pacman-rc.conf"] = (
             with_asahi.encode()
         )
         versions = {
-            "omarchy": "4.6.0rc2-1",
-            "omarchy-settings": "4.6.0rc2-1",
+            "collie-desktop": "4.6.0rc2-1",
+            "collie-settings": "4.6.0rc2-1",
             "linux-aurora": "7.3.0.aurora2-2",
             "linux-aurora-headers": "7.3.0.aurora2-2",
         }
@@ -1583,16 +1583,16 @@ class RcChannelImageInspectionTest(unittest.TestCase):
                                             release_tag="v4.6.0-rc2")
         drop_root = work / "root"
         fixtures.make_root(drop_root, drop_set, "e1b0e5e9b", lane="rc")
-        fixtures.write(drop_root, "var/lib/omarchy/install-receipt", fixtures.install_receipt("rc", "v4.6.0-rc2"))
-        # Restore the template extracted from the signed omarchy-settings archive (make_root overwrites it).
+        fixtures.write(drop_root, "var/lib/collie/install-receipt", fixtures.install_receipt("rc", "v4.6.0-rc2"))
+        # Restore the template extracted from the signed collie-settings archive (make_root overwrites it).
         archive_template = (
             fixtures.subprocess.check_output(
                 ["bsdtar", "-xOf", str(drop_set / next(p["filename"] for p in drop_summary["packages"]
-                                                       if p["name"] == "omarchy-settings")),
-                 "usr/share/omarchy/default/pacman/aarch64-apple/pacman-rc.conf"]
+                                                       if p["name"] == "collie-settings")),
+                 "usr/share/collie/default/pacman/aarch64-apple/pacman-rc.conf"]
             )
         )
-        (drop_root / "usr/share/omarchy/default/pacman/aarch64-apple/pacman-rc.conf").write_bytes(archive_template)
+        (drop_root / "usr/share/collie/default/pacman/aarch64-apple/pacman-rc.conf").write_bytes(archive_template)
         drop_factory = work / "factory"
         fixtures.make_factory(drop_factory, drop_root, drop_summary)
         SUBVOLUMES.add(drop_root / ".snapshots")
@@ -1602,10 +1602,10 @@ class RcChannelImageInspectionTest(unittest.TestCase):
         self.assertEqual(report["result"], "passed",
                          {k: v for k, v in report["checks"].items() if v["result"] != "passed"})
         # A non-executable helper in the root does not qualify to strip [asahi-alarm].
-        (drop_root / "usr/bin/omarchy-mac-drop-asahi-alarm").chmod(0o644)
+        (drop_root / "usr/bin/collie-mac-drop-asahi-alarm").chmod(0o644)
         nonexec = inspection.inspect(drop_root, drop_set, "rc", drop_factory, trust=self.trust)
         self.assertEqual(nonexec["checks"]["pacman-config"]["result"], "failed")
-        (drop_root / "usr/bin/omarchy-mac-drop-asahi-alarm").chmod(0o755)
+        (drop_root / "usr/bin/collie-mac-drop-asahi-alarm").chmod(0o755)
         # Leaving [asahi-alarm] unstripped in /etc/pacman.conf fails both pacman-config and installed-system.
         (drop_root / "etc/pacman.conf").write_text(with_asahi)
         bad = inspection.inspect(drop_root, drop_set, "rc", drop_factory, trust=self.trust)
@@ -1619,18 +1619,18 @@ class TestImagePinTest(unittest.TestCase):
 
     def summary(self, candidate_only=True):
         return {"candidate_only": candidate_only, "packages": [
-            {"name": "omarchy", "origin": "commit"}, {"name": "omarchy-settings", "origin": "commit"},
-            {"name": "omarchy-mac", "origin": "commit"}, {"name": "omarchy-mac-boot", "origin": "channel " + "b" * 40},
+            {"name": "collie-desktop", "origin": "commit"}, {"name": "collie-settings", "origin": "commit"},
+            {"name": "collie-mac", "origin": "commit"}, {"name": "collie-mac-boot", "origin": "channel " + "b" * 40},
             {"name": "linux-aurora", "origin": "channel"}, {"name": "uboot-aurora", "origin": "pull-request"},
             {"name": "hyprland", "origin": "channel"}]}
 
     def test_pins_only_what_the_source_commit_built(self):
         pin = fixtures.test_image_pin
         names = pin.pinned(self.summary())
-        self.assertEqual(names, ["omarchy", "omarchy-mac", "omarchy-settings"])
+        self.assertEqual(names, ["collie-desktop", "collie-mac", "collie-settings"])
         rendered = pin.render(self.TEMPLATE, names).decode()
         self.assertEqual(rendered, "# pacman\n\n[options]\n" + pin.MARK + "\n" + pin.REASON
-                         + "\nIgnorePkg = omarchy omarchy-mac omarchy-settings\nArchitecture = auto\n\n[core]\n"
+                         + "\nIgnorePkg = collie-desktop collie-mac collie-settings\nArchitecture = auto\n\n[core]\n"
                          "Include = /etc/pacman.d/mirrorlist\n")
 
     def test_no_pin_outside_a_test_set(self):
@@ -1659,7 +1659,7 @@ class TestImagePinTest(unittest.TestCase):
 
     def test_template_needs_one_options_section(self):
         with self.assertRaisesRegex(ValueError, "options"):
-            fixtures.test_image_pin.render(b"[core]\n", ["omarchy"])
+            fixtures.test_image_pin.render(b"[core]\n", ["collie-desktop"])
 
 
 

@@ -12,7 +12,7 @@ fi
 
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$root"
-tests_temp=$(mktemp -d "${TMPDIR:-/tmp}/omarchy-image-builder-tests.XXXXXX")
+tests_temp=$(mktemp -d "${TMPDIR:-/tmp}/collie-image-builder-tests.XXXXXX")
 trap 'rm -rf -- "$tests_temp"' EXIT
 export TMPDIR=$tests_temp
 export PYTHONPYCACHEPREFIX=$tests_temp/pycache
@@ -20,7 +20,7 @@ export PYTHONPYCACHEPREFIX=$tests_temp/pycache
 for script in bin/build-mac-image bin/mac-image-inputs builder/finalize-root test/all test/*.sh; do
   bash -n "$script"
 done
-sh -n builder/omarchy-esp-generator
+sh -n builder/collie-esp-generator
 for script in bin/mac-image-check bin/mac-release-guard bin/edge-dispatch-filter builder/*.py test/*.py; do
   python3 -m py_compile "$script"
 done
