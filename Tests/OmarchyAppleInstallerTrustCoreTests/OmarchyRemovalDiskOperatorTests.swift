@@ -361,7 +361,7 @@
       // Oversized (>64 KiB) collie/install.conf on ESP, a FIFO at the optional
       // stub install-config path (must not hang), and a wrong-type directory at
       // Info.plist on the stub.
-      let omarchyDir = esp.appendingPathComponent("omarchy", isDirectory: true)
+      let omarchyDir = esp.appendingPathComponent("collie", isDirectory: true)
       try FileManager.default.createDirectory(at: omarchyDir, withIntermediateDirectories: true)
       try Data(repeating: 0x41, count: (64 << 10) + 128).write(
         to: omarchyDir.appendingPathComponent("install.conf"))

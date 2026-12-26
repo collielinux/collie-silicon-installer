@@ -378,7 +378,7 @@
         ("asahi", .directory(asahi)),
       ]
       if let conf = files.espOmarchyInstallConf {
-        root.append(("omarchy", .directory([("install.conf", .file(conf))])))
+        root.append(("collie", .directory([("install.conf", .file(conf))])))
       }
       return builder.build(root)
     }

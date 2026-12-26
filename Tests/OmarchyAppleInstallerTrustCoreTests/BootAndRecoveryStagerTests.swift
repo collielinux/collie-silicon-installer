@@ -684,7 +684,7 @@
       XCTAssertTrue(
         raceSummary.otherErrors.isEmpty, "Unexpected race errors: \(raceSummary.otherErrors)")
 
-      // 8. Symlink omarchy directory must be refused without touching sentinel outside ESP or consuming.
+      // 8. Symlink collie directory must be refused without touching sentinel outside ESP or consuming.
       let linkESP = tempRoot.appendingPathComponent("LinkESP", isDirectory: true)
       let outside = tempRoot.appendingPathComponent("Outside", isDirectory: true)
       try FileManager.default.createDirectory(at: linkESP, withIntermediateDirectories: true)
@@ -692,7 +692,7 @@
       let sentinel = outside.appendingPathComponent("install.conf")
       try Data("untouched".utf8).write(to: sentinel)
       try FileManager.default.createSymbolicLink(
-        at: linkESP.appendingPathComponent("omarchy"),
+        at: linkESP.appendingPathComponent("collie"),
         withDestinationURL: outside
       )
       let freshStore = InMemoryInstallConfConsumptionStore()

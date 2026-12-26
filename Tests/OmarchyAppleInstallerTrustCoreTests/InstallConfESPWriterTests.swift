@@ -334,7 +334,7 @@
         XCTAssertTrue(disks.descriptorsWereClosedBeforeUnmount)
         XCTAssertEqual(
           try FileManager.default.contentsOfDirectory(
-            atPath: existing.appendingPathComponent("omarchy").path), ["install.conf"])
+            atPath: existing.appendingPathComponent("collie").path), ["install.conf"])
       }
       XCTAssertEqual(
         try FileManager.default.contentsOfDirectory(atPath: root.path), ["existing"])
@@ -351,7 +351,7 @@
       let sentinel = outside.appendingPathComponent(InstallConf.fileName)
       try Data("keep".utf8).write(to: sentinel)
       try FileManager.default.createSymbolicLink(
-        at: existing.appendingPathComponent("omarchy"), withDestinationURL: outside)
+        at: existing.appendingPathComponent("collie"), withDestinationURL: outside)
       let disks = MockESPDisks(
         partitions: [
           .init(
