@@ -2,7 +2,23 @@
 
 Builds the full-OS payload the Collie Mac installer installs, from a signed candidate set, and inspects it before packaging. [One image producer](../docs/image-producer.md) records why this producer and where its parts come from.
 
+## Build a test image
+
+`.github/workflows/collie-test-image.yml` does all of this on GitHub's ARM runners and keeps the image as an artifact. By hand, on the host described below, with `RECIPES` a checkout of collielinux/collie-pkgs:
+
+```bash
+image-builder/bin/build-runtime-packages RECIPES built/
+python3 image-builder/builder/assemble_set.py --packages built/ --source-commit SHA --platform-commit SHA --set NAME set/
+image-builder/bin/mac-image-inputs resolve inputs --candidates set/ --candidate-key set/candidate-signing-key.asc --cache cache/
+image-builder/bin/build-mac-image --inputs inputs --candidates set/ --candidate-key set/candidate-signing-key.asc --cache cache/ out/
+```
+
+- `build-runtime-packages` builds `collie-desktop`, `collie-settings`, `collie-mac` and `collie-mac-boot`. The commits given to `assemble_set.py` are the `_commit` of their recipes.
+- `assemble_set.py` adds the boot and support packages from Omarchy's edge channel, each checked against the channel's database and key, and signs the whole set with a key it makes and throws away. `--candidate-key` names that key's public half: every other rule of the trust policy still holds, and the result is only ever a test image.
+- A test image has no native Recovery app, so the installer cannot finish an install of it.
+
 ## Build an image
+
 
 An aarch64 Linux host with Docker, loop devices and passwordless sudo for Docker, plus `curl`, `gpg`, `python3` (3.11 or newer), `bsdtar`, `jq` and `gh`:
 
@@ -13,11 +29,13 @@ image-builder/bin/build-mac-image --inputs inputs --candidates set/ --cache cach
 ```
 
 - `candidates` downloads the release a candidate `manifest.json` names (the set's packages, their signatures and `signing.json`). Nothing in it is trusted yet.
-- A set holds the runtime built from one collie-mac commit (`collie`, `collie-settings`, `collie-mac`, `collie-mac-boot`), the boot packages, and may hold the rest of the Apple default set's closure that the Apple repository order takes from an Omarchy channel. Boot and closure packages may come from that channel (the set records each file's `pkgs.omarchy.org` URL), and so may `collie-mac-boot` (`channel_runtime_packages` in the policy), whose recorded source revision the import keeps. The platform packages (`collie-mac`, `collie-mac-boot`; `platform_packages` in the policy) are versioned apart from the runtime, so a set may carry them built from their own commit of a platform repository (`platform_repositories` in the policy: omacom/omarchy-mac-pkgs, their home, or omacom/omarchy-mac, where they were built before) when its signed manifest declares it: `"platform_sources": {"collie-mac": "<commit>", ...}`. A declared package must name that commit as its source and carry it as its source revision; a runtime package from any other commit, declared or not, is refused (`mixed package sources`). The import records each runtime package's source commit, and the image's `PROVENANCE` carries them as `candidate_source=` lines, matched to what the inspection read in the image. Every archive is still signed by the set's key.
-- `resolve` verifies the set against the key pinned in `builder/candidate-trust/` and writes the inputs record: the set's receipt, manifest and source commit, the Omarchy channel's database (`--channel`, default edge), the Arch Linux ARM databases and the Arch Linux ARM root filesystem, each by sha256, with the servers they come from, as a format 3 record. `--cache` keeps the databases and root filesystem. A format 2 record, resolved before omacom/omarchy-pkgs built asahi-alarm's packages, also pins `asahi-alarm.db` (`asahi_alarm_server=`, `asahi_alarm_db_sha256=`): `check` and `dbs` still read it, so an older image's records stay checkable, but `build-mac-image` refuses it. Replay one with the builder that resolved it, the `builder_commit` its `IMAGE` names (`git worktree add DIR <builder_commit>`, then that tree's `image-builder/bin/build-mac-image`).
+- A set holds the runtime built from one collie-mac commit (`collie-desktop`, `collie-settings`, `collie-mac`, `collie-mac-boot`), the boot packages, and may hold the rest of the Apple default set's closure that the Apple repository order takes from an Omarchy channel. Boot and closure packages may come from that channel (the set records each file's `pkgs.omarchy.org` URL), and so may `collie-mac-boot` (`channel_runtime_packages` in the policy), whose recorded source revision the import keeps. The platform packages (`collie-mac`, `collie-mac-boot`; `platform_packages` in the policy) are versioned apart from the runtime, so a set may carry them built from their own commit of a platform repository (`platform_repositories` in the policy: collielinux/collie-silicon-pkgs) when its signed manifest declares it: `"platform_sources": {"collie-mac": "<commit>", ...}`. A declared package must name that commit as its source and carry it as its source revision; a runtime package from any other commit, declared or not, is refused (`mixed package sources`). The import records each runtime package's source commit, and the image's `PROVENANCE` carries them as `candidate_source=` lines, matched to what the inspection read in the image. Every archive is still signed by the set's key.
+- `resolve` verifies the set against the key pinned in `builder/candidate-trust/` and writes the inputs record: the set's receipt, manifest and source commit, the Omarchy channel's database (`--channel`, default edge), the database of Collie's own repository (`--collie-server`), the Arch Linux ARM databases and the Arch Linux ARM root filesystem, each by sha256, with the servers they come from, as a format 3 record. `--cache` keeps the databases and root filesystem. A format 2 record, resolved before omacom/omarchy-pkgs built asahi-alarm's packages, also pins `asahi-alarm.db` (`asahi_alarm_server=`, `asahi_alarm_db_sha256=`): `check` and `dbs` still read it, so an older image's records stay checkable, but `build-mac-image` refuses it. Replay one with the builder that resolved it, the `builder_commit` its `IMAGE` names (`git worktree add DIR <builder_commit>`, then that tree's `image-builder/bin/build-mac-image`).
 - `build-mac-image` imports the set again (exclusively, read-only), then builds in a privileged Arch Linux ARM container. It writes the zip, `installer_data.json`, `INSPECTION`, `PROVENANCE`, `IMAGE`, the inputs record and the build logs to `out/`. With `--cache`, the package archives it downloads stay in `cache/pkg`, so a later build from the same record installs the same bytes even after the servers move on.
 
 ## Build a public image from the channel
+
+Not possible for Collie yet: this mode reads the runtime from Omarchy's channel database, which does not carry Collie's packages, so it stops there. It has to learn to read them from Collie's repository once they are published.
 
 ```bash
 # On a Mac: build the native Recovery app every channel image carries.

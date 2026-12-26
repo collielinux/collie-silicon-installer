@@ -9,7 +9,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "builder"))
 from verify_installed_system import REQUIRED_PACKAGES, Verification, check_packages, check_pacman
 
-REPOSITORIES = ("omarchy", "core", "extra", "alarm", "aur")
+REPOSITORIES = ("collie", "omarchy", "core", "extra", "alarm", "aur")
 
 
 class CheckPacmanTest(unittest.TestCase):

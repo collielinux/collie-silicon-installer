@@ -149,7 +149,7 @@ class CandidateSetTest(unittest.TestCase):
                     if package["source"].get("commit") == fixtures.SOURCE:
                         package["source"]["repository"] = repository
             return edit
-        for repository in ("omacom/omarchy", "omacom/omarchy-mac"):
+        for repository in ("collielinux/collie",):
             with self.subTest(repository=repository):
                 directory = self.work / repository.replace("/", "-")
                 receipt = fixtures.make_set(directory, self.signer, manifest_edit=name_source(repository))
@@ -158,6 +158,40 @@ class CandidateSetTest(unittest.TestCase):
         receipt = fixtures.make_set(directory, self.signer, manifest_edit=name_source("someone/collie"))
         with self.assertRaisesRegex(ValueError, "wrong build manifest"):
             c.snapshot(directory, self.work / "elsewhere-out", receipt, fixtures.SOURCE, None, self.signer.trust)
+
+    def test_a_lane_names_a_candidate_sets_boot_loader(self):
+        # The committed policy gives candidate sets the edge lane's: aura installs Stage 2 and m1n1-aurora
+        # is carried for its raw Stage 1 alone.
+        self.assertEqual(fixtures.POLICY["candidate_lane"], "edge")
+        signer = fixtures.Signer(self.work / "edge", candidate_lane="edge")
+        self.addCleanup(signer.close)
+        contents = fixtures.default_contents()
+        contents["aura"] = fixtures.aura_contents()
+        for tree in fixtures.POLICY["edge_device_trees"]:
+            contents["linux-aurora"][f"usr/lib/modules/{fixtures.RELEASE}/dtbs/{tree}.dtb"] = fixtures.dtb(tree)
+        receipt = fixtures.make_set(self.work / "aura", signer, contents=contents,
+                                    versions={"aura": fixtures.AURA_VERSION}, names=[*fixtures.VERSIONS, "aura"])
+        summary = self.verify(self.work / "aura", receipt, trust=signer.trust)
+        self.assertEqual(summary["boot_loader"], {"stage2": "aura", "stage1": "m1n1-aurora"})
+        groups = {p["name"]: p["group"] for p in summary["packages"]}
+        self.assertEqual((groups["aura"], groups["m1n1-aurora"]), ("boot", "stage1"))
+        shutil.rmtree(self.work / "output", ignore_errors=True)
+        receipt = fixtures.make_set(self.work / "plain", signer)
+        with self.assertRaisesRegex(ValueError, "missing aura"):
+            self.verify(self.work / "plain", receipt, trust=signer.trust)
+
+    def test_a_named_key_changes_only_who_signs(self):
+        trust = self.work / "named"
+        c.write_trust(self.signer.trust / "public.asc", trust, self.stranger.trust)
+        policy = json.loads((trust / "policy.json").read_text())
+        self.assertEqual(policy, json.loads((self.signer.trust / "policy.json").read_text()))
+        self.assertEqual(self.verify(trust=trust)["signer"], self.signer.fingerprint)
+        for label, data in (("junk", b"not a key"), ("two", (self.signer.trust / "public.asc").read_bytes()
+                                                     + (self.stranger.trust / "public.asc").read_bytes())):
+            with self.subTest(label):
+                (self.work / label).write_bytes(data)
+                with self.assertRaisesRegex(ValueError, "not one public key"):
+                    c.write_trust(self.work / label, self.work / f"{label}-trust")
 
     def test_set_cannot_supply_its_own_trust_anchor(self):
         trust = self.work / "trust"
@@ -270,7 +304,7 @@ class CandidateSetTest(unittest.TestCase):
             self.verify(directory, receipt)
 
     def platform_set(self, label, declared, revisions=None, sources=None, channel=(),
-                     repository="omacom/omarchy-mac-pkgs"):
+                     repository="collielinux/collie-silicon-pkgs"):
         """A set whose collie-mac and collie-mac-boot were built from their own
         commits of REPOSITORY: REVISIONS in the archives, SOURCES in the
         manifest, DECLARED as its platform_sources."""
@@ -303,12 +337,6 @@ class CandidateSetTest(unittest.TestCase):
                           "collie-mac-boot": ("platform " + "e" * 40, "e" * 40)})
         self.assertNotIn("source_commit", packages["linux-aurora"])
         self.assertEqual(fixtures.test_image_pin.pinned(summary), ["collie-desktop", "collie-mac", "collie-mac-boot", "collie-settings"])
-
-    def test_platform_packages_from_the_repository_they_moved_from(self):
-        declared = {"collie-mac": "d" * 40, "collie-mac-boot": "e" * 40}
-        directory, receipt = self.platform_set("moved from", declared, repository="omacom/omarchy-mac")
-        packages = {p["name"]: p for p in self.verify(directory, receipt)["packages"]}
-        self.assertEqual(packages["collie-mac"]["origin"], "platform " + "d" * 40)
 
     def test_one_platform_package_declared(self):
         directory, receipt = self.platform_set("one", {"collie-mac": "d" * 40}, revisions={"collie-mac": "d" * 40})

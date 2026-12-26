@@ -31,6 +31,12 @@ before that (it serves the same commits).
   candidate_set.py import --input DIR --output DIR --receipt-sha256 HEX
                           --manifest-sha256 HEX --source-commit HEX
   candidate_set.py describe --input DIR
+  candidate_set.py trust --key FILE --output DIR
+
+import and describe take --key FILE, the public key that signed the set, in
+place of the pinned one (a test image's own key); every other rule of the
+policy still holds, and the image is a test image either way. trust writes the
+trust directory that key makes.
 """
 import argparse
 import hashlib
@@ -96,7 +102,7 @@ def valid_boot_loader(loader):
 
 def boot_loader(policy, lane=None):
     """The boot loader LANE's images take: the channel lane's boot_loader, else m1n1-aurora's.
-    A candidate set (no lane) keeps the default."""
+    A candidate set takes its policy's candidate_lane's, the default without one."""
     if lane is None:
         return dict(DEFAULT_BOOT_LOADER)
     loader = policy['channel']['lanes'][lane].get('boot_loader', DEFAULT_BOOT_LOADER)
@@ -212,6 +218,26 @@ def load_policy(trust=TRUST):
     for key in ('primary_fingerprint', 'signing_fingerprint'):
         require(HEX40.fullmatch(policy[key].lower()) is not None, 'invalid trust anchor fingerprint')
     return policy
+
+
+def write_trust(key, destination, trust=TRUST):
+    """DESTINATION, a trust directory like TRUST whose candidate key is the one public key in KEY.
+    Everything else the policy says stays as committed: only who signs the set changes."""
+    with tempfile.TemporaryDirectory(prefix='candidate-key-') as home:
+        listing = subprocess.run(['gpg', '--homedir', home, '--batch', '--show-keys', '--with-colons', str(key)],
+                                 capture_output=True, text=True)
+    rows = [line.split(':') for line in listing.stdout.splitlines()]
+    kinds = [row[0] for row in rows]
+    require(listing.returncode == 0 and kinds.count('pub') == 1 and not {'sec', 'sub'} & set(kinds),
+            'the candidate key is not one public key without subkeys')
+    fingerprint = next(row[9] for row in rows if row[0] == 'fpr')
+    shutil.copytree(trust, destination)
+    shutil.copyfile(key, destination / 'public.asc')
+    policy = json.loads((trust / 'policy.json').read_text())
+    policy.update(primary_fingerprint=fingerprint, signing_fingerprint=fingerprint,
+                  public_key_sha256=digest(destination / 'public.asc'))
+    (destination / 'policy.json').write_text(json.dumps(policy, indent=2) + '\n')
+    load_policy(destination)
 
 
 def set_digest(manifest):
@@ -360,14 +386,18 @@ def snapshot(root, destination, receipt_sha256, source_commit, manifest_sha256=N
         require(data.get('set_sha256') == set_digest(data) == receipt.get('set_sha256'), 'set digest mismatch')
         # Every image is the one Aurora image; a manifest cannot pick another.
         require('hardware_profile' not in data, 'hardware profiles are retired: every image is the Aurora image')
-        runtime, boot = set(policy['runtime_packages']), set(policy['boot_packages'])
+        runtime = set(policy['runtime_packages'])
         support = set(policy.get('support_packages', []))
+        lane = policy.get('candidate_lane')
+        loader = boot_loader(policy, lane)
+        boot = set(boot_packages(policy, loader))
+        stage1 = {stage1_only(loader)} - {None}
         packages = data['packages']
         names = [p['name'] for p in packages]
         require(len(set(names)) == len(names), 'duplicate package in the set')
-        require(not set(names) & set(policy['refused_packages']), 'refused package in the set')
-        require(runtime | boot | support <= set(names), 'wrong package set: missing '
-                + ', '.join(sorted((runtime | boot | support) - set(names))))
+        require(not (set(names) - stage1) & set(refused_packages(policy, loader)), 'refused package in the set')
+        planned = runtime | boot | support | stage1
+        require(planned <= set(names), 'wrong package set: missing ' + ', '.join(sorted(planned - set(names))))
         declared = data.get('platform_sources', {})
         require(isinstance(declared, dict), 'invalid platform sources')
         for name, commit in declared.items():
@@ -392,7 +422,7 @@ def snapshot(root, destination, receipt_sha256, source_commit, manifest_sha256=N
             verify_signature(home, path, policy)
             fields = pkginfo(path)
             # Only the closure may hold architecture-independent packages (a keyring, fonts).
-            arches = ['aarch64'] if name in runtime | boot else ['aarch64', 'any']
+            arches = ['aarch64'] if name in runtime | boot | stage1 else ['aarch64', 'any']
             require(fields.get('pkgname') == [name] and fields.get('pkgver') == [package['version']]
                     and fields.get('arch') == [package['arch']] and package['arch'] in arches,
                     'package metadata mismatch: ' + name)
@@ -412,7 +442,7 @@ def snapshot(root, destination, receipt_sha256, source_commit, manifest_sha256=N
                             and HEX40.fullmatch(revision) is not None, 'mixed package sources: ' + name)
                     origins[name] = 'channel ' + revision
                 commits[name] = revision
-            elif name in boot | support:
+            elif name in boot | support | stage1:
                 require((origin.get('repository') == policy['boot_repository']
                          and HEX40.fullmatch(origin.get('commit', '')) is not None) or from_channel(origin, filename),
                         'unknown boot package source: ' + name)
@@ -426,7 +456,7 @@ def snapshot(root, destination, receipt_sha256, source_commit, manifest_sha256=N
             versions[name] = package['version']
             payloads[name] = payload_paths(path)
             fields_of[name] = fields
-        verify_payloads(payloads, policy)
+        verify_payloads(payloads, policy, loader, lane)
         require(package_version(versions['collie-desktop']) == package_version(versions['collie-settings']),
                 'mixed desktop versions')
         settings_pin = 'collie-settings=' + package_version(versions['collie-settings'])
@@ -451,8 +481,10 @@ def snapshot(root, destination, receipt_sha256, source_commit, manifest_sha256=N
         'receipt_sha256': receipt_sha256,
         'manifest_sha256': receipt['manifest_sha256'],
         'set_sha256': data['set_sha256'],
+        'boot_loader': loader,
         'packages': [{'name': p['name'], 'version': p['version'], 'filename': p['filename'], 'sha256': p['sha256'],
-                      'group': 'runtime' if p['name'] in runtime else 'boot' if p['name'] in boot else 'support' if p['name'] in support else 'closure',
+                      'group': 'runtime' if p['name'] in runtime else 'boot' if p['name'] in boot else 'support' if p['name'] in support
+                      else 'stage1' if p['name'] in stage1 else 'closure',
                       'origin': origins[p['name']],
                       **({'source_commit': commits[p['name']]} if p['name'] in runtime else {})} for p in packages],
     }
@@ -487,15 +519,30 @@ def main(argv=None):
     imported.add_argument('--source-commit', required=True)
     described = commands.add_parser('describe')
     described.add_argument('--input', type=Path, required=True)
+    for command in (imported, described):
+        command.add_argument('--key', type=Path)
+    trusted = commands.add_parser('trust')
+    trusted.add_argument('--key', type=Path, required=True)
+    trusted.add_argument('--output', type=Path, required=True)
     args = parser.parse_args(argv)
+    scratch = tempfile.TemporaryDirectory(prefix='candidate-trust-')
     try:
+        if args.command == 'trust':
+            write_trust(args.key, args.output)
+            return 0
+        trust = TRUST
+        if args.key:
+            trust = Path(scratch.name) / 'trust'
+            write_trust(args.key, trust)
         if args.command == 'import':
-            summary = snapshot(args.input, args.output, args.receipt_sha256, args.source_commit, args.manifest_sha256)
+            summary = snapshot(args.input, args.output, args.receipt_sha256, args.source_commit, args.manifest_sha256, trust)
         else:
-            summary = describe(args.input)
+            summary = describe(args.input, trust)
     except (ValueError, OSError, KeyError, TypeError, subprocess.CalledProcessError, json.JSONDecodeError) as error:
         print(f'candidate_set: {error}', file=sys.stderr)
         return 1
+    finally:
+        scratch.cleanup()
     for key in ('set', 'source_commit', 'signer', 'receipt_sha256', 'manifest_sha256', 'set_sha256'):
         print(f'{key}={summary[key]}')
     return 0

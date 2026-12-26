@@ -2,7 +2,8 @@
 
 # Resolves, once, every moving input an Apple Silicon image is built from: the
 # signed candidate set (or, in channel mode, the set the Omarchy channel's
-# database names), the Omarchy package channel's database, the Arch Linux
+# database names), the databases of the Omarchy package channel and of Collie's own
+# repository, the Arch Linux
 # ARM databases and the Arch Linux ARM root filesystem. The record pins each
 # by sha256 and names the servers they come from, so every build from it
 # installs the same bytes or stops.
@@ -20,6 +21,8 @@ ALARM_ROOTFS_URL=https://ca.us.mirror.archlinuxarm.org/os/ArchLinuxARM-aarch64-l
 ALARM_KEY_URL=https://raw.githubusercontent.com/archlinuxarm/archlinuxarm-keyring/91e6b11698f8df66042d56aaa56fbe9c9263847d/packager/builder.asc
 ALARM_KEY_FINGERPRINT=68B3537F39A313B3E574D06777193F152BDBE6A6
 DEFAULT_OMARCHY_SERVER='https://pkgs.omarchy.org/%s/$arch'
+# Collie's own packages. One repository serves every lane.
+DEFAULT_COLLIE_SERVER='https://tsuchi.axolotl-alkaid.ts.net/collie/$arch'
 DEFAULT_ALARM_SERVER='https://ca.us.mirror.archlinuxarm.org/$arch/$repo'
 # The rc lane builds from the Arch Linux ARM snapshot the rc mirror list serves.
 RC_ALARM_SERVER='https://arm-rc-mirror.omarchy.org/$arch/$repo'
@@ -29,12 +32,14 @@ STABLE_ALARM_SERVER='https://arm-stable-mirror.omarchy.org/$arch/$repo'
 usage() {
   cat <<'USAGE'
 Usage: bin/mac-image-inputs resolve FILE (--candidates DIR | --channel-set) [--channel edge|rc|stable] [--recovery-app DIR]
-         [--release-tag TAG [--mac-revision N]] [--omarchy-server URL] [--alarm-server URL] [--cache DIR]
+         [--release-tag TAG [--mac-revision N]] [--omarchy-server URL] [--collie-server URL] [--alarm-server URL]
+         [--candidate-key FILE] [--cache DIR]
        bin/mac-image-inputs check FILE
        bin/mac-image-inputs rootfs FILE DEST [--cache DIR]
        bin/mac-image-inputs dbs FILE DEST [--cache DIR]
        bin/mac-image-inputs packages FILE DEST [--cache DIR]
        bin/mac-image-inputs candidates MANIFEST DEST
+       bin/mac-image-inputs latest-rootfs DEST
 
   resolve     verify the signed candidate set in DIR, download every package
               database and the root filesystem now, and write the record to
@@ -48,6 +53,9 @@ Usage: bin/mac-image-inputs resolve FILE (--candidates DIR | --channel-set) [--c
               to the lane's mirror for rc and stable; an rc or stable record
               names no server of another lane, nor rolling Arch Linux ARM.
               URLs may use pacman's $arch and $repo.
+              --candidate-key FILE is the public key that signed the candidate
+              set, in place of the one builder/candidate-trust/ pins (a test
+              image's own key); give build-mac-image the same file.
               --channel-set builds from the channel itself (a public image):
               the set is what the pinned omarchy.db names for the trust
               policy's channel runtime and boot packages, each archive checked
@@ -67,6 +75,9 @@ Usage: bin/mac-image-inputs resolve FILE (--candidates DIR | --channel-set) [--c
   candidates  download the release a candidate MANIFEST names into the empty
               directory DEST with gh (the files are verified by resolve and the
               build, not here)
+  latest-rootfs
+              put today's Arch Linux ARM root filesystem at DEST after checking
+              its signature
 USAGE
 }
 
@@ -107,8 +118,11 @@ record_body() {
   [[ -z ${recovery_app_manifest:-} ]] || printf 'recovery_app_manifest_sha256=%s\n' "$recovery_app_manifest"
   printf 'omarchy_channel=%s\nomarchy_server=%s\nomarchy_db_sha256=%s\n' "$omarchy_channel" "$omarchy_server" "$omarchy_db"
   [[ -z ${release_tag:-} ]] || printf 'release_tag=%s\nmac_revision=%s\n' "$release_tag" "$mac_revision"
-  [[ $record_format != 2 ]] ||
+  if [[ $record_format == 2 ]]; then
     printf 'asahi_alarm_server=%s\nasahi_alarm_db_sha256=%s\n' "$asahi_alarm_server" "$asahi_alarm_db"
+  else
+    printf 'collie_server=%s\ncollie_db_sha256=%s\n' "$collie_server" "$collie_db"
+  fi
   printf 'alarm_server=%s\n' "$alarm_server"
   for repository in "${ALARM_REPOSITORIES[@]}"; do
     printf 'alarm_%s_db_sha256=%s\n' "$repository" "${alarm_db[$repository]}"
@@ -175,6 +189,8 @@ load_record() {
       omarchy_channel) omarchy_channel=$value ;;
       omarchy_server) omarchy_server=$value ;;
       omarchy_db_sha256) omarchy_db=$value ;;
+      collie_server) [[ ${record_format:-} == 3 ]] || fail "$file is not an inputs record"; collie_server=$value ;;
+      collie_db_sha256) [[ ${record_format:-} == 3 ]] || fail "$file is not an inputs record"; collie_db=$value ;;
       release_tag) release_tag=$value ;;
       mac_revision) mac_revision=$value ;;
       asahi_alarm_server) [[ ${record_format:-} == 2 ]] || fail "$file is not an inputs record"; asahi_alarm_server=$value ;;
@@ -213,6 +229,8 @@ load_record() {
   [[ ${alarm_rootfs:-} =~ $hex ]] || fail "$file is not an inputs record"
   if [[ ${record_format:-} == 2 ]]; then
     valid_server "${asahi_alarm_server:-}" && [[ ${asahi_alarm_db:-} =~ $hex ]] || fail "$file is not an inputs record"
+  else
+    valid_server "${collie_server:-}" && [[ ${collie_db:-} =~ $hex ]] || fail "$file is not an inputs record"
   fi
   check_release_servers
   for key in "${ALARM_REPOSITORIES[@]}"; do
@@ -232,6 +250,7 @@ db_url() {
 pinned_dbs() {
   local repository
   printf 'omarchy %s %s\n' "$(db_url "$omarchy_server" omarchy)" "$omarchy_db"
+  [[ $record_format == 2 ]] || printf 'collie %s %s\n' "$(db_url "$collie_server" collie)" "$collie_db"
   [[ $record_format != 2 ]] || printf 'asahi-alarm %s %s\n' "$(db_url "$asahi_alarm_server" asahi-alarm)" "$asahi_alarm_db"
   for repository in "${ALARM_REPOSITORIES[@]}"; do
     printf '%s %s %s\n' "$repository" "$(db_url "$alarm_server" "$repository")" "${alarm_db[$repository]}"
@@ -290,7 +309,7 @@ resolve() {
     recovery_app_manifest=$(python3 "$ROOT/builder/recovery_app.py" "$recovery_app") || fail "invalid Recovery app input"
   fi
   if [[ -z $channel_mode ]]; then
-    described=$(python3 "$ROOT/builder/candidate_set.py" describe --input "$candidates") ||
+    described=$(python3 "$ROOT/builder/candidate_set.py" describe --input "$candidates" ${candidate_key:+--key "$candidate_key"}) ||
       fail "the candidate set in $candidates does not verify"
     candidate_set=$(sed -n 's/^set=//p' <<<"$described")
     candidate_source_commit=$(sed -n 's/^source_commit=//p' <<<"$described")
@@ -302,6 +321,8 @@ resolve() {
   mkdir "$work/db"
   download "$(db_url "$omarchy_server" omarchy)" "$work/db/omarchy.db" || fail "could not download omarchy.db"
   omarchy_db=$(sha256_of "$work/db/omarchy.db")
+  download "$(db_url "$collie_server" collie)" "$work/db/collie.db" || fail "could not download collie.db"
+  collie_db=$(sha256_of "$work/db/collie.db")
   if [[ -n $channel_mode ]]; then
     mkdir "$work/packages"
     fetch_channel_packages "$work/db/omarchy.db" "$work/packages"
@@ -339,18 +360,18 @@ if (($#)); then
   shift
 fi
 case $mode in
-  resolve|check|rootfs|dbs|packages|candidates) ;;
+  resolve|check|rootfs|latest-rootfs|dbs|packages|candidates) ;;
   -h|--help) usage; exit 0 ;;
   *) usage_error "mode must be resolve, check, rootfs, dbs, packages or candidates" ;;
 esac
 
 positionals=()
-cache="" candidates="" channel_mode="" channel=edge omarchy_server=""
+cache="" candidates="" channel_mode="" channel=edge omarchy_server="" collie_server="" candidate_key=""
 alarm_server="" release_tag="" mac_revision=""
 recovery_app="" record_format="" asahi_alarm_server="" asahi_alarm_db=""
 while (($#)); do
   case $1 in
-    --cache|--candidates|--channel|--recovery-app|--omarchy-server|--alarm-server|--release-tag|--mac-revision)
+    --cache|--candidates|--channel|--recovery-app|--omarchy-server|--collie-server|--candidate-key|--alarm-server|--release-tag|--mac-revision)
       (($# > 1)) && [[ -n $2 ]] || usage_error "$1 requires a value"
       [[ $mode == resolve || ( $1 == --cache && ( $mode == rootfs || $mode == dbs || $mode == packages ) ) ]] ||
         usage_error "$1 does not apply to $mode"
@@ -363,6 +384,8 @@ while (($#)); do
           channel=$2
           ;;
         --omarchy-server) omarchy_server=$2 ;;
+        --collie-server) collie_server=$2 ;;
+        --candidate-key) candidate_key=$2 ;;
         --release-tag) release_tag=$2 ;;
         --mac-revision) mac_revision=$2 ;;
         --alarm-server) alarm_server=$2 ;;
@@ -381,6 +404,7 @@ done
 case $mode in
   resolve|check) ((${#positionals[@]} == 1)) || usage_error "$mode takes one path" ;;
   rootfs|dbs|packages|candidates) ((${#positionals[@]} == 2)) || usage_error "$mode takes two paths" ;;
+  latest-rootfs) ((${#positionals[@]} == 1)) || usage_error "$mode takes one path" ;;
 esac
 
 work=$(mktemp -d)
@@ -394,6 +418,7 @@ case $mode in
     [[ -z $mac_revision || $mac_revision =~ ^[1-9][0-9]{0,2}$ ]] || usage_error "the Mac revision must be 1 to 999"
     if [[ -n $channel_mode ]]; then
       [[ -z $candidates ]] || usage_error "--candidates and --channel-set exclude each other"
+      [[ -z $candidate_key ]] || usage_error "--candidate-key goes with --candidates"
       [[ -n $recovery_app ]] || usage_error "--channel-set requires --recovery-app: every public image carries the native Recovery app"
     else
       [[ -n $candidates && -d $candidates ]] || usage_error "--candidates names no directory"
@@ -407,7 +432,8 @@ case $mode in
       alarm_server=$STABLE_ALARM_SERVER
     fi
     alarm_server=${alarm_server:-$DEFAULT_ALARM_SERVER}
-    for value in "$omarchy_server" "$alarm_server"; do
+    collie_server=${collie_server:-$DEFAULT_COLLIE_SERVER}
+    for value in "$omarchy_server" "$collie_server" "$alarm_server"; do
       valid_server "$value" || usage_error "not an https server URL: $value"
     done
     check_release_servers
@@ -433,6 +459,12 @@ case $mode in
     fetch_rootfs "$work"
     [[ $(sha256_of "$work/rootfs.tar.gz") == "$alarm_rootfs" ]] ||
       fail "the Arch Linux ARM root filesystem changed since the inputs were resolved; resolve again"
+    mv "$work/rootfs.tar.gz" "$dest"
+    ;;
+  latest-rootfs)
+    dest=${positionals[0]}
+    [[ ! -e $dest ]] || fail "$dest already exists"
+    fetch_rootfs "$work"
     mv "$work/rootfs.tar.gz" "$dest"
     ;;
   dbs)

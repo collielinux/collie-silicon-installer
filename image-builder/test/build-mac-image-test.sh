@@ -32,6 +32,8 @@ cat >"$scratch/inputs" <<'EOF'
 omarchy_channel=edge
 omarchy_server=https://pkgs.omarchy.org/edge/$arch
 omarchy_db_sha256=1111111111111111111111111111111111111111111111111111111111111111
+collie_server=https://tsuchi.axolotl-alkaid.ts.net/collie/$arch
+collie_db_sha256=2222222222222222222222222222222222222222222222222222222222222222
 alarm_server=https://ca.us.mirror.archlinuxarm.org/$arch/$repo
 alarm_core_db_sha256=3333333333333333333333333333333333333333333333333333333333333333
 alarm_extra_db_sha256=4444444444444444444444444444444444444444444444444444444444444444
@@ -45,9 +47,9 @@ field() {
 # ── repositories ───────────────────────────────────────────────────────────
 render_config /repos /cache >"$scratch/pacman.conf"
 sections=$(sed -n 's/^\[\(.*\)\]$/\1/p' "$scratch/pacman.conf" | paste -sd' ' -)
-[[ $sections == "options collie-candidates omarchy core extra alarm aur collie-aarch64" ]] ||
+[[ $sections == "options collie-candidates collie omarchy core extra alarm aur collie-aarch64" ]] ||
   fail "the candidate set is first, then the channel templates' order: $sections"
-pass "the candidate set comes first, then [omarchy] and Arch Linux ARM"
+pass "the candidate set comes first, then [collie], [omarchy] and Arch Linux ARM"
 
 files=$(grep -c '^Server = file://' "$scratch/pacman.conf")
 ((files == 2)) && grep -Fxq 'Server = file:///repos/collie-candidates' "$scratch/pacman.conf" &&
@@ -725,6 +727,8 @@ channel_manifest_sha256=$(printf '8%.0s' {1..64})
 omarchy_channel=edge
 omarchy_server=https://pkgs.omarchy.org/edge/\$arch
 omarchy_db_sha256=$db_sha
+collie_server=https://tsuchi.axolotl-alkaid.ts.net/collie/\$arch
+collie_db_sha256=2222222222222222222222222222222222222222222222222222222222222222
 alarm_server=https://ca.us.mirror.archlinuxarm.org/\$arch/\$repo
 alarm_core_db_sha256=$(printf '3%.0s' {1..64})
 alarm_extra_db_sha256=$(printf '4%.0s' {1..64})
@@ -734,7 +738,7 @@ alarm_rootfs_sha256=$(printf '9%.0s' {1..64})
 EOF2
 "$BASH" "$here/bin/mac-image-inputs" check "$channel/inputs" >/dev/null || fail "the channel fixture is a canonical record"
 # A format 2 record, which pins asahi-alarm, loads but does not build here.
-sed -e 's/^format=3$/format=2/' -e "s|^omarchy_db_sha256=.*|&\\
+sed -e 's/^format=3$/format=2/' -e '/^collie_/d' -e "s|^omarchy_db_sha256=.*|&\\
 asahi_alarm_server=https://github.com/asahi-alarm/asahi-alarm/releases/download/aarch64\\
 asahi_alarm_db_sha256=$(printf '2%.0s' {1..64})|" "$channel/inputs" >"$scratch/inputs-v2"
 "$BASH" "$here/bin/mac-image-inputs" check "$scratch/inputs-v2" >/dev/null || fail "the format 2 fixture is a canonical record"
@@ -892,6 +896,8 @@ runtime_template() {
 RUNTIME_TEMPLATE='[options]
 SigLevel = Required DatabaseOptional
 # [core-testing]
+[collie]
+Server = https://tsuchi.axolotl-alkaid.ts.net/collie/$arch
 [omarchy]
 Server = https://pkgs.omarchy.org/edge/$arch
 [core]
@@ -910,16 +916,16 @@ runtime_template "$RUNTIME_TEMPLATE"
   fail() { builder_fail "$@"; }
   read_repository_order
   sections=$(render_config /repos /cache | sed -n 's/^\[\(.*\)\]$/\1/p' | paste -sd' ' -)
-  [[ $sections == "options collie-candidates omarchy core extra alarm aur collie-aarch64" ]] ||
+  [[ $sections == "options collie-candidates collie omarchy core extra alarm aur collie-aarch64" ]] ||
     fail "a channel image searches its runtime's Apple template's order: $sections"
-  [[ $(repositories | sed -n 2p) == "omarchy $db_sha https://pkgs.omarchy.org/edge/\$arch" ]] ||
+  [[ $(repositories | sed -n 3p) == "omarchy $db_sha https://pkgs.omarchy.org/edge/\$arch" ]] ||
     fail "[omarchy] keeps the record's database and server"
 )
 (
   candidates=$candidates
   fail() { builder_fail "$@"; }
   read_repository_order
-  [[ ${repository_order[*]} == "omarchy core extra alarm aur" ]] ||
+  [[ ${repository_order[*]} == "collie omarchy core extra alarm aur" ]] ||
     fail "a candidate set keeps the pinned order: ${repository_order[*]}"
 )
 pass "a channel image searches its runtime's Apple template's order; a candidate set without a template keeps the pinned order"
@@ -943,25 +949,25 @@ order_set=$scratch/candidate-order
 mkdir -p "$order_set/historical" "$order_set/current" "$order_set/both" "$order_set/none" "$order_set/asahi"
 printf '{"packages":[{"name":"collie-mac","filename":"collie-mac.pkg"}]}\n' >"$order_set/historical/import.json"
 template_archive "$order_set/historical" collie-mac.pkg "usr/share/collie-mac/pacman/pacman-edge.conf:options core extra alarm omarchy"
-[[ $(candidate_order "$order_set/historical") == "core extra alarm omarchy aur" ]] ||
+[[ $(candidate_order "$order_set/historical") == "core extra alarm omarchy collie aur" ]] ||
   fail "an [omarchy]-last runtime template builds [omarchy] last: $(candidate_order "$order_set/historical")"
 printf '{"packages":[{"name":"collie-settings","filename":"settings.pkg"}]}\n' >"$order_set/current/import.json"
 template_archive "$order_set/current" settings.pkg \
-  "usr/share/collie/default/pacman/aarch64-apple/pacman-edge.conf:options omarchy collie-aarch64 core extra alarm aur"
-[[ $(candidate_order "$order_set/current") == "omarchy core extra alarm aur" ]] ||
+  "usr/share/collie/default/pacman/aarch64-apple/pacman-edge.conf:options collie omarchy collie-aarch64 core extra alarm aur"
+[[ $(candidate_order "$order_set/current") == "collie omarchy core extra alarm aur" ]] ||
   fail "an [omarchy]-first template builds [omarchy] first, ignoring unpinned names: $(candidate_order "$order_set/current")"
 printf '{"packages":[{"name":"collie-desktop","filename":"collie.pkg"},{"name":"collie-settings","filename":"settings.pkg"}]}\n' >"$order_set/both/import.json"
 template_archive "$order_set/both" collie.pkg "usr/share/collie/default/pacman/apple-silicon/pacman-edge.conf:asahi-alarm core extra alarm aur omarchy"
-template_archive "$order_set/both" settings.pkg "usr/share/collie/default/pacman/aarch64-apple/pacman-edge.conf:omarchy core extra alarm aur"
-[[ $(candidate_order "$order_set/both") == "omarchy core extra alarm aur" ]] ||
+template_archive "$order_set/both" settings.pkg "usr/share/collie/default/pacman/aarch64-apple/pacman-edge.conf:collie omarchy core extra alarm aur"
+[[ $(candidate_order "$order_set/both") == "collie omarchy core extra alarm aur" ]] ||
   fail "the aarch64-apple template wins over the legacy apple-silicon one, as write_installed_config's lookup: $(candidate_order "$order_set/both")"
 printf '{"packages":[{"name":"collie-desktop","filename":"collie.pkg"}]}\n' >"$order_set/none/import.json"
 template_archive "$order_set/none" collie.pkg "usr/share/collie/default/pacman/aarch64-apple/pacman-stable.conf:aur omarchy"
-[[ $(candidate_order "$order_set/none") == "omarchy core extra alarm aur" ]] ||
+[[ $(candidate_order "$order_set/none") == "collie omarchy core extra alarm aur" ]] ||
   fail "a set with no template for its channel keeps the pinned order: $(candidate_order "$order_set/none")"
 printf '{"packages":[{"name":"collie-settings","filename":"settings.pkg"}]}\n' >"$order_set/asahi/import.json"
 template_archive "$order_set/asahi" settings.pkg \
-  "usr/share/collie/default/pacman/aarch64-apple/pacman-edge.conf:options omarchy asahi-alarm core extra alarm aur"
+  "usr/share/collie/default/pacman/aarch64-apple/pacman-edge.conf:options collie omarchy asahi-alarm core extra alarm aur"
 refusal=$(candidate_order "$order_set/asahi" 2>&1) && fail "a candidate set whose template names [asahi-alarm] builds: $refusal"
 [[ $refusal == *"pacman-edge.conf names [asahi-alarm], which no inputs record pins any more"* ]] ||
   fail "a candidate set whose template names [asahi-alarm] is refused by name: $refusal"
@@ -972,7 +978,7 @@ mkdir -p "$order_set/asahi-drop/tree-mac/usr/bin"
 printf '#!/bin/bash\n' >"$order_set/asahi-drop/tree-mac/usr/bin/collie-mac-drop-asahi-alarm"
 chmod 0755 "$order_set/asahi-drop/tree-mac/usr/bin/collie-mac-drop-asahi-alarm"
 bsdtar -czf "$order_set/asahi-drop/collie-mac.pkg" -C "$order_set/asahi-drop/tree-mac" usr/bin/collie-mac-drop-asahi-alarm
-[[ $(candidate_order "$order_set/asahi-drop") == "omarchy core extra alarm aur" ]] ||
+[[ $(candidate_order "$order_set/asahi-drop") == "collie omarchy core extra alarm aur" ]] ||
   fail "a candidate set whose collie-mac ships collie-mac-drop-asahi-alarm strips [asahi-alarm]: $(candidate_order "$order_set/asahi-drop")"
 chmod 0644 "$order_set/asahi-drop/tree-mac/usr/bin/collie-mac-drop-asahi-alarm"
 bsdtar -czf "$order_set/asahi-drop/collie-mac.pkg" -C "$order_set/asahi-drop/tree-mac" usr/bin/collie-mac-drop-asahi-alarm
@@ -993,10 +999,10 @@ runtime_template "$(sed '/^\[aur\]/,$d' <<<"$RUNTIME_TEMPLATE")"
   field() { sed -n "s/^$1=//p" "$channel/inputs"; }
   fail() { builder_fail "$@"; }
   read_repository_order
-  [[ ${repository_order[*]} == "omarchy core extra alarm" ]] ||
+  [[ ${repository_order[*]} == "collie omarchy core extra alarm" ]] ||
     fail "a template without [aur] gives its own order: ${repository_order[*]}"
   sections=$(render_config /repos /cache | sed -n 's/^\[\(.*\)\]$/\1/p' | paste -sd' ' -)
-  [[ $sections == "options collie-candidates omarchy core extra alarm collie-aarch64" ]] ||
+  [[ $sections == "options collie-candidates collie omarchy core extra alarm collie-aarch64" ]] ||
     fail "a channel image whose template leaves out [aur] searches no [aur]: $sections"
 )
 runtime_template "$RUNTIME_TEMPLATE"
@@ -1009,13 +1015,13 @@ refused_order() {
   [[ $refusal == *"$expected"* ]] || fail "$what is refused: $refusal"
 }
 runtime_template "$(sed '/^\[extra\]/,+1d' <<<"$RUNTIME_TEMPLATE")"
-refused_order "names the repositories omarchy core alarm aur, not the pinned" "a template missing a pinned repository"
+refused_order "names the repositories collie omarchy core alarm aur, not the pinned" "a template missing a pinned repository"
 runtime_template "$(sed -e '/^\[extra\]/,+1d' -e '/^\[aur\]/,$d' <<<"$RUNTIME_TEMPLATE")"
-refused_order "names the repositories omarchy core alarm, not the pinned" "a template missing [aur] and a pinned repository"
+refused_order "names the repositories collie omarchy core alarm, not the pinned" "a template missing [aur] and a pinned repository"
 runtime_template "$RUNTIME_TEMPLATE"$'[collie-aarch64]\nServer = https://example.invalid\n'
 refused_order "not the pinned" "a template with a repository the record does not pin"
 runtime_template "$RUNTIME_TEMPLATE"$'[asahi-alarm]\nServer = https://github.com/asahi-alarm/asahi-alarm/releases/download/aarch64\n'
-refused_order "names the repositories omarchy core extra alarm aur asahi-alarm, not the pinned" "a template that still names [asahi-alarm]"
+refused_order "names the repositories collie omarchy core extra alarm aur asahi-alarm, not the pinned" "a template that still names [asahi-alarm]"
 # When the set's collie-mac ships collie-mac-drop-asahi-alarm (0.2.8+), the retired
 # [asahi-alarm] stanza is stripped from both the build's repository order and /etc/pacman.conf.
 drop_tree=$scratch/drop-asahi-mac
@@ -1023,7 +1029,7 @@ mkdir -p "$drop_tree/usr/bin"
 printf '#!/bin/bash\n' >"$drop_tree/usr/bin/collie-mac-drop-asahi-alarm"
 chmod 0644 "$drop_tree/usr/bin/collie-mac-drop-asahi-alarm"
 bsdtar -czf "$channel/candidates/m.pkg.tar.zst" -C "$drop_tree" usr/bin/collie-mac-drop-asahi-alarm
-refused_order "names the repositories omarchy core extra alarm aur asahi-alarm, not the pinned" "a non-executable drop helper"
+refused_order "names the repositories collie omarchy core extra alarm aur asahi-alarm, not the pinned" "a non-executable drop helper"
 chmod 0755 "$drop_tree/usr/bin/collie-mac-drop-asahi-alarm"
 bsdtar -czf "$channel/candidates/m.pkg.tar.zst" -C "$drop_tree" usr/bin/collie-mac-drop-asahi-alarm
 (
@@ -1031,7 +1037,7 @@ bsdtar -czf "$channel/candidates/m.pkg.tar.zst" -C "$drop_tree" usr/bin/collie-m
   field() { sed -n "s/^$1=//p" "$channel/inputs"; }
   fail() { builder_fail "$@"; }
   read_repository_order
-  [[ ${repository_order[*]} == "omarchy core extra alarm aur" ]] ||
+  [[ ${repository_order[*]} == "collie omarchy core extra alarm aur" ]] ||
     fail "a set whose collie-mac drops asahi-alarm strips [asahi-alarm] from its order: ${repository_order[*]}"
 )
 (
@@ -1084,7 +1090,7 @@ if command -v pacman >/dev/null 2>&1; then
   mkdir -p "$scratch/dbpath/sync"
   sync_db omarchy 0.52.0-1
   sync_db extra 0.51.1-2
-  for repository in collie-candidates core alarm aur collie-aarch64; do
+  for repository in collie-candidates collie core alarm aur collie-aarch64; do
     bsdtar -czf "$scratch/dbpath/sync/$repository.db" --files-from /dev/null
   done
   resolved() {

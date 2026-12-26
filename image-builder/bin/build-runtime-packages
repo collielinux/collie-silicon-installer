@@ -1,0 +1,80 @@
+#!/bin/bash
+
+# Builds the four Collie packages a Mac image starts from (collie-desktop,
+# collie-settings, collie-mac, collie-mac-boot) from their recipes, unsigned,
+# for builder/assemble_set.py. Every recipe pins its source by commit and
+# checksum, and makepkg checks both.
+
+set -euo pipefail
+
+ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+PACKAGES=(collie-settings collie-desktop collie-mac collie-mac-boot)
+
+usage() {
+  cat <<'USAGE'
+Usage: bin/build-runtime-packages RECIPES OUT
+
+RECIPES is a checkout of collielinux/collie-pkgs and OUT an empty or new
+directory. Needs a linux/arm64 Docker.
+USAGE
+}
+
+fail() {
+  echo "build-runtime-packages: $*" >&2
+  exit 1
+}
+
+in_container() {
+  local package
+  # Docker's default seccomp profile leaves pacman no sandbox of its own.
+  sed -i 's/^\[options\]$/&\nDisableSandboxFilesystem\nDisableSandboxSyscalls/' /etc/pacman.conf
+  pacman-key --init
+  pacman-key --populate archlinuxarm
+  pacman -Syu --noconfirm --needed base-devel git
+  useradd --create-home builder
+  install -d -o builder /build /build/out
+  for package in "${PACKAGES[@]}"; do
+    echo "::group::$package"
+    cp -r "/recipes/pkgbuilds/$package" "/build/$package"
+    chown -R builder "/build/$package"
+    # Only what building and testing need: the runtime's own dependencies are
+    # the image's to install, and --nodeps keeps makepkg from asking for them.
+    # shellcheck disable=SC2046 # one word per package
+    pacman -S --noconfirm --needed $(su builder -c "cd /build/$package && makepkg --printsrcinfo" |
+      sed -n 's/^\t\(makedepends\|checkdepends\)\(_aarch64\)\? = //p')
+    su builder -c "cd /build/$package && PKGDEST=/build/out makepkg --nodeps --noconfirm"
+    echo "::endgroup::"
+  done
+  cp /build/out/*.pkg.tar.* /out/
+  chown "$OWNER" /out/*
+}
+
+main() {
+  local recipes out work image package
+  (($# == 2)) || { usage >&2; exit 2; }
+  recipes=$(cd -- "$1" && pwd)
+  for package in "${PACKAGES[@]}"; do
+    [[ -f $recipes/pkgbuilds/$package/PKGBUILD ]] || fail "$1 has no recipe for $package"
+  done
+  mkdir -p "$2"
+  out=$(cd -- "$2" && pwd)
+  [[ -z $(ls -A "$out") ]] || fail "$out is not empty"
+  work=$(mktemp -d)
+  image=collie-runtime-packages:$$
+  # shellcheck disable=SC2064 # both are set now
+  trap "rm -rf '$work'; docker image rm -f '$image' >/dev/null 2>&1 || true" EXIT
+  "$BASH" "$ROOT/bin/mac-image-inputs" latest-rootfs "$work/rootfs.tar.gz"
+  docker import --platform linux/arm64 "$work/rootfs.tar.gz" "$image" >/dev/null ||
+    fail "could not import the root filesystem"
+  rm -f "$work/rootfs.tar.gz"
+  docker run --rm --platform linux/arm64 -e OWNER="$(id -u):$(id -g)" \
+    -v "$recipes:/recipes:ro" -v "$ROOT/bin/build-runtime-packages:/build-runtime-packages:ro" -v "$out:/out" \
+    "$image" /bin/bash /build-runtime-packages --in-container || fail "the packages did not build"
+  ls -l "$out"
+}
+
+case ${1:-} in
+  -h|--help) usage ;;
+  --in-container) in_container ;;
+  *) main "$@" ;;
+esac

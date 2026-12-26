@@ -1,0 +1,114 @@
+name: Collie test image
+
+# Builds a Collie image for Apple Silicon Macs from the recipes as they are and
+# lets the builder inspect it: the four Collie packages are built here, set
+# beside Omarchy's boot packages, signed with a key made for this run, and
+# installed into the image with everything else from the package repositories.
+#
+# A test image only. It publishes nothing and uses no secrets: the image, its
+# records and the build logs stay on the run as artifacts for a few days. It
+# has not booted on a Mac, and it carries no native Recovery app, which the
+# installer needs to finish.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['agent/**']
+    paths:
+      - .github/workflows/collie-test-image.yml
+      - image-builder/bin/**
+      - image-builder/builder/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collie-test-image-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  image:
+    name: Build and inspect the image
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Prepare the runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libarchive-tools jq gnupg >/dev/null
+          # The ESP is FAT and the root btrfs: the build mounts both.
+          sudo modprobe -a loop vfat btrfs || {
+            sudo apt-get install -y -qq "linux-modules-extra-$(uname -r)" >/dev/null
+            sudo modprobe -a loop vfat btrfs
+          }
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Fetch the package recipes
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          url=https://github.com/collielinux/collie-pkgs ref=()
+          if git ls-remote --exit-code "$url" "refs/heads/$BRANCH" >/dev/null; then
+            ref=(--branch "$BRANCH")
+          fi
+          git clone --quiet --depth 1 "${ref[@]}" -- "$url" "$RUNNER_TEMP/collie-pkgs"
+          git -C "$RUNNER_TEMP/collie-pkgs" log -1 --format='collie-pkgs %h %s'
+
+      - name: Build Collie's packages
+        run: image-builder/bin/build-runtime-packages "$RUNNER_TEMP/collie-pkgs" "$RUNNER_TEMP/built"
+
+      - name: Assemble the package set
+        run: |
+          set -euo pipefail
+          pin() { sed -n "s/^_commit='\{0,1\}\([0-9a-f]\{40\}\)'\{0,1\}$/\1/p" "$RUNNER_TEMP/collie-pkgs/pkgbuilds/$1/PKGBUILD"; }
+          python3 image-builder/builder/assemble_set.py --packages "$RUNNER_TEMP/built" \
+            --source-commit "$(pin collie-desktop)" --platform-commit "$(pin collie-mac)" \
+            --set "collie-test-$GITHUB_RUN_ID" "$RUNNER_TEMP/set"
+
+      - name: Build the image
+        run: |
+          set -euo pipefail
+          key=$RUNNER_TEMP/set/candidate-signing-key.asc
+          image-builder/bin/mac-image-inputs resolve "$RUNNER_TEMP/inputs" --candidates "$RUNNER_TEMP/set" \
+            --candidate-key "$key" --cache "$RUNNER_TEMP/cache"
+          image-builder/bin/build-mac-image --inputs "$RUNNER_TEMP/inputs" --candidates "$RUNNER_TEMP/set" \
+            --candidate-key "$key" --cache "$RUNNER_TEMP/cache" "$RUNNER_TEMP/out"
+
+      - name: Show the logs of a failed build
+        if: failure()
+        run: |
+          df -h /
+          sudo find "$RUNNER_TEMP/out/logs" -type f -name '*.log' -exec tail -n 40 -v {} + 2>/dev/null || true
+
+      - name: Hand the output to the runner
+        if: always()
+        run: if [[ -d $RUNNER_TEMP/out ]]; then sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/out"; fi
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: always()
+        with:
+          name: collie-mac-test-records
+          path: |
+            ${{ runner.temp }}/out/*
+            !${{ runner.temp }}/out/*.zip
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: collie-mac-test-image
+          path: ${{ runner.temp }}/out/*.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 5

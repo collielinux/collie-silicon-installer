@@ -324,8 +324,8 @@ def check_refused(root: Path, policy: dict, loader: dict = candidate_set.DEFAULT
 
 
 def check_boot_loader(candidates: Candidates, policy: dict) -> str:
-    """The set's boot loader is the one the policy gives its lane (a candidate set's is the default)."""
-    lane = candidates.summary.get("channel") if candidates.kind == "channel" else None
+    """The set's boot loader is the one the policy gives its lane (a candidate set's is its candidate_lane's)."""
+    lane = candidates.summary.get("channel") if candidates.kind == "channel" else policy.get("candidate_lane")
     expected = candidate_set.boot_loader(policy, lane)
     require(candidates.loader == expected,
             f"the set's boot loader {candidates.loader} is not the policy's {expected}")

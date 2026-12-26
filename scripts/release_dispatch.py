@@ -317,8 +317,8 @@ def decide(payload_document: object, db_path: Path, trust: Path | None = None) -
 
     actual_sha, entries = read_database_safe(db_path)
 
-    omarchy_entry = entries.get(lane_cfg["runtime_packages"]["omarchy"])
-    settings_entry = entries.get(lane_cfg["runtime_packages"]["omarchy-settings"])
+    omarchy_entry = entries.get(lane_cfg["runtime_packages"]["collie-desktop"])
+    settings_entry = entries.get(lane_cfg["runtime_packages"]["collie-settings"])
     live_omarchy = omarchy_entry["VERSION"][0] if omarchy_entry else ""
     live_settings = settings_entry["VERSION"][0] if settings_entry else ""
 

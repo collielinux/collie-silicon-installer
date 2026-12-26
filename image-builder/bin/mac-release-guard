@@ -29,7 +29,7 @@ Findings, wherever they are and whatever they are called:
   where it points
 - lab hosts: the lab's host names (collie-m1-pro, collie-m2-…), its
   Thunderbolt bridge network (10.77.0.x), its bootstrap server, a tailnet
-  (*.ts.net) or the lab-thunderbolt profile, in configuration, home and state
+  (*.ts.net, but for Collie's own package server) or the lab-thunderbolt profile, in configuration, home and state
   files, the ESP, the boot tree and the UKI
 - the lab catalog key: the Ed25519 key the lab app's catalogs are signed with
   (builder/lab-catalog-key.ed25519.pub), raw, hex or base64, or its fingerprint,
@@ -73,6 +73,8 @@ LAB_HOSTS = re.compile(
     rb"|lab-thunderbolt|collie-lab",
     re.IGNORECASE,
 )
+# The one tailnet name every image carries: Collie's public package repository, which pacman.conf names.
+PACKAGE_HOST = "tsuchi.axolotl-alkaid.ts.net"
 # Where an image keeps configuration and state; the rest of an OS root is package files.
 HOST_SCAN_DIRS = ("etc", "root", "home", "var/lib", "var/log", "var/spool", "usr/local", "opt", "srv", "boot")
 RUNTIME_PACKAGES = ("collie-desktop", "collie-settings", "collie-mac", "collie-mac-boot", "collie-desktop-dev",
@@ -224,7 +226,8 @@ def file_findings(path: Path, patterns: dict[bytes, str]) -> set[str]:
 
 
 def host_findings(data: bytes) -> set[str]:
-    return {match.group(0).decode(errors="replace").lower() for match in LAB_HOSTS.finditer(data)}
+    hosts = {match.group(0).decode(errors="replace").lower() for match in LAB_HOSTS.finditer(data)}
+    return hosts - {PACKAGE_HOST}
 
 
 def resolve(root: Path, path: Path) -> Path | None:

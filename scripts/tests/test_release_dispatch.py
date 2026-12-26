@@ -37,7 +37,7 @@ def make_channel_db(directory: Path, lane: str, versions: dict[str, str],
     loader = lane_cfg["boot_loader"]
     packages: dict[str, tuple[str, str]] = {}
     for _, name in lane_cfg["runtime_packages"].items():
-        default = "20260921-10" if name == "omarchy-mac-boot" else "4.6.0rc2-1"
+        default = "20260921-10" if name == "collie-mac-boot" else "4.6.0rc2-1"
         packages[name] = (versions.get(name, default), "aarch64")
     for name in dispatch.channel_set.candidate_set.boot_packages(policy, loader):
         defaults = {
@@ -185,14 +185,14 @@ class DecideTests(unittest.TestCase):
 
     def test_matching_rc_and_stable_databases_dispatch(self) -> None:
         rc_db, rc_sha = make_channel_db(self.tmp, "rc", {
-            "omarchy": "4.6.0rc2-1", "omarchy-settings": "4.6.0rc2-1",
+            "collie-desktop": "4.6.0rc2-1", "collie-settings": "4.6.0rc2-1",
         })
         decision = dispatch.decide(payload(database_sha256=rc_sha), rc_db)
         self.assertTrue(decision["dispatch"], decision)
         self.assertEqual(decision["database_sha256"], rc_sha)
 
         stable_db, stable_sha = make_channel_db(self.tmp, "stable", {
-            "omarchy": "4.6.0-1", "omarchy-settings": "4.6.0-1",
+            "collie-desktop": "4.6.0-1", "collie-settings": "4.6.0-1",
         })
         stable_decision = dispatch.decide(
             payload(channel="stable", release_tag="v4.6.0", final_tag_on_rc=False,
@@ -202,7 +202,7 @@ class DecideTests(unittest.TestCase):
         self.assertTrue(stable_decision["dispatch"], stable_decision)
 
         pkgrel_split_db, pkgrel_split_sha = make_channel_db(self.tmp, "stable", {
-            "omarchy": "4.6.1-1", "omarchy-settings": "4.6.1-3",
+            "collie-desktop": "4.6.1-1", "collie-settings": "4.6.1-3",
         })
         split_decision = dispatch.decide(
             payload(channel="stable", release_tag="v4.6.1", final_tag_on_rc=False,
@@ -221,7 +221,7 @@ class DecideTests(unittest.TestCase):
 
     def test_moved_db_still_dispatches_when_release_pair_matches(self) -> None:
         rc_db, _ = make_channel_db(self.tmp, "rc", {
-            "omarchy": "4.6.0rc2-1", "omarchy-settings": "4.6.0rc2-1",
+            "collie-desktop": "4.6.0rc2-1", "collie-settings": "4.6.0rc2-1",
         })
         decision = dispatch.decide(payload(database_sha256="0" * 64), rc_db)
         self.assertTrue(decision["dispatch"], decision)
@@ -229,7 +229,7 @@ class DecideTests(unittest.TestCase):
 
     def test_superseded_or_mismatched_live_database_skips_cleanly(self) -> None:
         rc3_db, _ = make_channel_db(self.tmp, "rc", {
-            "omarchy": "4.6.0rc3-1", "omarchy-settings": "4.6.0rc3-1",
+            "collie-desktop": "4.6.0rc3-1", "collie-settings": "4.6.0rc3-1",
         })
         stale = dispatch.decide(payload(release_tag="v4.6.0-rc2", omarchy_version="4.6.0rc2-1",
                                         settings_version="4.6.0rc2-1"), rc3_db)
@@ -237,21 +237,21 @@ class DecideTests(unittest.TestCase):
         self.assertIn("4.6.0rc3-1", str(stale["reason"]))
 
         mixed_db, _ = make_channel_db(self.tmp, "rc", {
-            "omarchy": "4.6.0rc2-1", "omarchy-settings": "4.6.0rc1-1",
+            "collie-desktop": "4.6.0rc2-1", "collie-settings": "4.6.0rc1-1",
         })
         mixed = dispatch.decide(payload(), mixed_db)
         self.assertFalse(mixed["dispatch"])
         self.assertIn("mixed runtime versions", str(mixed["reason"]))
 
         epoch_db, _ = make_channel_db(self.tmp, "rc", {
-            "omarchy": "1:4.6.0rc2-1", "omarchy-settings": "4.6.0rc2-1",
+            "collie-desktop": "1:4.6.0rc2-1", "collie-settings": "4.6.0rc2-1",
         })
         mixed_epoch = dispatch.decide(payload(), epoch_db)
         self.assertFalse(mixed_epoch["dispatch"])
         self.assertIn("mixed runtime versions", str(mixed_epoch["reason"]))
 
         pkgrel_db, _ = make_channel_db(self.tmp, "rc", {
-            "omarchy": "4.6.0rc2-2", "omarchy-settings": "4.6.0rc2-2",
+            "collie-desktop": "4.6.0rc2-2", "collie-settings": "4.6.0rc2-2",
         })
         older_pkgrel = dispatch.decide(payload(omarchy_version="4.6.0rc2-1", settings_version="4.6.0rc2-1"), pkgrel_db)
         self.assertFalse(older_pkgrel["dispatch"])
@@ -259,14 +259,14 @@ class DecideTests(unittest.TestCase):
 
     def test_broken_channel_policy_or_below_minimum_version_fails_closed(self) -> None:
         broken_db, _ = make_channel_db(self.tmp, "rc", {
-            "omarchy": "4.6.0rc2-1", "omarchy-settings": "4.6.0rc2-1",
+            "collie-desktop": "4.6.0rc2-1", "collie-settings": "4.6.0rc2-1",
         }, omit=("uboot-aurora",))
         with self.assertRaisesRegex(dispatch.Refusal, "fails channel policy.*uboot-aurora"):
             dispatch.decide(payload(), broken_db)
 
         old_boot_db, _ = make_channel_db(self.tmp, "rc", {
-            "omarchy": "4.6.0rc2-1", "omarchy-settings": "4.6.0rc2-1",
-            "omarchy-mac-boot": "20260101-1",
+            "collie-desktop": "4.6.0rc2-1", "collie-settings": "4.6.0rc2-1",
+            "collie-mac-boot": "20260101-1",
         })
         with self.assertRaisesRegex(dispatch.Refusal, "below the minimum"):
             dispatch.decide(payload(), old_boot_db)
@@ -274,7 +274,7 @@ class DecideTests(unittest.TestCase):
     def test_unsafe_database_archives_are_refused(self) -> None:
         symlink_db = self.tmp / "symlink.db"
         with tarfile.open(symlink_db, "w:gz") as archive:
-            link = tarfile.TarInfo("omarchy-4.6.0rc2-1/desc")
+            link = tarfile.TarInfo("collie-desktop-4.6.0rc2-1/desc")
             link.type = tarfile.SYMTYPE
             link.linkname = "/etc/passwd"
             archive.addfile(link)

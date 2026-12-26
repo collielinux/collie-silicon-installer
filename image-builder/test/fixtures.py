@@ -196,7 +196,8 @@ def write_archive(path: Path, name: str, version: str, files: dict[str, bytes], 
 class Signer:
     """A throwaway signing key and the trust directory that pins it."""
 
-    def __init__(self, base: Path, uid: str = "Candidate fixture <fixture@example.invalid>") -> None:
+    def __init__(self, base: Path, uid: str = "Candidate fixture <fixture@example.invalid>",
+                 candidate_lane: str | None = None) -> None:
         # gpg-agent's socket lives in the home, and socket paths are short.
         self.home = Path(tempfile.mkdtemp(prefix="cg-", dir="/tmp"))
         base.mkdir(parents=True, exist_ok=True)
@@ -205,7 +206,11 @@ class Signer:
         self.trust = base / "trust"
         self.trust.mkdir()
         (self.trust / "public.asc").write_bytes(self.gpg(["--armor", "--export", self.fingerprint]))
-        policy = dict(POLICY, primary_fingerprint=self.fingerprint, signing_fingerprint=self.fingerprint,
+        # Most fixtures' sets boot through m1n1-aurora; the policy's candidate_lane boots them through aura.
+        policy = {key: value for key, value in POLICY.items() if key != "candidate_lane"}
+        if candidate_lane:
+            policy["candidate_lane"] = candidate_lane
+        policy.update(primary_fingerprint=self.fingerprint, signing_fingerprint=self.fingerprint,
                       public_key_sha256=candidate_set.digest(self.trust / "public.asc"))
         (self.trust / "policy.json").write_text(json.dumps(policy))
 
@@ -671,6 +676,7 @@ def make_root(root: Path, candidates: Path, layout: str | None = None, lane: str
         (wants / unit).symlink_to(f"/usr/lib/systemd/system/{unit}")
     template = "[options]\nArchitecture = auto\n"
     template += "".join(f"\n[{r}]\nInclude = /etc/pacman.d/mirrorlist\n" for r in ("core", "extra", "alarm", "aur"))
+    template += "\n[collie]\nServer = https://tsuchi.axolotl-alkaid.ts.net/collie/$arch\n"
     template += f"\n[omarchy]\nServer = https://pkgs.omarchy.org/{lane}/$arch\n"
     # A release lane's image takes Arch Linux ARM from that lane's frozen snapshot.
     release_mirror = f"Server = https://arm-{lane}-mirror.omarchy.org/$arch/$repo\n" if lane != "edge" else None

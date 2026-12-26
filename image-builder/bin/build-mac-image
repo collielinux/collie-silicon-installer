@@ -52,8 +52,8 @@ KERNEL=linux-aurora
 PLATFORM=apple-silicon
 PLATFORM_COMPATIBLE=apple,arm-platform
 
+COLLIE_REPOSITORY_KEY=9F3E21B3409AD8BE7F052F40880D5BEFD2163444
 OMARCHY_REPOSITORY_KEY=40DFB630FF42BCFFB047046CF0134EE680CAC571
-CANDIDATE_KEY=E11E851AF82E02AEF54C8794599A6024E3D35379
 
 # The first transaction: a bootable base and the settings package, so its
 # pacman platform guard is resident before any platform package arrives.
@@ -216,15 +216,16 @@ import_channel_set() {
 }
 
 host_main() {
-  local inputs="" candidates="" cache="" lab_access="" recovery_app="" out commit status clean=true started=$SECONDS dry_run=false
-  local cache_mounts=() lab_mounts=() recovery_mounts=() kind recovery_digest
+  local inputs="" candidates="" cache="" lab_access="" recovery_app="" candidate_key="" out commit status clean=true started=$SECONDS dry_run=false
+  local cache_mounts=() lab_mounts=() trust_mounts=() recovery_mounts=() kind recovery_digest
   while (($#)); do
     case $1 in
-      --inputs|--candidates|--cache|--lab-access|--recovery-app)
+      --inputs|--candidates|--candidate-key|--cache|--lab-access|--recovery-app)
         (($# > 1)) && [[ -n $2 ]] || usage_error "$1 requires a value"
         case $1 in
           --inputs) inputs=$2 ;;
           --candidates) candidates=$2 ;;
+          --candidate-key) candidate_key=$2 ;;
           --cache) cache=$2 ;;
           --lab-access) lab_access=$2 ;;
           --recovery-app) recovery_app=$2 ;;
@@ -251,7 +252,7 @@ host_main() {
   inputs=$(cd -- "$(dirname -- "$inputs")" && pwd)/$(basename -- "$inputs")
   kind=$(record_kind "$inputs")
   if [[ $kind == channel ]]; then
-    [[ -z $candidates ]] || usage_error "a channel record takes no --candidates"
+    [[ -z $candidates && -z $candidate_key ]] || usage_error "a channel record takes no --candidates or --candidate-key"
     [[ -z $lab_access ]] || fail "a lab image is built from a candidate set only, not from a channel record"
   else
     [[ -n $candidates && -d $candidates ]] || usage_error "--candidates names no directory"
@@ -288,8 +289,16 @@ host_main() {
     "$BASH" "$ROOT/bin/mac-image-inputs" dbs "$inputs" "$host_work/dbs" ${cache:+--cache "$cache"}
     import_channel_set "$inputs" ${cache:+--cache "$cache"}
   else
+    # A set signed by another key than the pinned one: the same policy with that
+    # key in its place, here and in the container.
+    if [[ -n $candidate_key ]]; then
+      python3 "$ROOT/builder/candidate_set.py" trust --key "$candidate_key" --output "$host_work/candidate-trust" ||
+        fail "--candidate-key is not a public key"
+      trust_mounts=(-v "$host_work/candidate-trust:/src/builder/candidate-trust:ro")
+    fi
     # The set is verified and frozen before any network access or container.
     python3 "$ROOT/builder/candidate_set.py" import --input "$candidates" --output "$host_work/candidates" \
+      ${candidate_key:+--key "$candidate_key"} \
       --receipt-sha256 "$(record_field candidate_receipt_sha256 "$inputs")" \
       --manifest-sha256 "$(record_field candidate_manifest_sha256 "$inputs")" \
       --source-commit "$(record_field candidate_source_commit "$inputs")" >"$host_work/import.txt" ||
@@ -342,6 +351,7 @@ host_main() {
   docker run --rm --cidfile "$host_work/cid" --privileged --platform linux/arm64 \
     -v "$ROOT:/src:ro" -v "$inputs:/inputs:ro" -v "$host_work/candidates:/candidates:ro" \
     -v "$host_work/dbs:/dbs:ro" -v "$out:/out" -v /work "${cache_mounts[@]}" "${lab_mounts[@]}" "${recovery_mounts[@]}" \
+    "${trust_mounts[@]}" \
     -e MAC_IMAGE_BUILDER_COMMIT="$commit" \
     -e MAC_IMAGE_BUILDER_CLEAN="$clean" \
     -e MAC_IMAGE_BUILDER_IMAGE="$(docker image inspect --format '{{.Id}}' "$host_image")" \
@@ -439,9 +449,9 @@ verify_database() {
 }
 
 # The pinned repositories behind the candidate set, in the order transactions
-# search them, [omarchy] first as the channel templates name them. Both kinds
+# search them, [collie] then [omarchy] first as the channel templates name them. Both kinds
 # of set take their runtime's template order instead (read_repository_order).
-repository_order=(omarchy core extra alarm aur)
+repository_order=(collie omarchy core extra alarm aur)
 
 # Every repository a transaction reads, in repository_order behind the
 # candidate set: name, pinned sha256 (none for the set) and remote server.
@@ -450,6 +460,7 @@ repositories() {
   printf 'collie-candidates - -\n'
   for repository in "${repository_order[@]}"; do
     case $repository in
+      collie) printf 'collie %s %s\n' "$(field collie_db_sha256)" "$(field collie_server)" ;;
       omarchy) printf 'omarchy %s %s\n' "$(field omarchy_db_sha256)" "$(field omarchy_server)" ;;
       *) printf '%s %s %s\n' "$repository" "$(field "alarm_${repository}_db_sha256")" "$(field alarm_server)" ;;
     esac
@@ -568,9 +579,11 @@ prepare_toolchain() {
   # The build keyring alone trusts the candidate test key: pacman checks each
   # candidate archive's signature again as it installs it. The image never
   # carries this key, and a channel build never trusts it.
+  trust_key "$ROOT/builder/keys/collie-repository.gpg" "$COLLIE_REPOSITORY_KEY" "the Collie repository key"
   trust_key "$ROOT/builder/keys/omarchy-repository.gpg" "$OMARCHY_REPOSITORY_KEY" "the Omarchy repository key"
   [[ $(set_kind) == channel ]] ||
-    trust_key "$ROOT/builder/candidate-trust/public.asc" "$CANDIDATE_KEY" "the candidate test key"
+    trust_key "$ROOT/builder/candidate-trust/public.asc" \
+      "$(jq -r .primary_fingerprint "$ROOT/builder/candidate-trust/policy.json")" "the candidate test key"
 }
 
 trust_key() {
@@ -1155,18 +1168,23 @@ write_installed_config() {
 # The image keyring for the runtime's own transactions during setup; removed
 # before @factory is sealed, and made anew on each Mac's first boot.
 prepare_target_keyring() {
-  local key=$target/var/tmp/omarchy-repository.gpg keyrings=(archlinuxarm)
+  local key=$target/var/tmp/repository.gpg keyrings=(archlinuxarm) name fingerprint
   rm -rf "$target/etc/pacman.d/gnupg"
   isolated_chroot "$target" pacman-key --init >>"$logs/keyring.log" 2>&1 ||
     fail "could not initialise the image's pacman keyring (logs/keyring.log)"
-  [[ ! -f $target/usr/share/pacman/keyrings/collie.gpg ]] || keyrings+=(collie)
+  for name in collie omarchy; do
+    [[ ! -f $target/usr/share/pacman/keyrings/$name.gpg ]] || keyrings+=("$name")
+  done
   isolated_chroot "$target" pacman-key --populate "${keyrings[@]}" >>"$logs/keyring.log" 2>&1 ||
     fail "could not populate the image's pacman keyring (logs/keyring.log)"
-  install -m 0644 "$ROOT/builder/keys/omarchy-repository.gpg" "$key"
-  isolated_chroot "$target" pacman-key --add /var/tmp/omarchy-repository.gpg >>"$logs/keyring.log" 2>&1 &&
-    isolated_chroot "$target" pacman-key --lsign-key "$OMARCHY_REPOSITORY_KEY" >>"$logs/keyring.log" 2>&1 ||
-    fail "could not trust the Omarchy repository key in the image (logs/keyring.log)"
-  rm -f "$key"
+  for name in collie omarchy; do
+    if [[ $name == collie ]]; then fingerprint=$COLLIE_REPOSITORY_KEY; else fingerprint=$OMARCHY_REPOSITORY_KEY; fi
+    install -m 0644 "$ROOT/builder/keys/$name-repository.gpg" "$key"
+    isolated_chroot "$target" pacman-key --add /var/tmp/repository.gpg >>"$logs/keyring.log" 2>&1 &&
+      isolated_chroot "$target" pacman-key --lsign-key "$fingerprint" >>"$logs/keyring.log" 2>&1 ||
+      fail "could not trust the $name repository key in the image (logs/keyring.log)"
+    rm -f "$key"
+  done
 }
 
 # The runtime's own system setup, as the ISO runs it for a deferred owner. A

@@ -56,9 +56,9 @@ BUILDER_ARRAYS = ('BOOTSTRAP', 'PLATFORM_PACKAGES', 'APPLE_AUDIO')
 APPLE_LISTS = ('collie-aarch64-apple', 'collie-apple-silicon', 'collie-apple')
 LISTS = 'usr/share/collie/install/'
 # The repositories the inputs pin besides collie, and build-mac-image's
-# repository_order for a candidate set ([omarchy] first).
+# repository_order for a candidate set ([collie], then [omarchy], first).
 OTHER_REPOS = ('core', 'extra', 'alarm', 'aur')
-PINNED_ORDER = ('omarchy',) + OTHER_REPOS
+PINNED_ORDER = ('collie', 'omarchy') + OTHER_REPOS
 # read_repository_order's template, in the archive filling the collie-settings role.
 TEMPLATE = 'usr/share/collie/default/pacman/aarch64-apple/pacman-{channel}.conf'
 SECTION = re.compile(r'^[ \t\r\f\v]*\[([^]]*)\][ \t\r\f\v]*$', re.MULTILINE)
@@ -106,6 +106,7 @@ def fetch_repos(directory, inputs=ROOT / 'bin/mac-image-inputs'):
     directory.mkdir(parents=True, exist_ok=True)
     require(not any(directory.iterdir()), f'{directory} is not empty')
     servers = {r: bash_value(inputs, 'DEFAULT_ALARM_SERVER')[0] for r in OTHER_REPOS}
+    servers['collie'] = bash_value(inputs, 'DEFAULT_COLLIE_SERVER')[0]
     for repository, server in servers.items():
         url = db_url(server, repository)
         require(url.startswith('https://'), f'{repository} is not served over https')

@@ -25,7 +25,7 @@ sha() {
 
 mkdir -p "$work/cache/db"
 declare -A digest=()
-for repository in omarchy asahi-alarm core extra alarm aur; do
+for repository in omarchy collie asahi-alarm core extra alarm aur; do
   printf '%s database\n' "$repository" >"$work/$repository.db"
   digest[$repository]=$(sha "$work/$repository.db")
   cp "$work/$repository.db" "$work/cache/db/${digest[$repository]}.db"
@@ -44,6 +44,8 @@ candidate_manifest_sha256=$(hex 2)
 omarchy_channel=edge
 omarchy_server=https://pkgs.omarchy.org/edge/\$arch
 omarchy_db_sha256=${digest[omarchy]}
+collie_server=https://tsuchi.axolotl-alkaid.ts.net/collie/\$arch
+collie_db_sha256=${digest[collie]}
 alarm_server=https://ca.us.mirror.archlinuxarm.org/\$arch/\$repo
 alarm_core_db_sha256=${digest[core]}
 alarm_extra_db_sha256=${digest[extra]}
@@ -71,6 +73,7 @@ refuse "reordered fields" awk 'NR == 2 { held = $0; next } NR == 3 { print; prin
 refuse "an unknown field" bash -c 'cat "$1"; echo lane=edge' _ "$work/inputs"
 refuse "a repeated field" bash -c 'cat "$1"; sed -n 2p "$1"' _ "$work/inputs"
 refuse "a short digest" sed 's/^omarchy_db_sha256=.*/omarchy_db_sha256=abc/' "$work/inputs"
+refuse "a record without Collie's own repository" sed '/^collie_/d' "$work/inputs"
 refuse "an http server" sed 's|^alarm_server=https|alarm_server=http|' "$work/inputs"
 refuse "a server that climbs" sed 's|^omarchy_server=.*|omarchy_server=https://pkgs.omarchy.org/edge/../x|' "$work/inputs"
 refuse "an unknown channel" sed 's/^omarchy_channel=.*/omarchy_channel=beta/' "$work/inputs"
@@ -86,7 +89,7 @@ record_v2() {
   while IFS= read -r line; do
     printf '%s\n' "$line"
     [[ $line != omarchy_db_sha256=* ]] || printf '%s\n' "$asahi_lines"
-  done < <(record | sed 's/^format=3$/format=2/')
+  done < <(record | sed -e 's/^format=3$/format=2/' -e '/^collie_/d')
 }
 record_v2 >"$work/inputs-v2"
 "$BASH" "$inputs" check "$work/inputs-v2" | cmp -s - "$work/inputs-v2" || fail "check prints a canonical format 2 record"
@@ -102,7 +105,7 @@ pass "dbs of a format 2 record puts its asahi-alarm database in place too"
 
 mkdir "$work/dbs"
 "$BASH" "$inputs" dbs "$work/inputs" "$work/dbs" --cache "$work/cache" >/dev/null || fail "dbs from the cache"
-for repository in omarchy core extra alarm aur; do
+for repository in omarchy collie core extra alarm aur; do
   cmp -s "$work/$repository.db" "$work/dbs/$repository.db" || fail "$repository.db is the pinned database"
 done
 pass "dbs puts every pinned database in place from the cache"

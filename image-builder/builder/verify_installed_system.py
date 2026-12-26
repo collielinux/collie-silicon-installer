@@ -33,7 +33,7 @@ from pathlib import Path
 
 # [aur] is not required: ALARM's [aur] carries none of Collie's packages, and
 # the runtime's templates may leave it out.
-REQUIRED_PACMAN_SECTIONS = ("core", "extra", "alarm", "omarchy")
+REQUIRED_PACMAN_SECTIONS = ("core", "extra", "alarm", "omarchy", "collie")
 # Repositories an image must never be left pointing at: the mx-mac fork's
 # channels, the builder's own candidate repository and asahi-alarm, whose
 # packages omarchy-pkgs now builds.
