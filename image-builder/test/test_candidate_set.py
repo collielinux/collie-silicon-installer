@@ -175,7 +175,11 @@ class CandidateSetTest(unittest.TestCase):
         self.assertEqual(summary["boot_loader"], {"stage2": "aura", "stage1": "m1n1-aurora"})
         groups = {p["name"]: p["group"] for p in summary["packages"]}
         self.assertEqual((groups["aura"], groups["m1n1-aurora"]), ("boot", "stage1"))
-        shutil.rmtree(self.work / "output", ignore_errors=True)
+        # The snapshot is read-only, which stops anyone but root removing it.
+        for path in (self.work / "output", *(self.work / "output").rglob("*")):
+            if path.is_dir():
+                path.chmod(0o700)
+        shutil.rmtree(self.work / "output")
         receipt = fixtures.make_set(self.work / "plain", signer)
         with self.assertRaisesRegex(ValueError, "missing aura"):
             self.verify(self.work / "plain", receipt, trust=signer.trust)

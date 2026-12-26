@@ -54,8 +54,10 @@ jobs:
       # installer.latestVersion (against its merge base, so a branch behind
       # main is judged on its own change) is an app pin; an engine pin's live
       # catalogs legitimately lag until the next publish.
+      # Collie has published no catalog or app, so this and the mirror check below
+      # stay with upstream, like the release workflows, until it has.
       - name: Check an app pin against the published catalogs
-        if: github.ref != 'refs/heads/main'
+        if: github.repository == 'omacom/omarchy-mac-installer' && github.ref != 'refs/heads/main'
         run: |
           set -euo pipefail
           git fetch -q origin "+refs/heads/main:refs/remotes/origin/main"
@@ -75,7 +77,7 @@ jobs:
       # main, and mac-release-pipeline.yml checks it with --wait-seconds 240
       # before starting any real build) while still verifying the app DMG.
       - name: Check mirrored artifacts when pipeline pins change
-        if: github.ref != 'refs/heads/main'
+        if: github.repository == 'omacom/omarchy-mac-installer' && github.ref != 'refs/heads/main'
         run: |
           set -euo pipefail
           git fetch -q origin "+refs/heads/main:refs/remotes/origin/main"
