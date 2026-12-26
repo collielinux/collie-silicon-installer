@@ -676,7 +676,7 @@ def make_root(root: Path, candidates: Path, layout: str | None = None, lane: str
         (wants / unit).symlink_to(f"/usr/lib/systemd/system/{unit}")
     template = "[options]\nArchitecture = auto\n"
     template += "".join(f"\n[{r}]\nInclude = /etc/pacman.d/mirrorlist\n" for r in ("core", "extra", "alarm", "aur"))
-    template += "\n[collie]\nServer = https://tsuchi.axolotl-alkaid.ts.net/collie/$arch\n"
+    template += "\n[collie]\nServer = https://cpkgs.embie.tech/collie/$arch\n"
     template += f"\n[omarchy]\nServer = https://pkgs.omarchy.org/{lane}/$arch\n"
     # A release lane's image takes Arch Linux ARM from that lane's frozen snapshot.
     release_mirror = f"Server = https://arm-{lane}-mirror.omarchy.org/$arch/$repo\n" if lane != "edge" else None

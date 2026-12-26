@@ -127,8 +127,6 @@ class ImageTreeTest(unittest.TestCase):
             "a lab host (10.77.0.4)": ("etc/NetworkManager/system-connections/bridge.nmconnection",
                                        b"[ipv4]\naddress1=10.77.0.4/24\n"),
             "a lab host (box.tail1234.ts.net)": ("root/.ssh/config", b"Host box\n  HostName box.tail1234.ts.net\n"),
-            "a lab host (box.tsuchi.axolotl-alkaid.ts.net)":
-                ("etc/ssh/ssh_config", b"HostName box.tsuchi.axolotl-alkaid.ts.net\n"),
             "a lab host (192.168.0.197)": ("usr/local/bin/bootstrap", b"curl http://192.168.0.197:8765/s | bash\n"),
             "a lab host (collie-m1-pro)": ("boot/efi/limine.conf", b"comment: built on collie-m1-pro\n"),
         }

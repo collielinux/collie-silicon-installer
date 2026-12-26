@@ -22,7 +22,7 @@ ALARM_KEY_URL=https://raw.githubusercontent.com/archlinuxarm/archlinuxarm-keyrin
 ALARM_KEY_FINGERPRINT=68B3537F39A313B3E574D06777193F152BDBE6A6
 DEFAULT_OMARCHY_SERVER='https://pkgs.omarchy.org/%s/$arch'
 # Collie's own packages. One repository serves every lane.
-DEFAULT_COLLIE_SERVER='https://tsuchi.axolotl-alkaid.ts.net/collie/$arch'
+DEFAULT_COLLIE_SERVER='https://cpkgs.embie.tech/collie/$arch'
 DEFAULT_ALARM_SERVER='https://ca.us.mirror.archlinuxarm.org/$arch/$repo'
 # The rc lane builds from the Arch Linux ARM snapshot the rc mirror list serves.
 RC_ALARM_SERVER='https://arm-rc-mirror.omarchy.org/$arch/$repo'

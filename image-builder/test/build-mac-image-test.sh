@@ -32,7 +32,7 @@ cat >"$scratch/inputs" <<'EOF'
 omarchy_channel=edge
 omarchy_server=https://pkgs.omarchy.org/edge/$arch
 omarchy_db_sha256=1111111111111111111111111111111111111111111111111111111111111111
-collie_server=https://tsuchi.axolotl-alkaid.ts.net/collie/$arch
+collie_server=https://cpkgs.embie.tech/collie/$arch
 collie_db_sha256=2222222222222222222222222222222222222222222222222222222222222222
 alarm_server=https://ca.us.mirror.archlinuxarm.org/$arch/$repo
 alarm_core_db_sha256=3333333333333333333333333333333333333333333333333333333333333333
@@ -727,7 +727,7 @@ channel_manifest_sha256=$(printf '8%.0s' {1..64})
 omarchy_channel=edge
 omarchy_server=https://pkgs.omarchy.org/edge/\$arch
 omarchy_db_sha256=$db_sha
-collie_server=https://tsuchi.axolotl-alkaid.ts.net/collie/\$arch
+collie_server=https://cpkgs.embie.tech/collie/\$arch
 collie_db_sha256=2222222222222222222222222222222222222222222222222222222222222222
 alarm_server=https://ca.us.mirror.archlinuxarm.org/\$arch/\$repo
 alarm_core_db_sha256=$(printf '3%.0s' {1..64})
@@ -897,7 +897,7 @@ RUNTIME_TEMPLATE='[options]
 SigLevel = Required DatabaseOptional
 # [core-testing]
 [collie]
-Server = https://tsuchi.axolotl-alkaid.ts.net/collie/$arch
+Server = https://cpkgs.embie.tech/collie/$arch
 [omarchy]
 Server = https://pkgs.omarchy.org/edge/$arch
 [core]
