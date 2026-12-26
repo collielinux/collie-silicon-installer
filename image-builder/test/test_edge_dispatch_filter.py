@@ -126,7 +126,7 @@ class EdgeDispatchFilterTest(unittest.TestCase):
     def test_a_channel_set_package_is_relevant(self):
         # The unified image's set: the runtime and every Aurora boot and support package.
         for name in ("linux-aurora", "aura", "m1n1-aurora", "uboot-aurora", "aurora-audio", "alsa-ucm-conf-aurora", "speakerguardd",
-                     "omarchy-aurora-firmware", "mesa-aurora", "vulkan-aurora", "aurora-bless", "collie-desktop-dev",
+                     "mesa-aurora", "vulkan-aurora", "aurora-bless", "collie-desktop-dev",
                      "collie-settings-dev", "collie-mac", "collie-mac-boot"):
             decision = self.decide(name, "claude-code")
             self.assertTrue(decision["relevant"], name)

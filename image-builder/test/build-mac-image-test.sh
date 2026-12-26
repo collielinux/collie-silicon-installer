@@ -75,7 +75,6 @@ cat >"$candidates/import.json" <<'EOF'
   {"name": "aurora-audio", "version": "4.1.aurora2-1", "filename": "audio.pkg.tar.zst", "group": "support"},
   {"name": "alsa-ucm-conf-aurora", "version": "10.aurora2-1", "filename": "ucm.pkg.tar.zst", "group": "support"},
   {"name": "speakerguardd", "version": "0.1.0.aurora2-1", "filename": "guard.pkg.tar.zst", "group": "support"},
-  {"name": "omarchy-aurora-firmware", "version": "20261014-2", "filename": "fw.pkg.tar.zst", "group": "support"},
   {"name": "mesa-aurora", "version": "26.3-1", "filename": "mesa.pkg.tar.zst", "group": "support"},
   {"name": "vulkan-aurora", "version": "26.3-1", "filename": "vulkan.pkg.tar.zst", "group": "support"},
   {"name": "aurora-bless", "version": "0.4-1", "filename": "bless.pkg.tar.zst", "group": "support"}
@@ -212,7 +211,7 @@ target_pacman() {
     return
   fi
   printf '%s\n' "$@" >"$scratch/requested"
-  for name in collie-desktop collie-settings collie-mac collie-mac-boot linux-aurora m1n1-aurora uboot-aurora aurora-audio alsa-ucm-conf-aurora speakerguardd omarchy-aurora-firmware mesa-aurora vulkan-aurora aurora-bless; do
+  for name in collie-desktop collie-settings collie-mac collie-mac-boot linux-aurora m1n1-aurora uboot-aurora aurora-audio alsa-ucm-conf-aurora speakerguardd mesa-aurora vulkan-aurora aurora-bless; do
     if [[ $resolution == stolen && $name == uboot-aurora ]]; then
       echo "omarchy uboot-aurora 2026.07.aurora1-1"
     else
@@ -226,7 +225,7 @@ logs=$scratch/logs
 mkdir -p "$logs"
 (fail() { builder_fail "$@"; }; precheck_transaction) >/dev/null || fail "a set that resolves from itself passes the pre-check"
 cp "$candidates/import.json" "$scratch/complete-support.json"
-for required_support in aurora-audio alsa-ucm-conf-aurora speakerguardd omarchy-aurora-firmware mesa-aurora vulkan-aurora aurora-bless; do
+for required_support in aurora-audio alsa-ucm-conf-aurora speakerguardd mesa-aurora vulkan-aurora aurora-bless; do
   jq --arg name "$required_support" '.packages |= map(select(.name != $name))' \
     "$scratch/complete-support.json" >"$candidates/import.json"
   if (fail() { builder_fail "$@"; }; precheck_transaction) >/dev/null 2>&1; then
@@ -239,7 +238,7 @@ pass "Neo images reject incomplete support packages before transactions"
 (fail() { builder_fail "$@"; }; precheck_transaction; printf '%s\n' "${base_names[@]}" >"$scratch/base"; printf '%s\n' "${unavailable[@]}" >"$scratch/missing") >/dev/null
 [[ $(<"$scratch/base") == hyprland && $(<"$scratch/missing") == obs-studio ]] ||
   fail "base names the pinned repositories lack are left out and recorded"
-for name in collie-desktop collie-settings collie-mac collie-mac-boot linux-aurora m1n1-aurora uboot-aurora aurora-audio alsa-ucm-conf-aurora speakerguardd omarchy-aurora-firmware mesa-aurora vulkan-aurora aurora-bless; do
+for name in collie-desktop collie-settings collie-mac collie-mac-boot linux-aurora m1n1-aurora uboot-aurora aurora-audio alsa-ucm-conf-aurora speakerguardd mesa-aurora vulkan-aurora aurora-bless; do
   grep -Fxq "collie-candidates/$name" "$scratch/requested" || fail "the pre-check resolves $name by its qualified name"
   ! grep -Fxq "$name" "$scratch/requested" || fail "the pre-check also asks for a plain $name"
 done
@@ -279,7 +278,7 @@ mkdir -p "$target"
 mount_api() { :; }
 unmount_api() { :; }
 chown() { :; }
-pacman() { printf 'collie-desktop 4.0.0-1\ncollie-settings 4.0.0-1\ncollie-mac 0.1.0-1\ncollie-mac-boot 20260921-10\nlinux-aurora 7.0-1\nm1n1-aurora 1.6.1.aurora20-3\nuboot-aurora 2026.07-1\naurora-audio 4.1.aurora2-1\nalsa-ucm-conf-aurora 10.aurora2-1\nspeakerguardd 0.1.0.aurora2-1\nomarchy-aurora-firmware 20261014-2\nmesa-aurora 26.3-1\nvulkan-aurora 26.3-1\naurora-bless 0.4-1\n'; }
+pacman() { printf 'collie-desktop 4.0.0-1\ncollie-settings 4.0.0-1\ncollie-mac 0.1.0-1\ncollie-mac-boot 20260921-10\nlinux-aurora 7.0-1\nm1n1-aurora 1.6.1.aurora20-3\nuboot-aurora 2026.07-1\naurora-audio 4.1.aurora2-1\nalsa-ucm-conf-aurora 10.aurora2-1\nspeakerguardd 0.1.0.aurora2-1\nmesa-aurora 26.3-1\nvulkan-aurora 26.3-1\naurora-bless 0.4-1\n'; }
 target_pacman() {
   [[ -e $target/var/lib/collie/image/target ]] && manifest=yes || manifest=no
   printf '%s manifest=%s\n' "$*" "$manifest" >>"$scratch/transactions"

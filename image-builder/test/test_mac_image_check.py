@@ -147,8 +147,7 @@ class RuntimeProvidersTest(unittest.TestCase):
     """The names an image's packages fill under another name, from its set's import.json."""
 
     def providers(self, **summary):
-        support = [{"name": n, "group": "support"} for n in ("aurora-audio", "alsa-ucm-conf-aurora", "speakerguardd",
-                                                              "omarchy-aurora-firmware")]
+        support = [{"name": n, "group": "support"} for n in ("aurora-audio", "alsa-ucm-conf-aurora", "speakerguardd")]
         with tempfile.TemporaryDirectory() as directory:
             (Path(directory) / "import.json").write_text(json.dumps(dict(summary, packages=summary["packages"] + support)))
             return check.runtime_providers(Path(directory))

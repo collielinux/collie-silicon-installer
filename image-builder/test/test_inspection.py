@@ -1116,7 +1116,7 @@ class ClosureInspectionTest(unittest.TestCase):
                 report = inspection.inspect(root, candidates, "edge", trust=signer.trust)
                 self.assertEqual(report["checks"]["candidate-files"]["result"], "passed", report["checks"]["candidate-files"])
                 self.assertEqual(report["checks"]["candidate-versions"]["result"], "passed")
-                self.assertIn("of the 16 required packages", report["checks"]["candidate-files"]["detail"])
+                self.assertIn("of the 15 required packages", report["checks"]["candidate-files"]["detail"])
                 (root / "usr/share/icons/Yaru/scalable/actions/go-next-symbolic.svg").unlink()
                 local = next((root / "var/lib/pacman/local").glob("yaru-icon-theme-*"))
                 (local / "desc").write_text((local / "desc").read_text().replace("26.04-1", "26.04-2"))

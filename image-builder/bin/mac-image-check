@@ -568,7 +568,7 @@ def runtime_providers(candidates: Path | None) -> dict[str, str]:
         require(any(p["name"] == stage2 and p["group"] == "boot" for p in summary["packages"]),
                 f"the set's boot loader {stage2} is not among its boot packages")
         providers["m1n1-aurora"] = stage2
-    for name in ("aurora-audio", "alsa-ucm-conf-aurora", "speakerguardd", "omarchy-aurora-firmware"):
+    for name in ("aurora-audio", "alsa-ucm-conf-aurora", "speakerguardd"):
         require(any(p["name"] == name and p["group"] == "support" for p in summary["packages"]),
                 "Aurora support package is missing: " + name)
         providers[name] = name

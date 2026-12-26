@@ -71,7 +71,6 @@ VERSIONS = {
     "aurora-audio": "4.1.aurora2-1",
     "alsa-ucm-conf-aurora": "10.aurora2-1",
     "speakerguardd": "0.1.0.aurora2-1",
-    "omarchy-aurora-firmware": "20261014-2",
     "mesa-aurora": "26.3.0_devel-1",
     "vulkan-aurora": "26.3.0_devel-1",
     "aurora-bless": "0.4.4.aurora2-1",

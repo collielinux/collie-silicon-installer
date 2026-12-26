@@ -47,7 +47,7 @@ class CandidateSetTest(unittest.TestCase):
 
     def test_signed_set_creates_readonly_snapshot(self):
         summary = self.verify()
-        self.assertEqual(len(summary["packages"]), 16)
+        self.assertEqual(len(summary["packages"]), 15)
         self.assertEqual(summary["signer"], self.signer.fingerprint)
         self.assertEqual((self.work / "output").stat().st_mode & 0o777, 0o555)
         imported = json.loads((self.work / "output/import.json").read_text())
@@ -223,7 +223,7 @@ class CandidateSetTest(unittest.TestCase):
             channel=("collie-mac-boot", "linux-aurora", "linux-aurora-headers"), arches={"omarchy-keyring": "any"})
         summary = self.verify(directory, receipt)
         packages = {p["name"]: p for p in summary["packages"]}
-        self.assertEqual(len(packages), 19)
+        self.assertEqual(len(packages), 18)
         self.assertTrue(summary["candidate_only"])
         self.assertEqual({n: p["origin"] for n, p in packages.items() if p["group"] == "runtime"},
                          {"collie-desktop": "commit", "collie-settings": "commit", "collie-mac": "commit",
